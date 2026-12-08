@@ -181,7 +181,7 @@ flutter build windows --release
 
 Les tests UI utilisent six états de liste anonymisés dans `test/fixtures`. Le test du Python privé demande `A2_RADAR_TEST_RUNTIME` pointant sur un dossier `runtime/python` installé ; le test backend de lecture PCAP demande `AION_TEST_PCAP`. Sans ces entrées, ces tests d’intégration sont ignorés. Les captures réseau et journaux bruts ne sont pas distribués.
 
-Les scripts `tools/validate_capture_replay.py`, `tools/validate_sound_replay.py` et `tools/validate_installer.ps1` permettent les contrôles avec tes propres fichiers de capture et références explicites. Leur exécution complète demande ces données externes ; les tests UI seuls ne rejouent pas les paquets.
+Les scripts `tools/validate_capture_replay.py`, `tools/validate_sound_replay.py` et `tools/validate_installer.ps1` demandent des captures et rapports externes au format attendu. Le validateur d’installateur reste lié au corpus de référence utilisé pour cette bêta. Les tests UI seuls ne rejouent pas les paquets.
 
 Pour fabriquer un setup, utiliser PowerShell 7 et `tools/build_installer.ps1` avec `-ISCCPath` vers le compilateur Inno épinglé, puis `-FlutterPath` si ton SDK est ailleurs que le chemin proposé. `-DownloadMissing` autorise le téléchargement des dépendances du [manifeste](installer/dependencies.lock.json) ; une empreinte différente est refusée. Le compilateur doit être préparé sur le poste de développement. Les sorties restent sous `build/installer`.
 
