@@ -1,0 +1,430 @@
+CONTRACT AION2_OFFLINE_PIPELINE version 1.5.0 checked_on 2026-12-08
+
+PURPOSE
+    Reproduce evidence from a local S2C capture without inventing fields.
+    Keep transport, framing, decoding, normalization, state and persistence separate.
+    protocol_contract.json describes the effective existing decoders.
+    This file specifies interfaces and invariants; it is not executable code.
+    Live capture, a daemon and encrypted C2S decoding are NOT implemented here.
+    No character name, entity binding or personal CP/GS value is a reusable default.
+
+CHANGELOG 1.1.0
+    Compared pinned public community sources; see github_source_review_2026-12-08.json.
+    Added sequential spawn heading/HP, validated stat trailer and raw form-bit4 scalar.
+    Canonicalized dispatcher opcodes and hardened offline framing/receipt metadata.
+    No new opcode, faction/profile heuristic or research-only ownership was promoted.
+
+INPUT LAYERS
+    A. Offline capture file:
+       capture -> existing inspect_aion_capture -> application records -> B.
+    B. Existing application records:
+       records_decoded.jsonl + evidence/context -> replay_aion_capture -> C.
+    C. Normalized append-only events:
+       event list -> StateProjector -> persistence adapter.
+    A record replay MUST NOT decompress a body again or reinterpret its outer length.
+
+INTERFACES
+    decode_event(canonical_opcode, body_bytes) -> decoder_envelope
+        implementation: outils/aion_protocol.py
+    normalize_record(record, *, capture_id, session_id, stream_id, record_index)
+        -> ordered list of normalized events; first is raw_record
+    make_self_binding_event(*, capture_id, session_id, stream_id, entity_id,
+                            binding_id, provenance, received_at=None)
+    make_user_declaration_event(*, capture_id, session_id, stream_id,
+                                declarations, declaration_id, provenance,
+                                received_at=None)
+    StateProjector.apply(event) -> bool
+        false only when event_id was already applied
+    StateProjector.snapshot() -> state_document
+    StateProjector.from_snapshot(state_document) -> projector
+    PersistenceAdapter.commit(events, snapshot, cursor, manifest)
+        output format selected by adapter; no network upload implied
+
+GLOBAL EVIDENCE RULES
+    raw bytes and actual offsets         -> decoded_raw
+    public protocol label/unit/sentinel  -> community_meaning + source/version
+    exact catalogue lookup               -> catalogue + exact id/build/region/language
+    player's statement/UI reading        -> user_declared, separate namespace
+    correlated identity/ownership        -> inferred + rule + evidence references
+    unresolved interpretation            -> candidate or unknown, never authoritative
+
+    A complete byte walk is not a percentage of semantic certainty.
+    Coverage rejects noninteger or out-of-range byte counters. A zero-byte
+    denominator produces null/unmeasured percentages, never an invented success rate.
+    Unsupported does not mean encrypted. Zero does not mean absent or unknown.
+    A plausible number, a readable name or byte02 is not proof of CP/GS/guild/faction.
+    Do not execute descriptive condition strings from the JSON contract with eval.
+
+STAGE A1: OFFLINE CAPTURE SELECTION AND TCP ASSEMBLY
+    REQUIRE capture is local and unchanged; compute SHA256 of input.
+    SELECT using the existing tshark adapter:
+        tcp.srcport == 13328 AND tcp.len > 0
+        collect frame number, receive timestamp, tcp.stream, raw sequence and payload
+    NOTE this fixed port/direction selection is a capture assumption,
+         not universal server discovery across regions, tunnels or builds.
+
+    FOR EACH tcp.stream:
+        sort captured chunks by their raw sequence tuple, as existing adapter does
+        assembled_bytes = empty
+        sequence_end = unset
+        included_segments = empty
+
+        FOR EACH chunk:
+            IF first chunk: sequence_end = chunk.sequence
+            IF chunk.sequence > sequence_end:
+                record missing interval
+                STOP this stream; never join bytes across a gap
+            overlap = min(payload length, max(0, sequence_end - chunk.sequence))
+            compare all overlapping bytes with the already assembled stream
+            IF any overlapping byte differs:
+                record conflicting sequence/frame
+                REJECT this entire stream; emit no application records from it
+            retain this equal-byte segment for receipt metadata, including duplicates
+            IF overlap == payload length:
+                count full duplicate; CONTINUE
+            append payload[overlap:] to assembled_bytes
+            sequence_end = chunk.sequence + payload length
+
+        FOR EACH contiguous byte interval delimited by segment starts/ends:
+            select the earliest captured frame containing that interval
+            prefix_ready_frame = maximum of earliest-copy frame numbers so far
+            retain interval end and prefix_ready_frame's receive timestamp
+        A completed application frame uses prefix_ready_frame at its ending byte.
+        Thus a late missing segment delays completion; a later duplicate does not.
+
+    CURRENT LIMITATIONS:
+        No TCP sequence-wrap support.
+        Initial partial application frames cannot be recovered automatically.
+        No live buffering, automatic connection classifier or TLS demultiplexer.
+        Preserve gap/framing diagnostics; do not describe an incomplete stream as complete.
+
+STAGE A2: FRAMING AND RAW LZ4 BUNDLES
+    AT a known application boundary p:
+        IF byte[p] == 00: advance one padding byte; CONTINUE
+        read unsigned minimal uint32 LEB length L ending at q
+        REQUIRE at most5 bytes, fifth byte <=0F, complete and minimal encoding
+        frame_end = p + L - 4 + (q - p)
+        REQUIRE frame_end is within available bytes and leaves at least two opcode bytes
+        frame_record = bytes[q:frame_end]
+        IF frame_record first byte is F0..FE: strip exactly one legacy byte
+        REQUIRE at least two bytes remain
+        opcode = first two bytes in wire order
+
+        IF opcode == FF FF:
+            expected_output_size = next u32 little-endian
+            REQUIRE 0 < expected_output_size <= 1000000
+            decompress remaining bytes as a RAW LZ4 block
+            validate literal/match bounds, backreferences and exact output size
+            recurse into framed decompressed bytes, maximum depth4
+            preserve outer receive evidence and stable subrecord ordering
+        ELSE:
+            emit application record with opcode and untouched body after opcode
+
+        ON invalid boundary, truncated decompression or excessive nesting:
+            record framing error and stop this stream
+            DO NOT search later bytes for a plausible opcode
+
+    Existing adapter decodes only frame-start FF FF bundles.
+    It does not scan for compressed bundles embedded inside another record body.
+    It retains bundle depth, not a unique nested bundle path.
+    Therefore a stable global record_index is required in record replay.
+
+    receive_time = capture timestamp of prefix_ready_frame at frame end
+    A bundle's child records inherit its outer receive timestamp.
+    Receive time is NOT the precise server simulation or actual movement time.
+    Capture frame order determines byte availability, not reconstructed simulation time.
+    Offline byte availability is not a network latency or live processing-time measurement.
+
+STAGE B1: REPLAY INPUT VALIDATION
+    LOAD records_decoded.jsonl in stored order, with stable zero-based record_index.
+    LOAD explicit source manifest and optional user context as separate inputs.
+    Validate input hashes, contract version, normalizer version and decoder code hashes.
+    Validate body_hex, body_bytes, canonical opcode and source metadata.
+    Do not silently sort by XYZ, body hash or timestamp; equal timestamps are normal.
+    Existing decoded envelopes are evidence, not a license to bypass version checks.
+    When rebuilding with changed decoders, create a new reproducible run identity.
+
+STAGE B2: DETERMINISTIC DECODER DISPATCH
+    canonical_opcode = bytes.fromhex(opcode).hex(" ").upper()
+    REQUIRE exactly two opcode bytes for a recognized decoder.
+    Canonicalization happens inside the public dispatcher before every adapter.
+    body = immutable bytes.fromhex(body_hex)
+    CALL in this order:
+        aion_location_formats.decode_additional
+        aion_inventory_formats.decode_additional
+        aion_achievement_formats.decode_additional
+        aion_catalogue_formats.decode_additional
+        aion_identity_extensions.decode_additional
+        aion_action_variants.decode_additional
+        aion_resource_groups.decode_additional
+        aion_movement_extensions.decode_additional
+        aion_tail_candidates.decode_additional
+        aion_resource_formats.decode_additional
+        aion_secondary_formats.decode_additional
+        aion_world_formats.decode_additional
+        aion_combat_formats.decode_additional
+        aion_effects.decode_event, final fallback
+    STOP on first non-None envelope, INCLUDING malformed.
+    Do not recover a rejected resource form through the older fixed32-bit decoder.
+    Do not emit both the base cast and its extended cast as separate observations.
+
+    REQUIRE envelope preserves body_hex, offsets, bytes_read, trailing_hex and errors.
+    decoded/partial -> permitted raw fields, bounded by their reported spans
+    malformed       -> no trusted fields; tentative values only in partial_fields
+    unsupported     -> preserve opaque body and evidence
+    hypothesis      -> separate candidate namespace, zero trusted structural coverage
+
+    Standalone world-tail research is NOT part of this dispatch.
+    No candidate owner, owner position, faction or guild is promoted implicitly.
+
+    VALIDATED STRUCTURAL EXTENSIONS, version1.1.0:
+        41 36 walks mask/description/NPC/state/position/heading/HP sequentially
+            reject unsupported descriptor flags without searching later markers
+            optional raw vector has unknown physical meaning
+            owner-name str8 is not an owner entity-id, guild or faction binding
+            later state/parent fields use the reviewed1.2 extensions below; parent-guild remains raw
+        4A 36 reads ULEB count, raw stat rows and the required8-byte trailer
+            trailer repeats last stat193 or0 if absent, followed by u32 zero
+            absent stat193 does not prove character HP is zero
+            stat names/units remain unknown despite complete byte consumption
+        04 38 reads raw ULEB after seq/zero when form bit0x04 is set
+            raw scalar has no assigned gameplay meaning
+            unsupported flags remain partial; no automatic damage/heal classification
+
+STAGE B3: NORMALIZED EVENTS AND IDENTITIES
+    FOR EACH record, preserving record_index:
+        events = normalize_record(record, capture_id, session_id,
+                                  stream_id, record_index)
+        preserve raw_record event even when no semantic event is allowed
+        attach raw spans, source/schema status and receive time to derived observations
+        use deterministic subevent indexes/paths when one body contains several records
+
+    event_id MUST distinguish repeated real observations:
+        stable input/run identity + session/stream + record_index + subevent path
+        with a compatible normalization version
+    event_id MUST NOT be based only on:
+        XYZ, body bytes, opcode, timestamp, skill id or entity id
+    Identical XYZ or identical packet bodies in different records remain different events.
+
+    SELF BINDING:
+        scope bindings by capture/session/stream/world epoch
+        buffer evidence within a receive frame because01 38 and02 38 order can vary
+        correlate an accepted own-skill response with a cast of the exact same skill
+        REQUIRE a unique actor among matching casts; ambiguity does not bind anyone
+        emit make_self_binding_event with exact evidence and a deterministic binding_id
+        never bind before its supporting evidence has been observed
+        never assume the first entity, a training target or an invocation is self
+        a direct33 36 identity prefix is another supported evidence source when present
+        do not carry a bare entity id across reconnects or explicit zone/session reset
+
+    USER DECLARATIONS:
+        emit make_user_declaration_event with declaration_id and statement provenance
+        keep them under user_declared, separate from observed network values
+        a declaration can provide comparison context but cannot certify a packet offset
+
+STAGE C1: STATE PROJECTION
+    FOR EACH event in deterministic order:
+        applied = projector.apply(event)
+        IF applied == false: do not append another copy of this same event_id
+        ELSE: retain event and update only state permitted by its provenance and status
+
+    state.network.sessions[context_key(capture_id,session_id,stream_id)] contains:
+        entities[str(entity_id)], self_binding, pending_own
+    state.user_declared remains separate.
+    Own-only fields without an entity id wait in pending_own until supported binding.
+
+    POSITIONS:
+        each valid position event appends an occurrence, even if XYZ repeats
+        keep receive_time, event_id, opcode, entity id, raw span and attribution source
+        latest_position may be a separate convenience view, never a replacement history
+        spawn/relocation position -> entity_id_raw
+        buff caster_position -> caster_entity_id_raw, not automatically its recipient
+        aimed cast target_position -> target location, not the caster's location
+        height-only observation -> height only; do not invent X/Y
+        summon position -> summon; do not copy it to the owner
+        no interpolation, regular100ms sampling or continuous own movement is asserted
+
+    EFFECTS/COMBAT:
+        distinguish effect recipient, caster and instance id
+        keep effect refresh/removal events and raw durations; never invent effect names
+        retain direct/periodic amounts as unclassified where the decoder says so
+        do not compute DPS/HPS from those amounts without a validated discriminant
+        missing faction/CP/GS is unknown, not zero and not an inferred nearby field
+        status_effects.active records the last upsert/removal; it is not a running timer
+        entities in a snapshot are historical observations, not proof of current presence
+        all fields outside the selected state projections remain in raw_record events
+
+STAGE C2: PERSISTENCE AND RESUME
+    OUTPUT ADAPTER writes:
+        events.jsonl         normalized ordered observations
+        state.json           projector snapshot
+        checkpoint.json      cursor + compatible identity/version/hash information
+        replay_manifest.json input/config/code hashes and run description
+
+    A checkpoint identifies BOTH:
+        next stable input record / subevent or next output event cursor
+        committed events output byte length and corresponding state snapshot
+    Commit a mutually consistent event prefix, snapshot and checkpoint.
+    Do not advertise a new checkpoint before its event prefix is durable.
+
+    ON --resume:
+        verify identical inputs, compatible logic hashes and output ownership
+        restore projector from the committed snapshot
+        reconcile only uncommitted output beyond the recorded byte cursor
+        continue at the recorded deterministic cursor
+        repeated event_id is ignored by StateProjector.apply
+        new event_id with identical XYZ is still applied and retained
+
+    REPRODUCIBILITY CHECK:
+        full replay result == checkpoint/resume replay result
+        same input/config/logic -> same event identities, ordering and state
+        changing a decoder/source/normalizer version requires an explicit new run
+
+FUTURE LIVE ADAPTER, NOT IMPLEMENTED
+    May later replace A1/A2 with a bounded incremental stream adapter.
+    Must establish connection/direction, track sequence wrap/reconnects,
+    maintain buffer limits and gap policy, preserve receive evidence,
+    and emit the same record/normalization interfaces.
+    It must not bypass unknown-field quarantine or change event identity to XYZ.
+    No part of this specification supplies C2S decryption or claims a universal
+    protocol guarantee across Global, KR/TW or future client builds.
+
+REVIEWED TAIL EXTENSIONS (contract 1.2.0, checked 2026-12-08)
+    03 38 zero-mask projectile:
+        caster ULEB -> mask U8=0 -> target ULEB -> skill U32 -> cast sequence U8
+        -> projectile ID ULEB -> target XYZ F32*3 -> flight-time raw ULEB
+        -> counter U32 -> counter U8 -> zero U8
+        Never use a fixed byte skip across the variable-width projectile ID.
+        Keep flight_duration_ms=null; the millisecond interpretation is a candidate.
+        Retain aimed XYZ in the record; do not change caster/local position.
+
+    41 36 reviewed spawn tail after HP:
+        read 13 I32 common-state resource values in contract order
+        -> optional combat/relationship state -> abnormal count ULEB
+        -> individually bounded abnormal entries with a SHARED packed-bool cursor
+        -> optional movement/reason/aggressive fields -> parent I32 if mask bit4
+        A parent key is read sequentially; do not search for an FF sentinel.
+        That sentinel can be an abnormal duration/expiry, followed by its caster.
+        If parent-guild mask bit6 is set, stop and retain the whole guild/tail raw.
+        Otherwise read the supported stat list/level/spawn identifiers/tag list.
+        Unknown masks or invalid tails preserve the previously validated prefix.
+        Resource state belongs to the NPC; abnormal range_base is not a new self fix.
+
+    3C 37 relocation:
+        keep existing entity/flags/XYZ/yaw prefix; only extend flags=3, state/substate/
+        reason=7/2/1 with skill U32, effect U32, duration ULEB and exact body end.
+        Units remain unknown. A failed extension leaves the prefix intact.
+
+    39 E2 / 3A E2 elemental notices and 2D 38 immunity notice:
+        accept only reviewed masks/counts and exact body endings (contract layouts).
+        Never infer enemy faction, visibility before minimap or permanent presence.
+        An immunity notice does not remove a buff.
+
+    PERSISTENCE:
+        These fields remain present in raw_record.decoded.fields with exact spans.
+        The character projector still has its explicit opcode/field allowlist;
+        no new resource, parent, target-location or faction projection is implicit.
+        The character builder also exports deep_tail_field_map.json, retaining
+        every reviewed occurrence, semantic limits, bit indexes and source evidence.
+
+MULTI-STREAM AUDIT ADAPTER (1.2.1)
+    audit_aion_multiplayer_capture applies the pinned current wire decoders to a new capture.
+    Validate raw inputs and attached audit hashes before using their conclusions.
+    Use a capture-specific user context; never reuse historical CP/GS/action defaults.
+    aion_capture_identity.binding_plan prefers a valid own33 36 identity; otherwise
+    uses same-frame own-success/cast correlation. Bind only AFTER supporting records.
+    Preserve ambiguous/unmatched replies without binding them. Conflicting trusted
+    own IDs quarantine binding for that whole stream until an external scope reset.
+    The older replay_aion_capture CLI retains its stricter abort-on-ambiguity behavior.
+    Normalize and project each TCP stream independently with the existing state core.
+    Own CP/GS received before identity remain pending until binding in that stream.
+    The convenience character view selects the latest stream; all sessions stay visible.
+    Preserve every raw envelope, including unsupported/partial/rejected variants.
+    Export maps, entity inventory, baseline comparison and exact field evidence.
+    Complete audit output includes a state and end cursor; it is NOT a resume input
+    for the older replay CLI. No live capture or automatic within-stream zone reset.
+
+REVIEWED EXTENSIONS (contract 1.3.0, checked 2026-12-08)
+    DISPATCH before legacy adapters:
+        identity_extensions -> action_variants -> resource_groups -> movement_extensions
+        -> tail_candidates -> resource_formats -> secondary_formats -> world_formats
+        -> combat_formats -> effects. First non-None wins, including rejected formats.
+    IDENTITY:
+        33 36 mask2=0x37: existing byte after class is race u8 (legacy alias preserved).
+        45 36 mask2=0x07: class u32 -> race u8 -> gender u8, remaining tail raw.
+        Race1=Elyos/Light,2=Asmodian/Dark is a pinned community enum mapping.
+        Unknown code -> raw value and null label. No server, guild or combat fallback.
+        Faction observation belongs only to its encoded entity and TCP stream.
+    MOVEMENT:
+        1B/1C and2E/2F absolute fixes -> position observations, including repeated identical XYZ.
+        1D signed int8 optional deltas;20 signed deltas plus f32 velocity -> raw journal.
+        2E/2F keep movement vectors and target offsets raw, separate from absolute XYZ.
+        NEVER store deltas as absolute fixes; no accumulated trajectory is claimed.
+        3C exact state/substate/reason7/2/1 or0/0/1 -> reviewed suffix only.
+    RESOURCES:
+        00 8D retains prior successful single-entry form unchanged.
+        Otherwise mask1/2/3 -> group32 then group64; each ULEB count1..128,
+        then resource u8 and signed value of the group's width; exact body end.
+        Project each entry to that entity. Unknown resource labels remain null.
+        Nonzero upper32 of64-bit value preserves raw only, not inferred HP.
+    ACTIONS:
+        01 flags0 + nonzero result u16 + skill u32 -> refusal, no self binding/cooldown.
+        02 flags4/8/12 adds reviewed charge counters after existing tail; count<128.
+        04 reviewed layouts0/4/6 and no-amount2 use exact bounded optional lists.
+        Preserve layout12 and unknown suffixes; do not infer damage/healing semantics.
+    MIGRATION:
+        Archive previous capture artifacts and implementation before replacement.
+        Changed logic/contract -> fresh replay; never resume an old checkpoint.
+        Validate exact raw spans, no lost bytes, same-stream attribution and legacy fixtures.
+
+TYPED DOMAIN EXTENSION (contract 1.4.0)
+    11 56: response u16 -> bounded ULEB item count -> Common_Item list -> six u8 counters.
+    1B 56: bounded ULEB change count -> type, Common_Item, three raw reason bytes.
+        Shared packed-bool cursor crosses item/equipment/array boundaries.
+        Unknown item flags, bad counts, truncation or extra bytes reject this whole form.
+        Keep item IDs, counts, containers, slots, stats and maker text raw and typed.
+        Do not infer consumed potion, active gear, owner or a CP/GS contribution.
+    83 56: bounded ULEB count -> i32 ID, i32 count, i64 completion time, u8 rewarded step.
+        Then grouped reward states: i32 group, ULEB bit count, bool bits shared across groups.
+    84 56: same achievement entries without the grouped-reward suffix.
+        Duplicate IDs remain distinct ordered entries. Unknown account/character scope.
+    03 60: locally corroborated list layout with persistent IDs, names, guilds and raw scores.
+        Ranking interpretation remains community/inferred; list ID is not combat entity ID.
+    00 90: pet roster, point/crystal arrays and typed boards; unknown collection variants stop.
+    09 8D: quest list; reward final u64 stays raw, without probability conversion.
+    5B 8D: only the validated eight-byte skin entries are read; suffix remains raw.
+        Reject conflicting twelve-byte writer layout for these samples.
+    EXPORT:
+        domain_observations.jsonl indexes record/session/stream references and limits.
+        typed_wire_field_mapping.jsonl maps each leaf to value, wire_type, exact byte span.
+        Every consumed byte must be covered by the union of typed spans, including shared bits.
+        Preserve empty strings and zero counts; never turn missing data into a zero balance.
+        Use decimal strings for portable integers beyond JS safe range; raw journal retains
+        exact integer text and requires an arbitrary-precision JSON reader.
+        These records remain in raw_record events; no new actor/account state projection.
+    VALIDATION:
+        Reread typed values independently; reject type/value/metadata/offset mismatches.
+        Archive previous capture and SSOT before publishing a fresh versioned replay.
+
+LOCATION EXTENSION (contract 1.5.0, LOC-01)
+    Decode21 36 target,01 40 environment,02 40 setting and00 61 instance stage.
+    Admit only bounded documented forms corroborated locally; unknown variable lists remain partial.
+    Preserve every raw leaf, type and offset. Destination XYZ never becomes an actor movement fix.
+    Per connection, retain location.target/current/last_confirmed, raw instance state and decision history.
+    A new target clears current and preparation evidence; last_confirmed is historical only.
+    Confirm current server context only in strict order:
+        target21 -> fresh own33 identity coherent with self binding ->01enter1 ->02enter1,
+        with both environment map IDs matching the positive target ID in the same connection.
+    Store correlation evidence; use02 receive timing, not instance clocks or game clocks.
+    A disagreement rejects that preparation until a new21; no cross-stream or stale-event promotion.
+    Instance stage alone never supplies current map or arrival time.
+    No client graphics-ready acknowledgement or automatic entity epoch reset is implemented.
+    Export catalogue metadata only through exact-ID and hash-pinned joins:
+        instance ID, map ID, base map ID, technical name, localized name stay distinct.
+    Name/base metadata is community catalogue provenance, never text extracted from these packets.
+    Link latest own XYZ to current map only after target and either after confirmation
+        or in its receive frame. Keep every older position unchanged.
+    Validate this chain and catalogue pointers independently of decoder/projector modules.
+    Changed logic requires fresh replay; archive1.4.0 before replacement.
+
+END CONTRACT

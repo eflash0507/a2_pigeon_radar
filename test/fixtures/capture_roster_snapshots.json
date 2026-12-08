@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "description": "Final roster snapshots from six passing offline replays; player names and stream identifiers anonymized. No capture payload or machine paths.",
+  "passed": true,
+  "cases": [
+    {
+      "actual": {
+        "stream_0": {
+          "final_contacts": []
+        }
+      }
+    },
+    {
+      "actual": {
+        "stream_0": {
+          "final_contacts": []
+        }
+      }
+    },
+    {
+      "actual": {
+        "stream_0": {
+          "final_contacts": [
+            {
+              "entityId": 15463,
+              "name": "Эли 01",
+              "factionCode": 1,
+              "classCode": 22,
+              "classKey": "elementalist",
+              "lastAppearanceSequence": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "actual": {
+        "stream_0": {
+          "final_contacts": [
+            {
+              "entityId": 4685,
+              "name": "Asmo 01",
+              "factionCode": 2,
+              "classCode": 35,
+              "classKey": "chanter",
+              "lastAppearanceSequence": 4
+            },
+            {
+              "entityId": 8725,
+              "name": "Asmo 02",
+              "factionCode": 2,
+              "classCode": 32,
+              "classKey": "cleric",
+              "lastAppearanceSequence": 3
+            },
+            {
+              "entityId": 8909,
+              "name": "Asmo 03",
+              "factionCode": 2,
+              "classCode": 23,
+              "classKey": "elementalist",
+              "lastAppearanceSequence": 9
+            },
+            {
+              "entityId": 9098,
+              "name": "Asmo 04",
+              "factionCode": 2,
+              "classCode": 11,
+              "classKey": "templar",
+              "lastAppearanceSequence": 2
+            },
+            {
+              "entityId": 10479,
+              "name": "Эли 01",
+              "factionCode": 1,
+              "classCode": 22,
+              "classKey": "elementalist",
+              "lastAppearanceSequence": 1
+            },
+            {
+              "entityId": 10512,
+              "name": "Asmo 05",
+              "factionCode": 2,
+              "classCode": 36,
+              "classKey": "chanter",
+              "lastAppearanceSequence": 5
+            },
+            {
+              "entityId": 13356,
+              "name": "Asmo 06",
+              "factionCode": 2,
+              "classCode": 27,
+              "classKey": "sorcerer",
+              "lastAppearanceSequence": 6
+            },
+            {
+              "entityId": 14690,
+              "name": "Asmo 07",
+              "factionCode": 2,
+              "classCode": 16,
+              "classKey": "ranger",
+              "lastAppearanceSequence": 10
+            },
+            {
+              "entityId": 14751,
+              "name": "Asmo 08",
+              "factionCode": 2,
+              "classCode": 19,
+              "classKey": "assassin",
+              "lastAppearanceSequence": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "actual": {
+        "stream_0": {
+          "final_contacts": []
+        },
+        "stream_1": {
+          "final_contacts": []
+        }
+      }
+    },
+    {
+      "actual": {
+        "stream_0": {
+          "final_contacts": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.exe binary
+*.png binary
+*.webp binary
+*.ico binary
+*.wav binary
+# Backend sources and pinned protocol files are verified byte for byte.
+backend/** -text whitespace=cr-at-eol

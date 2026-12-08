@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-08",
+  "displayName": "A2 pigeon radar",
+  "binaryName": "a2_pigeon_radar.exe",
+  "publisher": "Eflash Solution",
+  "internalDartPackage": "a2_ef_radar",
+  "source": {
+    "sha256": "3286bd7ba01c596a61a2f0db2e47956e0850f89ae1d6eb8a19407fe6e148d420",
+    "bytes": 5350,
+    "width": 250,
+    "height": 250,
+    "alpha": true,
+    "provenance": "User-supplied PNG, copied exactly; no redraw or recolouring.",
+    "fileName": "logo_trans.png"
+  },
+  "flutterLogo": {
+    "file": "assets/branding/logo.png",
+    "sha256": "3286bd7ba01c596a61a2f0db2e47956e0850f89ae1d6eb8a19407fe6e148d420",
+    "displaySize": 18
+  },
+  "windowsIcon": {
+    "file": "windows/runner/resources/app_icon.ico",
+    "sha256": "c0082cfc03ed0980324685ea3056cf5679dc22c88057eab0e7a207c4f8563483",
+    "bytes": 23628,
+    "resourceId": "IDI_APP_ICON (101)",
+    "frames": [
+      {
+        "width": 16,
+        "height": 16,
+        "bitsPerPixel": 32,
+        "bytes": 506,
+        "sha256": "00688bc04783451a0fe740c649eb4ec0dc3b3bdaabfb1e920228a35da908959d"
+      },
+      {
+        "width": 20,
+        "height": 20,
+        "bitsPerPixel": 32,
+        "bytes": 677,
+        "sha256": "d584ebe7aae51e76dc7987647089bcce32ca1cb1db341770fea1ba5411c098c1"
+      },
+      {
+        "width": 24,
+        "height": 24,
+        "bitsPerPixel": 32,
+        "bytes": 757,
+        "sha256": "c9f444a28f886ef399017eb26946e11809084a175f2f28848894dfd4d7a4cf10"
+      },
+      {
+        "width": 32,
+        "height": 32,
+        "bitsPerPixel": 32,
+        "bytes": 1022,
+        "sha256": "2ed56faae2385609bfe7395ce494d3e93804f59a290447ab3588a06945783b7e"
+      },
+      {
+        "width": 40,
+        "height": 40,
+        "bitsPerPixel": 32,
+        "bytes": 1268,
+        "sha256": "a9913436a1baf85077509f110a9ed0500013d93f597bd8d69c6b1a693d10e6c7"
+      },
+      {
+        "width": 48,
+        "height": 48,
+        "bitsPerPixel": 32,
+        "bytes": 1492,
+        "sha256": "496359c2ff749eca63ca3a21deb9560bffe9d9c218a4decf4ffebb56e7ad3e43"
+      },
+      {
+        "width": 64,
+        "height": 64,
+        "bitsPerPixel": 32,
+        "bytes": 2073,
+        "sha256": "234e59bd4b820c8a367cd17bc60e70feb1e2515d804f2c4ef07c1aa47a6c8b23"
+      },
+      {
+        "width": 128,
+        "height": 128,
+        "bitsPerPixel": 32,
+        "bytes": 4488,
+        "sha256": "e81bb3d1ae08a747d88d82437594f165dd25fae5a7690f8de1c7f5851e9cc817"
+      },
+      {
+        "width": 256,
+        "height": 256,
+        "bitsPerPixel": 32,
+        "bytes": 11195,
+        "sha256": "636a07c7f1d0276e7aea13b50931863fe1c4b1f61574bbe3ebe86c38aa1ab58e"
+      }
+    ]
+  },
+  "generation": {
+    "tool": "tools/generate_brand_icon.ps1",
+    "sha256": "ef43592baa6334d7b298b691829dfe17acb0885aa70edb9643bab608cde1951a",
+    "command": ".\\tools\\generate_brand_icon.ps1",
+    "method": "Windows System.Drawing: transparent canvas, aspect-preserving high-quality bicubic resampling, 32-bit RGBA PNG frames in ICO. Colours are not replaced; 256px is a small upscale from 250px.",
+    "scope": "Development-time format conversion; no runtime or network dependency."
+  },
+  "limits": [
+    "The Windows shell may cache previously displayed icons; runtime surfaces must be checked separately.",
+    "Class and faction artwork retains its separate manifest at assets/icons/manifest.json.",
+    "Historical reports and internal Dart/repository identifiers are not product branding surfaces."
+  ]
+}

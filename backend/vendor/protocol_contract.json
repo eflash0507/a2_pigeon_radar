@@ -1,0 +1,4827 @@
+{
+  "contract_version": "1.5.0",
+  "contract_type": "descriptive_offline_decoder_contract_not_executable_schema",
+  "checked_on": "2026-12-08",
+  "language": "en",
+  "personal_fixture_data_included": false,
+  "scope": {
+    "game": "Aion2",
+    "target": "Global project context",
+    "direction": "server_to_client",
+    "mode": "offline_capture_or_record_replay",
+    "universal_global_protocol_guarantee": false,
+    "client_version_required_for_future_generalization": true,
+    "excluded": [
+      "encrypted client-to-server application bytes",
+      "live capture driver",
+      "game-memory reads",
+      "network uploads",
+      "continuous movement reconstruction",
+      "automatic hostility detection or faction inference without a reviewed identity field"
+    ]
+  },
+  "sources": {
+    "avion_protocol": {
+      "url": "https://github.com/void-cx/avion2/blob/ade3d8727928daa4d9492a838227a42bc57e50d5/docs/PROTOCOL.md",
+      "reference_date": "2026-11-05",
+      "kind": "community_protocol_reference",
+      "scope": "postJune2026 family; local structural checks do not establish all regions/builds"
+    },
+    "flow_cast_tail": {
+      "url": "https://github.com/cloris-chan/Aion2Flow/blob/4c86d54ea993a2f9cdee1b0a23cef2ca7f72c228/src/Aion2Flow.Protocol/Packets/Packet0238CompactControlParser.cs",
+      "kind": "community_parser_wire_layout",
+      "checked_on": "2026-12-08"
+    },
+    "flow_cooldown": {
+      "url": "https://github.com/cloris-chan/Aion2Flow/blob/4c86d54ea993a2f9cdee1b0a23cef2ca7f72c228/src/Aion2Flow.Protocol/Packets/Packet4738CooldownParser.cs",
+      "kind": "community_parser_interpretation_not_ui_calibrated",
+      "checked_on": "2026-12-08"
+    },
+    "companion_periodic": {
+      "url": "https://github.com/TheLoop705/aion2dps/blob/daafd42077a1e7d340df35db9f9ad99db6aa36b2/src/Aion2Companion.Protocol/PacketDecoder.Combat.cs",
+      "kind": "community_parser_wire_layout",
+      "checked_on": "2026-12-08"
+    },
+    "a2tools_periodic_conflict": {
+      "url": "https://github.com/taengu/A2Tools-DPS-Meter/blob/7cb6b16337c994f3d32094064c3882369a2eb2e1/src-tauri/src/capture/stream_processor.rs#L867-L977",
+      "kind": "conflicting_community_semantics"
+    },
+    "companion_resources": {
+      "url": "https://github.com/TheLoop705/aion2dps/blob/daafd42077a1e7d340df35db9f9ad99db6aa36b2/src/Aion2Companion.Protocol/PacketDecoder.Combat.cs",
+      "kind": "community_single_group_layout",
+      "checked_on": "2026-12-08",
+      "source_ref_mutable": false
+    },
+    "a2kit_parse": {
+      "url": "https://github.com/nuriland/a2kit/blob/b1ffe3d6a1248bc26d906983f96896f99d740195/game/parse.go",
+      "commit": "b1ffe3d6a1248bc26d906983f96896f99d740195",
+      "committer_date_utc": "2026-10-20T22:13:19Z",
+      "checked_on": "2026-12-08",
+      "kind": "community_parser_wire_layout_locally_checked",
+      "scope": "Only implemented and locally checked field forms; no universal Global/KR/TW claim."
+    },
+    "a2kit_reader": {
+      "url": "https://github.com/nuriland/a2kit/blob/b1ffe3d6a1248bc26d906983f96896f99d740195/game/reader.go",
+      "commit": "b1ffe3d6a1248bc26d906983f96896f99d740195",
+      "committer_date_utc": "2026-10-20T22:13:19Z",
+      "checked_on": "2026-12-08",
+      "kind": "community_parser_wire_layout_locally_checked",
+      "scope": "Only implemented and locally checked field forms; no universal Global/KR/TW claim."
+    },
+    "a2kit_world": {
+      "url": "https://github.com/nuriland/a2kit/blob/b1ffe3d6a1248bc26d906983f96896f99d740195/game/world.go",
+      "commit": "b1ffe3d6a1248bc26d906983f96896f99d740195",
+      "committer_date_utc": "2026-10-20T22:13:19Z",
+      "checked_on": "2026-12-08",
+      "kind": "community_parser_wire_layout_locally_checked",
+      "scope": "Only implemented and locally checked field forms; no universal Global/KR/TW claim."
+    },
+    "github_review": {
+      "path": "socle_reseau/github_source_review_2026-12-08.json",
+      "kind": "dated_community_source_comparison_with_conflicts",
+      "checked_on": "2026-12-08",
+      "not_a_wire_layout": true
+    },
+    "a2core_native_player": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.Protocol/Native/PlayerPackets.cs",
+      "commit": "2b5f72c141da5f123fafa9734750bbab57a11929",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "a2core_native_world": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.Protocol/Native/GamePackets.cs",
+      "commit": "2b5f72c141da5f123fafa9734750bbab57a11929",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "a2core_packed_bool": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.Protocol/Native/PacketWriter.cs",
+      "commit": "2b5f72c141da5f123fafa9734750bbab57a11929",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "a2core_struct_names": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/tools/packet_structs.py",
+      "commit": "2b5f72c141da5f123fafa9734750bbab57a11929",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "a2core_schema_warning": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/tools/protocol_knowledge.py",
+      "commit": "2b5f72c141da5f123fafa9734750bbab57a11929",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "helper_spawn_tail": {
+      "url": "https://github.com/Carchutin19/Aion-2-Helper/blob/c676d286f2417c2dc721df4fec0768f8a772767f/src/EnemyDetails.cs",
+      "commit": "c676d286f2417c2dc721df4fec0768f8a772767f",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "skeeve_projectile_prefix": {
+      "url": "https://github.com/SkeeveAN/Aion-DPS-Meter/blob/08c0b8fdfdbc1b7f6f01d93abbc7a9328c87f7a7/Client/Aion2/Protocol/Aion2FrameDecoder.cs",
+      "commit": "08c0b8fdfdbc1b7f6f01d93abbc7a9328c87f7a7",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "glass_projectile_target": {
+      "url": "https://github.com/xinjalin/glass-cannon/blob/1bc5585e5f711912e975a0941f42872b2910b1e3/crates/meter-core/src/positions.rs",
+      "commit": "1bc5585e5f711912e975a0941f42872b2910b1e3",
+      "checked_on": "2026-12-08",
+      "kind": "community_reference_cross_checked_with_local_wire_samples",
+      "scope": "No universal client/region guarantee; A2Core generated opcode ordinals and generic serializers are not accepted as wire codecs."
+    },
+    "avion_movement": {
+      "url": "https://github.com/void-cx/avion2/blob/ade3d8727928daa4d9492a838227a42bc57e50d5/src/Avion2.Protocol/Parsers/MovementParsers.cs",
+      "kind": "community_source_cross_checked_with_local_wire_variants",
+      "checked_on": "2026-12-08",
+      "scope": "No universal client/region guarantee; raw values and meanings are separate."
+    },
+    "companion_damage": {
+      "url": "https://github.com/TheLoop705/aion2dps/blob/daafd42077a1e7d340df35db9f9ad99db6aa36b2/src/Aion2Companion.Protocol/PacketDecoder.Damage.cs",
+      "kind": "community_source_cross_checked_with_local_wire_variants",
+      "checked_on": "2026-12-08",
+      "scope": "No universal client/region guarantee; raw values and meanings are separate."
+    },
+    "waffle_cast_flags": {
+      "url": "https://github.com/Waffle-ens/waffle_meter/blob/420fc480cc4186e29ed3b5f4eaa878efa533b3bd/dotnet/src/WaffleMeter.Capture/StreamProcessor.cs",
+      "kind": "community_source_cross_checked_with_local_wire_variants",
+      "checked_on": "2026-12-08",
+      "scope": "No universal client/region guarantee; raw values and meanings are separate."
+    },
+    "flow_faction_mapper": {
+      "url": "https://github.com/cloris-chan/Aion2Flow/blob/4c86d54ea993a2f9cdee1b0a23cef2ca7f72c228/src/Aion2Flow.Capture/Streams/PacketFactionMapper.cs#L7",
+      "kind": "community_source_cross_checked_with_local_wire_variants",
+      "checked_on": "2026-12-08",
+      "scope": "No universal client/region guarantee; raw values and meanings are separate."
+    },
+    "waffle_inventory": {
+      "url": "https://github.com/Waffle-ens/waffle_meter/blob/420fc480cc4186e29ed3b5f4eaa878efa533b3bd/dotnet/src/WaffleMeter.Capture/CurrencyItemParser.cs",
+      "checked_on": "2026-12-08",
+      "kind": "community_format_cross_checked_with_local_wire_samples",
+      "scope": "Native writers/usmap describe community reconstruction; candidate meanings stay separate from exact local structural observations."
+    },
+    "a2core_achievements": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.World/GameSession.Achievements.cs#L178",
+      "checked_on": "2026-12-08",
+      "kind": "community_format_cross_checked_with_local_wire_samples",
+      "scope": "Native writers/usmap describe community reconstruction; candidate meanings stay separate from exact local structural observations."
+    },
+    "a2core_usmap": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/research/local/tooling/mappings/AION2-5.3.2.0-2.0.6.0.usmap",
+      "checked_on": "2026-12-08",
+      "kind": "community_format_cross_checked_with_local_wire_samples",
+      "scope": "Native writers/usmap describe community reconstruction; candidate meanings stay separate from exact local structural observations."
+    },
+    "a2core_rides": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.Protocol/Native/RidePackets.cs#L45",
+      "checked_on": "2026-12-08",
+      "kind": "community_format_cross_checked_with_local_wire_samples",
+      "scope": "Native writers/usmap describe community reconstruction; candidate meanings stay separate from exact local structural observations."
+    },
+    "glass_skin_layout": {
+      "url": "https://github.com/xinjalin/glass-cannon/blob/1bc5585e5f711912e975a0941f42872b2910b1e3/crates/meter-core/src/collection.rs#L131",
+      "checked_on": "2026-12-08",
+      "kind": "community_format_cross_checked_with_local_wire_samples",
+      "scope": "Native writers/usmap describe community reconstruction; candidate meanings stay separate from exact local structural observations."
+    },
+    "location_instance_stage_source": {
+      "url": "https://github.com/void-cx/avion2/blob/ade3d8727928daa4d9492a838227a42bc57e50d5/src/Avion2.Protocol/Parsers/RecordParsers.cs#L621",
+      "checked_on": "2026-12-08",
+      "kind": "pinned_community_layout_checked_against_local_capture"
+    },
+    "location_map_transition_prepared_source": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.Protocol/Native/GamePackets.cs#L289",
+      "checked_on": "2026-12-08",
+      "kind": "pinned_community_layout_checked_against_local_capture"
+    },
+    "location_map_environment_state_source": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.World/GameSession.Instances.cs#L116",
+      "checked_on": "2026-12-08",
+      "kind": "pinned_community_layout_checked_against_local_capture"
+    },
+    "location_map_environment_setting_source": {
+      "url": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.World/GameSession.Instances.cs#L116",
+      "checked_on": "2026-12-08",
+      "kind": "pinned_community_layout_checked_against_local_capture"
+    },
+    "a2core_location_catalogue": {
+      "path": "references/A2Core.reference.json",
+      "commit": "2b5f72c141da5f123fafa9734750bbab57a11929",
+      "kind": "pinned_community_catalogue_not_current_game_rules"
+    }
+  },
+  "implementation_snapshot": [
+    {
+      "module": "outils/aion_protocol.py",
+      "sha256": "d51dfc9acbeb31f076c3339abd7c30e8835e097fff67682e63fd81c194289d15"
+    },
+    {
+      "module": "outils/aion_effects.py",
+      "sha256": "11f2edc26f21bd2ec09bd5ee16b5b01462b663d367365aa24bfe24e50120b4fa"
+    },
+    {
+      "module": "outils/aion_combat_formats.py",
+      "sha256": "9c5b2d760fabf099b914b40fdb18768feba671126ad5dda286466987e3480870"
+    },
+    {
+      "module": "outils/aion_world_formats.py",
+      "sha256": "1b3a44a3ed87f5ed6a663f34935656c85c85805c851135928a90496b047a3665"
+    },
+    {
+      "module": "outils/aion_tail_candidates.py",
+      "sha256": "15fe3aeeb736d2100a3c865786e2f07b576995ea33ef81c6135c9dc648bc4aa5"
+    },
+    {
+      "module": "outils/aion_resource_formats.py",
+      "sha256": "cf877ccdf0ab3257f0479c74d9f70492fe58b79301deeeb0de530edf578f2840"
+    },
+    {
+      "module": "outils/aion_world_tail_candidates.py",
+      "sha256": "cbacc7b6312f2c9ec539759c53dbeb0115b827415cde14fc34a1adea6c99cefe"
+    },
+    {
+      "module": "outils/inspect_aion_capture.py",
+      "sha256": "f6f2bbd968bee0fe1a2754b683a97e820bc05b04bf354be8dd7d3747944cbcf3"
+    },
+    {
+      "module": "outils/aion_secondary_formats.py",
+      "sha256": "1b12084f07787cc4e231d16ebb4095fabf0b4f88b4d271d4fea02204410e7044"
+    },
+    {
+      "module": "outils/aion_identity_extensions.py",
+      "sha256": "ec86ae8173d4b628b6474580049a4eb8bcaa99b338ebceb0e031007809a3269a"
+    },
+    {
+      "module": "outils/aion_action_variants.py",
+      "sha256": "e8ffd1ecae4dc57ffdf21bd613169451d704dd65be04920334fb86257f4412de"
+    },
+    {
+      "module": "outils/aion_resource_groups.py",
+      "sha256": "dd340cc64f80ae0d07449ec91a994797af3f32847e5cdbdcd1a55968ee226f65"
+    },
+    {
+      "module": "outils/aion_movement_extensions.py",
+      "sha256": "9551d6a630310cafa42048320fa88354ebd8a53bc6ddd070ba1af70f9dcfd50d"
+    },
+    {
+      "module": "outils/aion_inventory_formats.py",
+      "sha256": "d188352424b7a93bc224784a62b9c717992d6f3f3d6f9efeed74c9813d4bce28"
+    },
+    {
+      "module": "outils/aion_achievement_formats.py",
+      "sha256": "015063ff6b28ee1d43466c183548c0b23a568057228f472c73e2e5e4631a2be1"
+    },
+    {
+      "module": "outils/aion_catalogue_formats.py",
+      "sha256": "25d9c63260bd2274d92d4308fd2a51964b564343ba141b40d089163d758c64a8"
+    },
+    {
+      "module": "outils/aion_location_formats.py",
+      "sha256": "16e24d0b14be592fc6debee87295a5a9264a11a6921079af0d4c982c5524c9e1"
+    },
+    {
+      "module": "outils/aion_state_core.py",
+      "sha256": "0359c24f268974d6cc2375bbae16a50e1b6833d2dda60a4cec8faa8955ad05f5"
+    },
+    {
+      "module": "outils/aion_location_exports.py",
+      "sha256": "a92734998181d09f408156b74af4242239a65da190ed4d2f39702ed7b545410b"
+    },
+    {
+      "module": "outils/aion_location_validation.py",
+      "sha256": "8f9b2a21a56c2f02db3964705c74b0ec584dbbdff12d7f118fee8cd0c33e4e58"
+    }
+  ],
+  "entrypoint": {
+    "module": "outils/aion_protocol.py",
+    "function": "decode_event(opcode, body)",
+    "body_excludes": [
+      "length_varint",
+      "legacy_prefix",
+      "two_opcode_bytes"
+    ],
+    "caller_opcode_normalization": "Dispatcher canonicalizes bytes.fromhex(opcode).hex(\" \").upper() before every adapter; callers may supply any two-byte hex spelling accepted by bytes.fromhex.",
+    "dispatch_order": [
+      "aion_location_formats.decode_additional",
+      "aion_inventory_formats.decode_additional",
+      "aion_achievement_formats.decode_additional",
+      "aion_catalogue_formats.decode_additional",
+      "aion_identity_extensions.decode_additional",
+      "aion_action_variants.decode_additional",
+      "aion_resource_groups.decode_additional",
+      "aion_movement_extensions.decode_additional",
+      "aion_tail_candidates.decode_additional",
+      "aion_resource_formats.decode_additional",
+      "aion_secondary_formats.decode_additional",
+      "aion_world_formats.decode_additional",
+      "aion_combat_formats.decode_additional",
+      "aion_effects.decode_event"
+    ],
+    "dispatch_rule": "first non-None envelope wins, including malformed; do not fall back after a malformed recognized opcode",
+    "normalization_limit": "Normalization changes spelling only; invalid or non-two-byte opcode text remains unsupported and never selects a false decoder.",
+    "effective_opcode_count": 58
+  },
+  "wire_conventions": {
+    "byte_order": "little_endian for all multi-byte scalars in these bodies",
+    "opcode_order": "two bytes in wire order, uppercase spaced hex for dispatch",
+    "offset_origin": "zero = first body byte after opcode; never absolute TCP/capture offsets",
+    "offset_rule": "cursor advances by each present field actual encoded length; varints/strings/conditionals make later offsets dynamic",
+    "field_offsets": "runtime envelope maps leaf field paths to {offset,length}; positions have position.x/y/z entries; packed bool spans also contain bit_index and may share an earlier byte",
+    "absent_optional": "null or omitted according to decoder; never invent zero",
+    "units": {
+      "position": "game_world_unit; community approximation about1cm is not a local metric calibration",
+      "axes": "x/y horizontal, z up",
+      "heading_u16": "raw*360/65536 degrees",
+      "epoch": "server epoch milliseconds, distinct from receive timestamps"
+    },
+    "layout_expression_policy": "when/stop expressions are descriptive, not text to eval as code",
+    "typed_domain_fields": "New list-domain envelopes include field_wire_types for every span, with a matching leaf in fields. The union of spans covers exactly bytes_read; shared packed-bit spans can overlap.",
+    "json_integer_precision": "Raw journals require exact integer parsing. The portable typed_wire_field_mapping.jsonl exports integers beyond±(2^53-1) as decimal strings with json_value_encoding=decimal_string_for_exact_integer."
+  },
+  "types": {
+    "u8": {
+      "bytes": 1,
+      "unsigned": true
+    },
+    "u16": {
+      "bytes": 2,
+      "unsigned": true
+    },
+    "u24": {
+      "bytes": 3,
+      "unsigned": true
+    },
+    "u32": {
+      "bytes": 4,
+      "unsigned": true
+    },
+    "i32": {
+      "bytes": 4,
+      "signed": true
+    },
+    "u64": {
+      "bytes": 8,
+      "unsigned": true
+    },
+    "i64": {
+      "bytes": 8,
+      "signed": true
+    },
+    "f32": {
+      "bytes": 4,
+      "encoding": "IEEE754",
+      "reject": "nonfinite"
+    },
+    "varint_u32": {
+      "encoding": "unsigned LEB128",
+      "bytes": "1..5",
+      "maximum": 4294967295,
+      "reject": [
+        "truncated",
+        "fifth byte above0F",
+        "nonminimal encoding",
+        "unterminated"
+      ]
+    },
+    "str8": {
+      "fields": [
+        {
+          "type": "u8",
+          "meaning": "byte length"
+        },
+        {
+          "type": "bytes",
+          "length": "preceding byte length",
+          "decode": "strict UTF8"
+        }
+      ]
+    },
+    "position3f": {
+      "fields": [
+        {
+          "field": "x",
+          "type": "f32"
+        },
+        {
+          "field": "y",
+          "type": "f32"
+        },
+        {
+          "field": "z",
+          "type": "f32"
+        }
+      ],
+      "derived_metadata": {
+        "unit": "game_world_unit",
+        "axes": "x_y_horizontal_z_up"
+      }
+    },
+    "vector3f": {
+      "fields": [
+        {
+          "field": "x",
+          "type": "f32"
+        },
+        {
+          "field": "y",
+          "type": "f32"
+        },
+        {
+          "field": "z",
+          "type": "f32"
+        }
+      ]
+    },
+    "bytes": {
+      "length": "layout-defined",
+      "representation": "hex when retained"
+    },
+    "packed_bool": {
+      "meaning": "One bit, LSB first, from a shared byte; reserve a new byte at the current cursor only after eight bools. Non-bool reads do not reset this bit cursor.",
+      "span": "offset,length=1,bit_index=0..7"
+    },
+    "i8": {
+      "bytes": 1,
+      "signed": true
+    },
+    "utf8": {
+      "meaning": "UTF-8 bytes of a separately encoded byte length; field span excludes the length prefix",
+      "strict": true
+    },
+    "packed_bit": {
+      "meaning": "one raw bit as integer0/1; span retains shared storage byte and bit_index0..7",
+      "bytes": "shared, never sum overlapping spans"
+    }
+  },
+  "provenance_classes": {
+    "decoded_raw": "value directly read from bytes with exact body span; this proves encoding, not gameplay meaning",
+    "community_meaning": "label/unit/sentinel from a named public reference; retain source and limitations",
+    "user_declared": "external statement or UI value supplied by user; separate namespace and provenance, never mark decoded from packet",
+    "inferred": "local correlation or derived attribution with method and evidence; not interchangeable with direct identity",
+    "candidate": "unvalidated schema/name/ownership/position; retained outside authoritative fields and aggregates",
+    "catalogue": "exact-ID lookup with region/build/language/source, separate from packet evidence",
+    "computed_from_raw": "deterministic arithmetic or sentinel conversion; preserve inputs and formula, distinct from a new wire field",
+    "unknown": "null/omitted semantic interpretation; never substitute zero"
+  },
+  "envelope": {
+    "required_keys": [
+      "opcode",
+      "event_type",
+      "decode_status",
+      "fields",
+      "field_offsets",
+      "body_bytes",
+      "body_hex",
+      "bytes_read",
+      "trailing_hex",
+      "error",
+      "partial_reason",
+      "source"
+    ],
+    "status": {
+      "decoded": "structurally consumed implemented form; meanings may remain unknown",
+      "partial": "readable prefix/located fields; remainder remains raw and exact",
+      "malformed": "required read/constant/variant constraint failed; fields={} and tentative values only partial_fields",
+      "unsupported": "no active reader; entire body remains raw",
+      "hypothesis": "legacy standalone candidate path only; not active for05 38 through dispatcher"
+    },
+    "invariants": [
+      "body_bytes == len(bytes.fromhex(body_hex))",
+      "trailing_hex == body_hex[2*bytes_read:]",
+      "all reported spans are within body length",
+      "malformed/hypothesis/unsupported do not contribute trusted fields or structural byte coverage",
+      "do not require optional metadata keys to exist in every module"
+    ],
+    "additional_metadata": [
+      "schema_date",
+      "schema_checked_on",
+      "schema_status",
+      "schema_confidence",
+      "schema_warnings",
+      "confidence",
+      "field_meanings",
+      "semantic_limit",
+      "source_interpretations",
+      "tail_schema_source",
+      "tail_decode_error",
+      "structured_domain",
+      "field_wire_types",
+      "subject_scope"
+    ],
+    "typed_domain_metadata": {
+      "structured_domain": "Optional list-domain classification; not an entity binding.",
+      "field_wire_types": "Optional body-field-path -> scalar/string/packed encoding, independently reread from original bytes."
+    }
+  },
+  "layouts": {
+    "buff": {
+      "sequential_fields": [
+        {
+          "field": "recipient_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "add_marker_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '2A 38'",
+          "equals": 1
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "buff_instance_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "abnormal_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "duration_ms_raw",
+          "type": "i64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "end_server_epoch_ms_raw",
+          "type": "i64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "caster_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "level_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 2 != 0"
+        },
+        {
+          "field": "reapplied_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "caster_position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "duration_ms_raw < -1 is malformed; -1 is the community permanent sentinel.",
+        "caster_position belongs to caster_entity_id_raw, not automatically the recipient.",
+        "Skill/effect names, potion classification and effect category remain null without an exact catalogue."
+      ],
+      "derived_fields": {
+        "duration_ms": "null if raw == -1, otherwise raw",
+        "duration_is_permanent": "duration_ms_raw == -1",
+        "expires_at_server_epoch_ms": "null if raw == 4102412400000, otherwise raw",
+        "end_is_never": "end_server_epoch_ms_raw == 4102412400000",
+        "is_reapplication": "true if reapplied_raw == 2, otherwise null",
+        "position_subject": "caster_not_recipient"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "buff_removed": {
+      "sequential_fields": [
+        {
+          "field": "recipient_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "removal_count",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "repeat": "removal_count",
+          "fields": [
+            {
+              "field": "kind_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "buff_instance_id_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "reason_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "remover_entity_id_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "kind_raw & 7 == 7"
+            },
+            {
+              "field": "skill_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "kind_raw & 7 == 7"
+            },
+            {
+              "field": "effect_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "kind_raw & 7 == 7"
+            }
+          ],
+          "output_array": "removals"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {
+        "removals[].reason": "expired when reason_raw == 1, otherwise null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "resource_single": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "format_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "accepted_values": [
+            1,
+            2
+          ]
+        },
+        {
+          "field": "entry_count_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 1
+        },
+        {
+          "field": "resource_id_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "current_value_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "format_raw == 1"
+        },
+        {
+          "field": "current_value_raw",
+          "type": "i64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "format_raw == 2"
+        }
+      ],
+      "limits": [
+        "Only exactly one entry in format 1 or 2 is accepted. Other groups/counts and any trailing bytes are malformed in this adapter.",
+        "No maximum resource value is sent by this accepted form.",
+        "For format 2 with nonzero upper 32 bits, current_value is null and semantic_warning is set; do not treat the whole i64 as HP."
+      ],
+      "derived_fields": {
+        "wire_value_width_bits": "32 if format_raw == 1 else 64",
+        "high32_raw": "upper32 of two-complement u64 representation when format_raw == 2; else null",
+        "resource_name": "0:HP; 1:MP; 6:flight_time; other:null",
+        "current_value": "raw / 10000 for resource6, otherwise raw, unless the format2 upper32 warning suppresses it",
+        "unit": "0:HP; 1:MP; 6:seconds; other:null",
+        "maximum_value": "null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "own_skill_response": {
+      "sequential_fields": [
+        {
+          "field": "success_prefix[0]",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "success_prefix[1]",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "success_prefix[2]",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "Only the documented success form is handled; other result layouts may be malformed.",
+        "Cooldown start is a community interpretation; no duration is read here."
+      ],
+      "derived_fields": {
+        "subject_scope": "own_character",
+        "cooldown_started": "true, community interpretation",
+        "cooldown_duration_ms": "null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "skill_cast": {
+      "sequential_fields": [
+        {
+          "field": "actor_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "reserved_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "cast_sequence_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "cast_kind_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "target_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "facing_degrees",
+          "type": "f32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "target_position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "cast_kind_raw == 2"
+        },
+        {
+          "transactional_extension": {
+            "when": "remaining_bytes > 0",
+            "fields": [
+              {
+                "field": "cast_tail_value_0_raw",
+                "type": "varint_u32",
+                "offset": "cursor",
+                "evidence_class": "decoded_raw"
+              },
+              {
+                "field": "cast_tail_value_1_raw",
+                "type": "varint_u32",
+                "offset": "cursor",
+                "evidence_class": "decoded_raw",
+                "accepted_values": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "field": "cast_tail_value_2_raw",
+                "type": "varint_u32",
+                "offset": "cursor",
+                "evidence_class": "decoded_raw"
+              }
+            ],
+            "require": "extension consumes every remaining byte",
+            "on_failure": "retain base prefix and byte accounting, preserve raw tail, set tail_decode_error"
+          }
+        }
+      ],
+      "limits": [
+        "target_position is where the skill is aimed; it is not actor_position.",
+        "Tail timer interpretation comes from a community parser and is not locally UI-calibrated."
+      ],
+      "derived_fields": {
+        "actor_position": "null",
+        "skill_name": "null without exact catalogue",
+        "is_potion": "null",
+        "source_interpretations.cast_tail_value_2_raw": "community cooldown_duration in milliseconds, not a confirmed UI timer"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "combat_state": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "reserved_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {
+        "in_combat": "0:false, 1:true, other:null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "identity_prefix": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "mask1_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "mask2_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "stop_partial_if": "mask2_raw & 1 == 0",
+          "reason": "name flag absent; remaining identity layout not interpreted"
+        },
+        {
+          "field": "character_name",
+          "type": "str8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "server_id_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '33 36'"
+        },
+        {
+          "field": "class_code_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "unknown_byte_after_class_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '33 36'"
+        },
+        {
+          "field": "level_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '33 36'"
+        }
+      ],
+      "limits": [
+        "Always partial: later identity fields are not decoded.",
+        "33 36 describes own identity; 45 36 describes a player spawn.",
+        "Base prefix stops before unreviewed fields; the earlier identity extension interprets race only under its exact reviewed mask.",
+        "The reader does not enforce the reference server-number range."
+      ],
+      "derived_fields": {
+        "character_id_raw": "null",
+        "guild_name": "null",
+        "faction_id_raw": "null",
+        "faction_name": "null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "own_cp": {
+      "sequential_fields": [
+        {
+          "field": "combat_power_raw",
+          "type": "u64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "highest_combat_power_raw",
+          "type": "u64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "No entity id occurs in this body; association requires an independently established active self binding."
+      ],
+      "derived_fields": {
+        "subject_scope": "own_character",
+        "entity_id_raw": "null",
+        "unit": "CP"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "own_item_level": {
+      "sequential_fields": [
+        {
+          "field": "item_level_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "highest_item_level_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "No entity id occurs in this body; association requires an independently established active self binding."
+      ],
+      "derived_fields": {
+        "subject_scope": "own_character",
+        "entity_id_raw": "null",
+        "unit": "item_level"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "server_clock": {
+      "sequential_fields": [
+        {
+          "field": "server_epoch_ms_raw",
+          "type": "u64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {},
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "server_time_sync": {
+      "sequential_fields": [
+        {
+          "field": "reserved[0]",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "reserved[1]",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "server_uptime_ms_raw",
+          "type": "u64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "server_epoch_ms_raw",
+          "type": "u64",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {},
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "npc_spawn": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "spawn_mask_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "description_flag_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "stop_partial_if": "description_flag_raw not in [0,1]",
+          "reason": "unsupported description; do not scan for a later marker"
+        },
+        {
+          "field": "owner_name_raw",
+          "type": "str8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "description_flag_raw ==1"
+        },
+        {
+          "field": "npc_code_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "position_flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "position_tag_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 2
+        },
+        {
+          "field": "position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "heading_f32_raw",
+          "type": "f32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "heading_u16_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "when": "position_flags_raw &8 !=0",
+          "fields": [
+            {
+              "field": "optional_vector_raw.x",
+              "type": "f32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "optional_vector_raw.y",
+              "type": "f32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "optional_vector_raw.z",
+              "type": "f32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ]
+        },
+        {
+          "field": "alive_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "hp_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "maximum_hp_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "stop_partial_if": "spawn_mask_raw & ~0x305F !=0 or state_mask_raw & ~0x0248 !=0",
+          "state_mask_raw": "position_flags_raw | position_tag_raw <<8; same two-byte span"
+        },
+        {
+          "repeat": "ordered labels mp,mp_max,ap,ap_max,sp,sp_max,dp,dp_max,dp_step,op,op_max,fp,fp_max",
+          "fields": [
+            {
+              "field": "resources.<label>",
+              "type": "i32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ]
+        },
+        {
+          "field": "combat_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "state_mask_raw &0x40"
+        },
+        {
+          "field": "relationship_entity_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "state_mask_raw &0x200"
+        },
+        {
+          "field": "abnormal_count_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "maximum": 128
+        },
+        {
+          "repeat": "abnormal_count_raw",
+          "fields": [
+            {
+              "field": "abnormals[i].flags_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "stop_partial_if": "flags_raw & ~0x11 !=0"
+            },
+            {
+              "field": "abnormals[i].instance_id_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "abnormals[i].effect_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "abnormals[i].duration_ms_raw",
+              "type": "i64",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "abnormals[i].expires_at_ms_raw",
+              "type": "i64",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "abnormals[i].caster_entity_id_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "flags_raw &1"
+            },
+            {
+              "field": "abnormals[i].level_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "abnormals[i].ready_to_remove_raw",
+              "type": "packed_bool",
+              "offset": "shared bool byte; reserve at cursor only when eight bits exhausted",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "abnormals[i].range_base",
+              "type": "position3f",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "flags_raw &16"
+            }
+          ]
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "spawn_mask_raw &1"
+        },
+        {
+          "field": "move_substate_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "spawn_mask_raw &2"
+        },
+        {
+          "field": "appear_reason_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "spawn_mask_raw &4"
+        },
+        {
+          "field": "aggressive_raw",
+          "type": "packed_bool",
+          "offset": "shared bool byte; reserve at cursor only when eight bits exhausted",
+          "evidence_class": "decoded_raw",
+          "when": "spawn_mask_raw &8"
+        },
+        {
+          "field": "parent_entity_id_raw",
+          "type": "i32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "spawn_mask_raw &16"
+        },
+        {
+          "stop_partial_if": "spawn_mask_raw &64",
+          "reason": "parent guild descriptor not validated"
+        },
+        {
+          "field": "spawn_stat_count_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "maximum": 128
+        },
+        {
+          "repeat": "spawn_stat_count_raw",
+          "fields": [
+            {
+              "field": "spawn_stats[i].stat_id_raw",
+              "type": "u16",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "spawn_stats[i].value_i32_raw",
+              "type": "i32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ]
+        },
+        {
+          "field": "character_level_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1,
+          "maximum": 200
+        },
+        {
+          "field": "spawn_act_id_raw",
+          "type": "i32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "spawn_mask_raw &0x1000"
+        },
+        {
+          "field": "spawn_unique_key_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "spawn_mask_raw &0x2000"
+        },
+        {
+          "field": "tag_count_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "maximum": 128
+        },
+        {
+          "repeat": "tag_count_raw",
+          "fields": [
+            {
+              "field": "tags_raw[i]",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Description flag1 name is called owner name by the source, not a decoded owner entity binding, guild or faction.",
+        "Position belongs only to entity_id_raw, never implicitly its summoner.",
+        "Optional vector physical meaning and units are unknown.",
+        "No marker search or arbitrary byte resynchronization is performed.",
+        "Public a2kit layout was checked on the current sample; different client variants may reject or remain partial.",
+        "Tail is admitted only when outer_mask & ~0x305F ==0 and common_state_mask & ~0x0248 ==0.",
+        "Unknown parent-guild descriptor stops parsing immediately after parent_entity_id_raw; guild/faction remain null.",
+        "Malformed or truncated tail rolls back to the validated prefix through HP.",
+        "Effect range_base is not automatically a caster, parent or local-character position.",
+        "Resource labels are community common-state meanings attached only to the spawned entity."
+      ],
+      "derived_fields": {
+        "kind_raw": "spawn_mask_raw &0xFF; compatibility alias, not additional byte span",
+        "entity_kind": "community low-mask interpretation:04/05 monster;0C/0D npc;1C effect;1D/1F/5D spirit_or_ground_spell;14 boss_helper;5F summon_or_pet;other null",
+        "entity_id_documented_alias": "(raw &0x3FFF)|0x4000 when raw>1000000, else raw; preserve raw id",
+        "owner_entity_id_raw": "null",
+        "faction_id_raw": "null",
+        "faction_name": "null",
+        "guild_name": "null",
+        "position_subject": "entity_id_raw",
+        "subject_scope": "entity_id_only",
+        "owner_name_raw": "null unless optional wire str8 is present",
+        "optional_vector_raw": "null unless flags bit8 present; raw triple, no gameplay meaning",
+        "resources_subject": "entity_id_raw"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown.",
+      "validation": [
+        "alive_raw in [0,1]",
+        "alive_raw !=0 or hp_raw ==0",
+        "position finite according to shared Reader.position",
+        "spawn_stat_count_raw <= (remaining_bytes-4)//6 and <=128",
+        "tag_count_raw <= remaining_bytes//4 and <=128"
+      ],
+      "field_meanings": {
+        "hp_raw": "community-labelled current HP of spawned entity",
+        "maximum_hp_raw": "community-labelled maximum HP of spawned entity",
+        "owner_name_raw": "community label only; no owner-id/guild/faction binding",
+        "kind_raw": "arithmetic from raw mask; label is a separate community interpretation",
+        "parent_entity_id_raw": "Explicit parent key under mask bit4; does not automatically identify faction or copy entity state to the parent.",
+        "relationship_entity_raw": "Raw relationship enum, not a decoded race/faction."
+      }
+    },
+    "npc_despawn": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "reason_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "despawn_act_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "A despawn is not a death timestamp."
+      ],
+      "derived_fields": {
+        "despawn_act": "1:already_dead_when_loaded;3:body_removed_after_combat_death;7:left_area;other:null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "entity_stats": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "stat_count_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "repeat": "stat_count_raw",
+          "fields": [
+            {
+              "field": "stat_id_raw",
+              "type": "u16",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "value_i32_raw",
+              "type": "i32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ],
+          "output_array": "stats"
+        },
+        {
+          "field": "trailer_stat_193_repeat_raw",
+          "type": "i32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "trailer_zero_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        }
+      ],
+      "limits": [
+        "Stat names and units remain unknown; a fully consumed body is not full semantic certainty.",
+        "At least8 trailer bytes are required; unexpected extra tail remains partial.",
+        "Absent stat193 and zero trailer do not mean character HP is zero.",
+        "A repeated value is not a new CP/GS/faction observation."
+      ],
+      "derived_fields": {
+        "stats[].name": "null",
+        "stats[].unit": "null",
+        "stat_193_present": "any row has stat_id_raw ==193"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown.",
+      "validation": [
+        "stat_count_raw <= max(0,(remaining_after_count-8)//6)",
+        "trailer_stat_193_repeat_raw equals last stat193 signed value when present, otherwise0",
+        "trailer_zero_raw ==0"
+      ]
+    },
+    "nearby_item_level": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "item_level_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "changed_slot_count_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "first_changed_slot_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "changed_slot_count_raw > 0"
+        }
+      ],
+      "limits": [
+        "When count>0, stop partial after the first slot; item records before/after have no implemented walk."
+      ],
+      "derived_fields": {
+        "unit": "item_level"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "movement_fix": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "unknown_before_position_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode in ['1A 37','3E 37','3F 37','40 37']"
+        },
+        {
+          "field": "optional_before_position_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode in ['1A 37','1E 37'] and flags_raw & 1 != 0"
+        },
+        {
+          "field": "position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "yaw_raw",
+          "type": "f32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '3C 37'"
+        },
+        {
+          "field": "unknown_after_position_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode in ['3E 37','3F 37','40 37']"
+        },
+        {
+          "field": "heading_u16_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode in ['1A 37','1E 37']"
+        },
+        {
+          "field": "optional_tail_hex",
+          "type": "bytes",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '1A 37' and flags_raw & 0x0C != 0",
+          "length": 9
+        },
+        {
+          "field": "velocity",
+          "type": "vector3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '1E 37'"
+        },
+        {
+          "field": "optional_tail_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "opcode == '1E 37' and flags_raw & 0x14 != 0"
+        }
+      ],
+      "limits": [
+        "The base 3C 37 prefix remains partial; the earlier secondary adapter may complete only its reviewed suffix. Other movement forms require no remaining bytes.",
+        "No local-player attribution without an entity binding; a summon position remains its own.",
+        "Velocity uses game world units per second; no movement delta integration is implemented here."
+      ],
+      "derived_fields": {
+        "position_subject": "entity_id_raw",
+        "heading_degrees": "heading_u16_raw * 360 / 65536 when heading is present",
+        "subject_scope": "entity_id_only"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "height": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "height_z",
+          "type": "f32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "This is a height only, not a full XYZ fix. Source own-character association is not universal; use the entity id."
+      ],
+      "derived_fields": {
+        "unit": "game_world_unit"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "cast_counter": {
+      "sequential_fields": [
+        {
+          "field": "actor_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "cast_counter_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "Counter is not a calibrated cooldown duration."
+      ],
+      "derived_fields": {},
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "own_target_marker": {
+      "sequential_fields": [
+        {
+          "field": "reserved_0",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "reserved_1",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        }
+      ],
+      "limits": [],
+      "derived_fields": {
+        "subject_scope": "own_character",
+        "marker_opcode": "opcode"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "chain_available": {
+      "sequential_fields": [
+        {
+          "field": "previous_skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "marker_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 1
+        },
+        {
+          "field": "available_skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {
+        "subject_scope": "own_character"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "chain_removed": {
+      "sequential_fields": [
+        {
+          "field": "marker_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 1
+        },
+        {
+          "field": "removed_skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {
+        "subject_scope": "own_character",
+        "removal_reason": "null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "own_selected_target": {
+      "sequential_fields": [
+        {
+          "field": "reserved_0",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "reserved_1",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "reserved_2",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "selected_target_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {
+        "subject_scope": "own_character"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "entity_target": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "reserved_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "target_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [],
+      "derived_fields": {},
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "own_attack_target": {
+      "sequential_fields": [
+        {
+          "field": "reserved_0",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "reserved_1",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "attack_target_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "reserved_2",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        },
+        {
+          "field": "reserved_3",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        }
+      ],
+      "limits": [],
+      "derived_fields": {
+        "subject_scope": "own_character"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "direct_effects": {
+      "sequential_fields": [
+        {
+          "repeat": "until body end",
+          "fields": [
+            {
+              "field": "target_entity_id_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "switch_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "flag_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "actor_entity_id_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "skill_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "cast_uid_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "hit_type_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "plotter_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 2 != 0"
+            },
+            {
+              "field": "restored_hp_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 2 != 0"
+            },
+            {
+              "field": "angle_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 2 != 0"
+            },
+            {
+              "field": "extra_u32_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 1 != 0"
+            },
+            {
+              "field": "effect_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "hit_sequence_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "scalar_padding_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "next byte exists and equals0",
+              "equals": 0
+            },
+            {
+              "field": "multiplier_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "amount_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 0x0F != 0"
+            },
+            {
+              "stop_partial_if": "switch_raw &~0x67 !=0 or flag_raw &~0x04 !=0",
+              "reason": "suffix unhandled; current record_complete remainsfalse"
+            },
+            {
+              "field": "additional_hit_count",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 0x20 != 0"
+            },
+            {
+              "repeat": "additional_hit_count",
+              "fields": [
+                {
+                  "field": "value",
+                  "type": "varint_u32",
+                  "offset": "cursor",
+                  "evidence_class": "decoded_raw"
+                }
+              ],
+              "output_array": "additional_hits_raw",
+              "when": "switch_raw & 0x20 != 0"
+            },
+            {
+              "field": "linked_marker_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 0x40 != 0"
+            },
+            {
+              "field": "linked_effect_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "switch_raw & 0x40 != 0"
+            },
+            {
+              "field": "end_sequence_low_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "equals_expression": "hit_sequence_raw & 0xFF"
+            },
+            {
+              "field": "end_zero_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "equals": 0
+            },
+            {
+              "field": "form_flag4_tail_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "when": "flag_raw &0x04 !=0"
+            }
+          ],
+          "output_array": "records"
+        }
+      ],
+      "limits": [
+        "Empty body is malformed.",
+        "No resynchronisation between internal records. A bad first record is malformed; after valid records, roll back to the start of the bad following record and retain partial.",
+        "additional_hit_count cannot exceed remaining bytes. Additional hits are already included in amount according to community layout.",
+        "usable_for_damage_healing_totals=false; neither damage_amount nor healing_amount is assigned.",
+        "Unknown switch bits or form flags outside0x04 stop after the parsed prefix.",
+        "form_flag4_tail_raw is an unsigned scalar with unknown gameplay meaning; preserve its raw value and offset."
+      ],
+      "derived_fields": {
+        "records[].layout_raw": "switch_raw & 0x0F",
+        "records[].hit_type": "2:normal;3:critical;other:null",
+        "records[].hit_type_prior_research_candidate": "1:miss;6:resist;other:null",
+        "records[].angle": "1:back;2:front;other:null",
+        "records[].hit_modifiers": "plotter bits1/2/4/8/16/32/64 map to shield_block/parry/perfect/double/iron_wall/regeneration/perfect_block",
+        "records[].multiplier_unit": "one_hundredth_percent",
+        "records[].skill_role": "spirit_owner_link_not_damage for IDs16990000..16999999 or16770000..16779999; else null",
+        "records[].amount_semantics": "no_amount_status_or_effect for layout0; otherwise unclassified_direct_value",
+        "records[].record_complete": "true after validated terminator and any form-bit4 scalar",
+        "records[].body_offset": "start cursor",
+        "records[].body_length": "end cursor minus start when complete",
+        "records[].damage_amount": "null",
+        "records[].healing_amount": "null",
+        "records[].form_flag4_tail_meaning": "null when form_flag4_tail_raw exists"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "periodic_effects": {
+      "sequential_fields": [
+        {
+          "field": "target_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "actor_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "unknown_counter_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "effect_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "stop_partial_if": "flags_raw & 0x80 != 0",
+          "reason": "unpublished optional field flag; rest raw"
+        },
+        {
+          "field": "amount_bit_02_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 2 != 0"
+        },
+        {
+          "field": "amount_bit_01_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 1 != 0"
+        },
+        {
+          "field": "absorbing_effect_count_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 4 != 0"
+        },
+        {
+          "repeat": "absorbing_effect_count_raw",
+          "fields": [
+            {
+              "field": "effect_id",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ],
+          "output_array": "absorbing_effect_ids_raw",
+          "when": "flags_raw & 4 != 0"
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 8 != 0"
+        },
+        {
+          "field": "source_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 16 != 0"
+        },
+        {
+          "field": "source_skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 32 != 0"
+        },
+        {
+          "field": "effect_skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 64 != 0"
+        }
+      ],
+      "limits": [
+        "Absorbing effect count must fit remaining four-byte entries.",
+        "Amount/stack semantics disagree between public parsers, notably flag0B. usable_for_damage_healing_totals=false.",
+        "No base-skill truncation or rounded-ID mapping is applied."
+      ],
+      "derived_fields": {
+        "damage_amount": "null",
+        "healing_amount": "null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "cooldown_snapshot": {
+      "sequential_fields": [
+        {
+          "field": "entry_count_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "repeat": "entry_count_raw",
+          "fields": [
+            {
+              "field": "row_base_skill_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "minimum": 1
+            },
+            {
+              "field": "remaining_time_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ],
+          "output_array": "entries"
+        }
+      ],
+      "limits": [
+        "Count must fit minimum five-byte entries.",
+        "Source labels remaining time as milliseconds, but UI timing and ownership are not independently established. No entity is fabricated."
+      ],
+      "derived_fields": {
+        "entity_id_raw": "null",
+        "entries[].source_interpreted_unit": "milliseconds"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "projectile_launch": {
+      "sequential_fields": [
+        {
+          "field": "caster_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "reserved_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "stop_partial_if": "reserved_raw !=0"
+        },
+        {
+          "field": "target_entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "cast_sequence_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "projectile_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "target_position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "flight_time_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "sequence_u32_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "sequence_u8_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "trailing_zero_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "equals": 0
+        }
+      ],
+      "limits": [
+        "Only the reviewed zero-mask form is supported.",
+        "The projectile ID is a community field-name candidate, not an arithmetic skill/effect conversion.",
+        "XYZ is the aimed target location, not the caster position or proof of a continuously updated target position.",
+        "Flight-time milliseconds remain a correlated candidate; flight_duration_ms stays null.",
+        "Final integer boundaries are structural raw u32/u8/zero; no process UID width or meaning is claimed.",
+        "Glass fixed five-byte skip after skill does not cover shorter projectile varints; this implementation reads ULEB sequentially."
+      ],
+      "derived_fields": {
+        "actor_position": "null",
+        "flight_duration_ms": "null",
+        "flight_duration_ms_candidate": "flight_time_raw; correlated candidate only",
+        "position_subject": "target_not_caster",
+        "sequence_values_equal": "sequence_u32_raw == sequence_u8_raw; not a validity requirement",
+        "sequence_semantics": "null"
+      },
+      "derived_field_policy": "Derived field entries describe outputs, not additional consumed bytes. Labels and sentinels are community_meaning; arithmetic is computed_from_raw; explicit nulls are unknown."
+    },
+    "relocation_with_skill": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "yaw_raw",
+          "type": "f32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "extend_only_if": "flags_raw ==3; extension failure retains the original prefix"
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "move_substate_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "reason_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "effect_id_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "duration_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "Extension must consume the exact body; other states/reasons/masks and truncated suffixes stay raw.",
+        "duration_unit remains null. Position belongs to entity_id_raw.",
+        "State/substate/reason must be exactly7/2/1 or0/0/1; mixed tuples are not admitted."
+      ],
+      "derived_fields": {
+        "duration_unit": "null"
+      },
+      "accepted_state_tuples": [
+        [
+          7,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "elemental_summon_notice": {
+      "sequential_fields": [
+        {
+          "field": "mask_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "stop_partial_if": "mask not in [1,3] for activation or mask !=1 for deactivation"
+        },
+        {
+          "field": "group_type_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "life_time_ms_raw",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "activation and mask==3"
+        }
+      ],
+      "limits": [
+        "Exact body end required. Presence mask interpretation is locally observed, not proved by generic usmap serialization.",
+        "Lifetime milliseconds is a community meaning corroborated by one full-lived sample; no TTL or continued presence guarantee.",
+        "A summon notice is not an enemy player, faction marker or proof of visibility before the minimap."
+      ]
+    },
+    "effect_immunity_notice": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "effect_count_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "stop_partial_if": "effect_count_raw !=1"
+        },
+        {
+          "field": "effect_ids_raw[0]",
+          "type": "u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        }
+      ],
+      "limits": [
+        "Exact body end required. Immunity meaning is community-inferred; never remove a buff or infer persistent immunity."
+      ]
+    },
+    "identity_race_prefix": {
+      "base_layout_ref": "identity_prefix",
+      "variants": [
+        {
+          "opcode": "33 36",
+          "require": "mask2_raw == 0x37 and valid base prefix",
+          "fields": [
+            {
+              "field": "faction_code_raw",
+              "type": "u8",
+              "alias_of": "unknown_byte_after_class_raw",
+              "consumes_additional_bytes": false
+            }
+          ]
+        },
+        {
+          "opcode": "45 36",
+          "require": "mask2_raw == 0x07 and two bytes available after base class field",
+          "sequential_fields": [
+            {
+              "field": "faction_code_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            },
+            {
+              "field": "gender_code_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ]
+        }
+      ],
+      "derived_fields": {
+        "faction_id_raw": "alias of faction_code_raw, same byte span",
+        "faction_name": "community mapping: 1=Elyos, 2=Asmodian; other codes=null",
+        "faction_enum_name": "community enum: 1=Light, 2=Dark; other=null"
+      },
+      "limits": [
+        "Unknown masks or truncated extension retain the trusted legacy prefix without faction.",
+        "Race is distinct from gender, guild emblem, team, hostility and relationship flags.",
+        "Never infer a race from server number, actor skill, combat, group membership or another entity.",
+        "Remaining appearance tail remains partial; own gender is not part of this minimal extension."
+      ],
+      "sources": [
+        "a2core_native_world",
+        "a2core_native_player",
+        "a2core_struct_names",
+        "flow_faction_mapper"
+      ]
+    },
+    "resource_groups": {
+      "legacy_passthrough": "An already decoded resource_single result is returned exactly unchanged.",
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "format_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "accepted_values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "for_each_group": "bit1 -> signed32 then bit2 -> signed64, if bit set",
+          "sequential_fields": [
+            {
+              "field": "groups[g].entry_count_raw",
+              "type": "varint_u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "range": [
+                1,
+                128
+              ]
+            },
+            {
+              "repeat": "entry_count_raw",
+              "sequential_fields": [
+                {
+                  "field": "groups[g].entries[i].resource_id_raw",
+                  "type": "u8",
+                  "offset": "cursor",
+                  "evidence_class": "decoded_raw"
+                },
+                {
+                  "field": "groups[g].entries[i].current_value_raw",
+                  "type": "i32 if group bit1 else i64",
+                  "offset": "cursor",
+                  "evidence_class": "decoded_raw"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Canonical bounded ULEB counts and exact body ending required; unknown mask or truncation malformed.",
+        "For 64-bit values with nonzero upper32, interpreted current_value stays null.",
+        "Group entries are resource observations for their explicit entity, never CP/GS/faction.",
+        "Resource names outside0/1/6 remain null; maximum_value is not inferred."
+      ],
+      "sources": [
+        "a2core_native_world",
+        "companion_resources"
+      ]
+    },
+    "move_absolute_start": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "allowed_bits": 5
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 1"
+        },
+        {
+          "field": "position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "heading_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "secondary_heading_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "not flags_raw & 1"
+        }
+      ],
+      "limits": [
+        "Unknown mask keeps only entity/flags prefix; invalid/truncated fields are not promoted.",
+        "Trailing bytes remain partial, never silently skipped.",
+        "Relative deltas/velocity are not absolute positions and are not integrated into a continuous track.",
+        "Absent delta components are source-defined zero with delta_axis_present=false and NO fabricated byte span."
+      ],
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ]
+    },
+    "move_absolute_snapshot": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "allowed_bits": 5
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 1"
+        },
+        {
+          "field": "position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "heading_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "secondary_heading_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "not flags_raw & 1"
+        }
+      ],
+      "limits": [
+        "Unknown mask keeps only entity/flags prefix; invalid/truncated fields are not promoted.",
+        "Trailing bytes remain partial, never silently skipped.",
+        "Relative deltas/velocity are not absolute positions and are not integrated into a continuous track.",
+        "Absent delta components are source-defined zero with delta_axis_present=false and NO fabricated byte span."
+      ],
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ]
+    },
+    "move_relative_offset": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "allowed_bits": 47
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 1"
+        },
+        {
+          "field": "position_delta_raw.x",
+          "type": "i8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 2"
+        },
+        {
+          "field": "position_delta_raw.y",
+          "type": "i8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 4"
+        },
+        {
+          "field": "position_delta_raw.z",
+          "type": "i8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 8"
+        },
+        {
+          "field": "heading_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "secondary_heading_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "not flags_raw & 1"
+        }
+      ],
+      "limits": [
+        "Unknown mask keeps only entity/flags prefix; invalid/truncated fields are not promoted.",
+        "Trailing bytes remain partial, never silently skipped.",
+        "Relative deltas/velocity are not absolute positions and are not integrated into a continuous track.",
+        "Absent delta components are source-defined zero with delta_axis_present=false and NO fabricated byte span."
+      ],
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ]
+    },
+    "gravity_relative_offset": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "allowed_bits": 11
+        },
+        {
+          "field": "position_delta_raw.x",
+          "type": "i8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 1"
+        },
+        {
+          "field": "position_delta_raw.y",
+          "type": "i8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 2"
+        },
+        {
+          "field": "position_delta_raw.z",
+          "type": "i8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "always"
+        },
+        {
+          "field": "heading_raw",
+          "type": "u16",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "velocity_raw",
+          "type": "vector3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "optional_tail_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 8"
+        }
+      ],
+      "limits": [
+        "Unknown mask keeps only entity/flags prefix; invalid/truncated fields are not promoted.",
+        "Trailing bytes remain partial, never silently skipped.",
+        "Relative deltas/velocity are not absolute positions and are not integrated into a continuous track.",
+        "Absent delta components are source-defined zero with delta_axis_present=false and NO fabricated byte span."
+      ],
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ]
+    },
+    "own_skill_response_variants": {
+      "alternatives": [
+        {
+          "layout_ref": "own_skill_response",
+          "when": "success prefix000000"
+        },
+        {
+          "require": "exactly7 body bytes, flags0 and nonzero u16 result",
+          "sequential_fields": [
+            {
+              "field": "response_flags_raw",
+              "type": "u8",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "equals": 0
+            },
+            {
+              "field": "result_code_raw",
+              "type": "u16",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw",
+              "not_equal": 0
+            },
+            {
+              "field": "skill_id_raw",
+              "type": "u32",
+              "offset": "cursor",
+              "evidence_class": "decoded_raw"
+            }
+          ],
+          "derived_fields": {
+            "response": "rejected_response",
+            "result_name": "null",
+            "cooldown_started": "null",
+            "cooldown_duration_ms": "null"
+          }
+        }
+      ],
+      "limits": [
+        "A refusal never participates in accepted-cast self binding or starts a projected cooldown."
+      ]
+    },
+    "skill_cast_flag_variants": {
+      "base_layout_ref": "skill_cast",
+      "legacy_passthrough": "Already decoded forms unchanged.",
+      "require": "reserved_raw (legacy field name) is flags4/8/12; cast_kind0/2; three tail ULEBs and middle marker1/2",
+      "sequential_suffix_after_three_tail_varints": [
+        {
+          "field": "cast_flag4_count_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags & 4",
+          "maximum": 127
+        },
+        {
+          "field": "cast_flag8_time_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags & 8"
+        }
+      ],
+      "limits": [
+        "Exact end required. Count>=128 remains unreviewed because sources disagree u8 versus ULEB.",
+        "Charge/recovery interpretation is community sourced; time unit remains null in promoted fields.",
+        "Target XYZ is not caster XYZ.",
+        "On extension failure retain original result and all raw bytes."
+      ]
+    },
+    "direct_effect_variants": {
+      "base_layout_ref": "direct_effects",
+      "legacy_passthrough": "Already decoded results unchanged.",
+      "reviewed_extensions": [
+        "Layouts0/4/6, switch mask<=0x77 and form mask<=0x15; reject simultaneous form1/switch40 array ordering.",
+        "After base multiplier: switch0x10 and layout4 -> u8 value<128; switch0x20 -> u8 count<128 plus bounded ULEB hit values.",
+        "form1 -> u8 count<128 plus bounded u32 effect list; switch0x40 -> same list form; these combined flags remain unreviewed.",
+        "Then seq_low u8 equal hit_sequence_raw&255, zero u8; form4 -> ULEB; form0x10 and layout4 -> u8<128.",
+        "Switch2/form0/hit_type1 -> no amount: target ULEB,switch ULEB,form ULEB,actor ULEB,skill u32,cast_uid u8,hit_type ULEB,plotter u8,restored_hp ULEB,angle u8,effect u32,hit_sequence u32,multiplier ULEB,seq_low u8,zero u8."
+      ],
+      "limits": [
+        "No damage/healing totals or removal semantics inferred from the raw effect lists.",
+        "Layout12 remains partial. No scanning or resynchronisation after a rejected suffix.",
+        "Source labels such as hit_type remain separate from uncalibrated semantics."
+      ],
+      "sources": [
+        "companion_damage",
+        "a2kit_parse",
+        "a2kit_reader"
+      ]
+    },
+    "forward_attack_move_start": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "accepted_values": [
+            51,
+            115
+          ]
+        },
+        {
+          "field": "skill_id_raw",
+          "type": "i32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "move_state_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "movement_vector_raw",
+          "type": "vector3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "rotation_raw",
+          "type": "f32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "target_key_i32_raw",
+          "type": "i32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "target_offset_vector_raw",
+          "type": "vector3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "optional_control_byte_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 0x40",
+          "accepted_values": [
+            1
+          ]
+        }
+      ],
+      "sources": [
+        "a2core_native_player"
+      ],
+      "limits": [
+        "Admit only exact reviewed mask values. Unknown masks preserve entity/flag prefix; nonfinite/truncated fields are never promoted.",
+        "Only position is an absolute entity fix; movement_vector_raw and target_offset_vector_raw remain uninterpreted vectors.",
+        "Rotation scale/unit and boolean semantics are unknown. No faction, CP, GS or target entity binding inferred from these raw fields.",
+        "Only observed optional control byte01 is admitted;00 remains unreviewed despite generic source bool type."
+      ]
+    },
+    "forward_attack_move_snapshot": {
+      "sequential_fields": [
+        {
+          "field": "entity_id_raw",
+          "type": "varint_u32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "minimum": 1
+        },
+        {
+          "field": "flags_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "accepted_values": [
+            0,
+            2
+          ]
+        },
+        {
+          "field": "position",
+          "type": "position3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "movement_vector_raw",
+          "type": "vector3f",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "rotation_raw",
+          "type": "f32",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw"
+        },
+        {
+          "field": "optional_control_byte_raw",
+          "type": "u8",
+          "offset": "cursor",
+          "evidence_class": "decoded_raw",
+          "when": "flags_raw & 0x02",
+          "accepted_values": [
+            1
+          ]
+        }
+      ],
+      "sources": [
+        "a2core_native_player"
+      ],
+      "limits": [
+        "Admit only exact reviewed mask values. Unknown masks preserve entity/flag prefix; nonfinite/truncated fields are never promoted.",
+        "Only position is an absolute entity fix; movement_vector_raw and target_offset_vector_raw remain uninterpreted vectors.",
+        "Rotation scale/unit and boolean semantics are unknown. No faction, CP, GS or target entity binding inferred from these raw fields.",
+        "Only observed optional control byte01 is admitted;00 remains unreviewed despite generic source bool type."
+      ]
+    },
+    "inventory_common_item": {
+      "order": [
+        "detail_flags_raw:u8",
+        "item_key_raw:i64",
+        "item_id_raw:i32",
+        "count_raw:i64",
+        "container_type_raw:u8",
+        "slot_position_raw:i32",
+        "locked_flag_raw:packed_bool",
+        "maker_byte_length:varint_u32",
+        "maker_utf8:UTF8[maker_byte_length]",
+        "period_expire_time_raw:i64",
+        "period_expire_fixed_flag_raw:packed_bool",
+        "detail:EquipItemDetail iff detail_flags_raw & 1"
+      ],
+      "option_guard": "detail_flags_raw & ~1 must be zero; no skip or resynchronization otherwise",
+      "unknowns": [
+        "container role",
+        "active equipment",
+        "maker relation to local identity",
+        "expiration unit/sentinel semantics",
+        "item identity/name catalogue"
+      ],
+      "packed_bool_rule": {
+        "rule": "First bool reserves one u8 at current cursor; next seven bools use subsequent bits in that same byte even across strings, nested structs and item boundaries. Ninth bool reserves a new byte.",
+        "spans": "packed_bool field spans use offset,length=1,bit_index. packed_bool_bytes[n].value_raw retains whole byte as u8; used_bit_count_derived has no wire span.",
+        "coverage": "Physical bytes are counted once by cursor; shared/overlapping spans are not added as byte counts. Unused bits retain no inferred meaning."
+      },
+      "equipment_detail_layout_ref": "inventory_equipment_detail"
+    },
+    "inventory_equipment_detail": {
+      "order": [
+        "enchant_level_raw:u8",
+        "enchant_experience_raw:i32",
+        "enchant_bonus_probability_raw:i32",
+        "surpass_enchant_level_raw:u8",
+        "surpass_enchant_bonus_probability_raw:i32",
+        "item_level_raw:i32",
+        "break_flag_raw:packed_bool",
+        "equip_slot_code_raw:u8",
+        "magicstone_slots:array({item_id_raw:i32,stat_id_raw:u16,grade_raw:u8})",
+        "soul_bind_character_dbid_raw:i64",
+        "soul_bind_count_raw:u8",
+        "godstone_slots:array({item_id_raw:i32})",
+        "arcana_main_stats:stat_array",
+        "sub_stats:stat_array",
+        "additional_sub_stats:stat_array",
+        "sub_skills:skill_array",
+        "additional_sub_skills:skill_array",
+        "soul_additional_sub_stats:stat_array",
+        "soul_additional_sub_skills:skill_array",
+        "skin_extraction_count_raw:u8"
+      ],
+      "array": "Canonical varint_u32 count followed by exactly count fixed-size entries; count <= remaining // entry_size before iteration.",
+      "stat_array": "array({stat_id_raw:u16,value_raw:i32})",
+      "skill_array": "array({skill_id_raw:i32,level_raw:u8})",
+      "unknowns": [
+        "stat names and units",
+        "item descriptions",
+        "buff/skill effects",
+        "slot activation",
+        "CP/GS contributions",
+        "soul-bound DB id correspondence to runtime entity id"
+      ]
+    },
+    "inventory_list": {
+      "order": [
+        "response_prefix_raw:u16 (meaning unresolved)",
+        "item_count_raw:varint_u32",
+        "items:Common_Item * item_count_raw",
+        "slot_extension_counters_raw:6*u8"
+      ],
+      "count_bound": "count <= (remaining_after_count - 6) // 35",
+      "empty_list": "Structurally supported, not observed locally; never resets or zeroes any character/business state.",
+      "item_layout_ref": "inventory_common_item",
+      "limits": [
+        "Exact body end required; unhandled/truncated forms expose only diagnostic fields, zero trusted bytes.",
+        "Container, slot and modification reason codes remain raw; no equipment activation, ownership, consumption or CP/GS calculation inferred."
+      ],
+      "sources": [
+        "waffle_inventory",
+        "a2core_native_world"
+      ]
+    },
+    "inventory_changes": {
+      "order": [
+        "change_count_raw:varint_u32",
+        "changes * change_count_raw: {type_raw:u8, item:Common_Item, increase_reason_raw:u8, decrease_reason_raw:u8, update_reason_raw:u8}"
+      ],
+      "count_bound": "count <= remaining_after_count // 39",
+      "type_guard": "Only 0,1,2 structurally supported. Raw values do not trigger adds/removes/consumption in state.",
+      "item_layout_ref": "inventory_common_item",
+      "limits": [
+        "Exact body end required; unhandled/truncated forms expose only diagnostic fields, zero trusted bytes.",
+        "Container, slot and modification reason codes remain raw; no equipment activation, ownership, consumption or CP/GS calculation inferred."
+      ],
+      "sources": [
+        "waffle_inventory",
+        "a2core_native_world"
+      ]
+    },
+    "achievement_list": {
+      "event_type": "achievement_list",
+      "ordered_fields": [
+        {
+          "path": "achievement_count_raw",
+          "wire_type": "varint_u32"
+        },
+        {
+          "path": "achievements[]",
+          "repeat_count": "achievement_count_raw",
+          "entry_bytes": 17,
+          "ordered_fields": [
+            {
+              "name": "achievement_id_raw",
+              "wire_type": "i32"
+            },
+            {
+              "name": "count_raw",
+              "wire_type": "i32"
+            },
+            {
+              "name": "complete_time_epoch_ms_raw",
+              "wire_type": "i64"
+            },
+            {
+              "name": "rewarded_step_raw",
+              "wire_type": "u8"
+            }
+          ]
+        },
+        {
+          "path": "group_reward_state_count_raw",
+          "wire_type": "varint_u32"
+        },
+        {
+          "path": "group_reward_states[]",
+          "repeat_count": "group_reward_state_count_raw",
+          "ordered_fields": [
+            {
+              "name": "group_id_raw",
+              "wire_type": "i32"
+            },
+            {
+              "name": "step_count_raw",
+              "wire_type": "varint_u32"
+            },
+            {
+              "name": "step_reward_states[]",
+              "repeat_count": "step_count_raw",
+              "wire_type": "packed_bool",
+              "packing": "LSB first; byte cursor shared across groups; allocate next byte at current stream cursor only after eight booleans"
+            }
+          ]
+        }
+      ],
+      "shared_rules": {
+        "offset_origin": "body byte zero, excludes opcode/framing",
+        "count_bounds": [
+          "canonical ULEB128 uint32, at most5bytes",
+          "achievement_count <= remaining_bytes//17",
+          "group_count <= remaining_bytes//5",
+          "step_count <= remaining_bytes*8 + remaining_bits_in_open_boolean_byte"
+        ],
+        "count_zero": "allowed: observed84 56 count0, synthetic83 56 empty list and map tested",
+        "unknown_masks": "none in admitted structure; no scan/resynchronisation",
+        "duplicate_ids": "entries retained as ordered list; never silently overwritten",
+        "extra_tail": "partial with exact unread suffix; never opaque-consumed",
+        "truncated_or_impossible_counts": "malformed; trusted fields empty, partial_fields forensic only",
+        "packed_byte_evidence": "packed_bool_bytes[] retains full u8 including unused high bits; bool span has offset,length1,bit_index0..7",
+        "typed_fields": "all field_offsets keys have matching field_wire_types and addressable leaf in fields",
+        "derived_fields": "last_packed_byte_used_bit_count derived; no invented wire span",
+        "subject_scope": "connection_achievement_payload_without_entity_binding; character/account scope unknown",
+        "semantic_limits": [
+          "count is achievement progress, not CP/GS/score",
+          "rewarded_step is reward stage, not character level",
+          "zero completion time is rawzero; no completion/claimable inference",
+          "boolean names follow source _step_reward_states; no inferred reward items or account persistence"
+        ]
+      },
+      "sources": [
+        "a2core_achievements",
+        "a2core_usmap",
+        "avion_protocol"
+      ]
+    },
+    "achievement_update": {
+      "event_type": "achievement_count_update",
+      "ordered_fields": "achievement_count_raw + same 17-byte achievements[]; no group reward map",
+      "shared_rules": {
+        "offset_origin": "body byte zero, excludes opcode/framing",
+        "count_bounds": [
+          "canonical ULEB128 uint32, at most5bytes",
+          "achievement_count <= remaining_bytes//17",
+          "group_count <= remaining_bytes//5",
+          "step_count <= remaining_bytes*8 + remaining_bits_in_open_boolean_byte"
+        ],
+        "count_zero": "allowed: observed84 56 count0, synthetic83 56 empty list and map tested",
+        "unknown_masks": "none in admitted structure; no scan/resynchronisation",
+        "duplicate_ids": "entries retained as ordered list; never silently overwritten",
+        "extra_tail": "partial with exact unread suffix; never opaque-consumed",
+        "truncated_or_impossible_counts": "malformed; trusted fields empty, partial_fields forensic only",
+        "packed_byte_evidence": "packed_bool_bytes[] retains full u8 including unused high bits; bool span has offset,length1,bit_index0..7",
+        "typed_fields": "all field_offsets keys have matching field_wire_types and addressable leaf in fields",
+        "derived_fields": "last_packed_byte_used_bit_count derived; no invented wire span",
+        "subject_scope": "connection_achievement_payload_without_entity_binding; character/account scope unknown",
+        "semantic_limits": [
+          "count is achievement progress, not CP/GS/score",
+          "rewarded_step is reward stage, not character level",
+          "zero completion time is rawzero; no completion/claimable inference",
+          "boolean names follow source _step_reward_states; no inferred reward items or account persistence"
+        ]
+      },
+      "sources": [
+        "a2core_achievements",
+        "a2core_usmap",
+        "avion_protocol"
+      ]
+    },
+    "catalogue_ranking_list": {
+      "event_type": "ranking_list_candidate",
+      "structured_domain": "ranking_list",
+      "sequential_fields": [
+        "result_code_raw:u16",
+        "ranking_context_id_raw:varint_u32",
+        "version_raw:varint_u32",
+        "next_update_time_raw:i64",
+        "entry_count_raw:varint_u32",
+        "repeat entry_count: flags_raw:u8 (0 or3 only), ranking_raw:varint_u32, points_raw:u32, server_id_raw:u16, character_persistent_id_raw:u64, character_name_byte_length:u8, character_name:utf8",
+        "if flags&1: guild_name_raw_byte_length:u8, guild_name_raw:utf8",
+        "if flags&2: emblem_id_raw:u16"
+      ],
+      "limits": [
+        "Wire03 60 association with FieldEventRanking is inferred from exact local order; generated A2Core enum is not a wire map.",
+        "Only observed flags0/3 admitted. Unknown flags preserve previous entries and current flag; no scanning.",
+        "IDs are persistent list identities; never assigned to combat entities or treated as presence/faction/CP/GS.",
+        "time unit and points interpretation uncalibrated; nonzero result codes remain raw."
+      ],
+      "sources": [
+        "a2core_struct_names"
+      ]
+    },
+    "catalogue_pet_roster": {
+      "event_type": "pet_roster_and_boards",
+      "structured_domain": "pet_roster",
+      "sequential_fields": [
+        "default_pet_id_raw:i32",
+        "owned_pet_count_raw:varint_u32; owned_pets[]=(map_key_raw:i32,pet_id_raw:i32,level_raw:i32)",
+        "soul_point_count_raw:varint_u32; soul_points[]=(pet_id_raw:i32,value_raw:i32)",
+        "crystal_count_raw:varint_u32; crystals[]=(type_raw:u8,value_raw:i32)",
+        "collection_count_raw:varint_u32; only empty collection subformat is admitted",
+        "board_count_raw:varint_u32; boards[]=(map_key_raw:u8,type_raw:u8,level_raw:i32,experience_raw:i64,panel_count_raw:varint_u32)",
+        "each panel=(number_raw:u8,slot_count_raw:varint_u32,slots[])",
+        "each slot=(index_raw:u8,grade_raw:u8,stat_type_raw:u16,value_raw:i64,locked_raw:packed_bit,activated_raw:packed_bit)",
+        "selected_panel_raw:u8"
+      ],
+      "limits": [
+        "Bools share one byte across slot/panel/board boundaries; field spans have bit_index.",
+        "Repeated pet map key and board type must match. Array counts bounded by remaining bytes and limits.",
+        "No conversion to active character stats or build recommendations; IDs/values stay raw."
+      ],
+      "sources": [
+        "a2core_rides",
+        "avion_protocol"
+      ]
+    },
+    "catalogue_skin_collection": {
+      "event_type": "skin_collection_prefix",
+      "structured_domain": "skin_collection",
+      "sequential_fields": [
+        "skin_count_raw:varint_u32",
+        "skins[]=(skin_id_raw:u32,count_raw:u16,instance_count_raw:u16)",
+        "all remaining bytes retained raw"
+      ],
+      "limits": [
+        "A2Core nonempty writer uses12 bytes per row; rejected in favor of locally corroborated8-byte glass-cannon layout.",
+        "Prefix remains partial even if tail omitted. Truncation inside a row is malformed; tail truncation preserves the complete list."
+      ],
+      "sources": [
+        "glass_skin_layout",
+        "a2core_native_world"
+      ]
+    },
+    "catalogue_quests": {
+      "event_type": "quest_list",
+      "structured_domain": "quests",
+      "sequential_fields": [
+        "quest_count_raw:varint_u32",
+        "quests[]=(quest_id_raw:i32,status_raw:u8,step_order_raw:varint_u32,goals_raw[6]:varint_u32,uid_raw:i32,roll_count_raw:varint_u32,publisher_id_raw:i32,reward_count_raw:varint_u32)",
+        "rewards[]=(item_id_raw:u32,count_raw:varint_u32,enchant_level_raw:u8,reward_value_raw:u64)"
+      ],
+      "limits": [
+        "Quest prefix matches A2Core writer. It emits no nonempty reward list; 25 local reward entries corroborate the extension widths.",
+        "CommonRewardItemWithProb labels the final field _prob; u64 raw bits retained, not a calibrated probability or f64 claim.",
+        "No quest ID catalogue names or reward value conversion inferred."
+      ],
+      "sources": [
+        "a2core_native_world",
+        "a2core_struct_names"
+      ]
+    },
+    "location_instance_stage": {
+      "module": "outils.aion_location_formats",
+      "decoder_function": "decode_additional",
+      "event_type": "instance_stage",
+      "structured_domain": "location_transition",
+      "source": "https://github.com/void-cx/avion2/blob/ade3d8727928daa4d9492a838227a42bc57e50d5/src/Avion2.Protocol/Parsers/RecordParsers.cs#L621",
+      "validation_scope": "observed variants only; unknown optional collections remain raw",
+      "known_body_bytes": 21,
+      "fields": [
+        {
+          "field": "instance_id_raw",
+          "type": "u32",
+          "offset": 0,
+          "length": 4
+        },
+        {
+          "field": "stage_raw",
+          "type": "u8",
+          "offset": 4,
+          "length": 1
+        },
+        {
+          "field": "stage_from_time_raw",
+          "type": "i64",
+          "offset": 5,
+          "length": 8
+        },
+        {
+          "field": "stage_to_time_raw",
+          "type": "i64",
+          "offset": 13,
+          "length": 8
+        }
+      ],
+      "schema_warnings": [
+        "Environment and stage observations have connection scope; no actor, faction or position is inferred.",
+        "01 40 can occur mid-instance; a map id alone does not establish a new location epoch.",
+        "No client UI state or loading acknowledgement is decoded here.",
+        "Nonempty environment lists remain partial; no marker scanning or guessed skipping is used.",
+        "Local bodies have21 bytes. A2Core's candidate dungeon-stage writer appends a further byte; that22-byte layout is not adopted."
+      ],
+      "field_meanings": {
+        "instance_id_raw": "u32 identifier; AVION calls it map, A2Core dungeon; no current-map interpretation adopted",
+        "stage_raw": "raw stage enum; no arrival/completion state inferred",
+        "stage_from_time_raw": "i64 as read by AVION parser; community Unix-ms label is not applied as arrival time",
+        "stage_to_time_raw": "i64 as read by AVION parser; zero is retained raw, without deriving lifecycle state"
+      },
+      "offset_scope": "Offsets shown describe the locally admitted empty-list branch only. Parse sequentially; no fixed skips across variable-length values."
+    },
+    "location_map_transition_prepared": {
+      "module": "outils.aion_location_formats",
+      "decoder_function": "decode_additional",
+      "event_type": "map_transition_prepared",
+      "structured_domain": "location_transition",
+      "source": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.Protocol/Native/GamePackets.cs#L289",
+      "validation_scope": "observed variants only; unknown optional collections remain raw",
+      "known_body_bytes": 46,
+      "fields": [
+        {
+          "field": "ticket_raw",
+          "type": "i32",
+          "offset": 0,
+          "length": 4
+        },
+        {
+          "field": "target_map_id",
+          "type": "i32",
+          "offset": 4,
+          "length": 4
+        },
+        {
+          "field": "game_time_raw",
+          "type": "i64",
+          "offset": 8,
+          "length": 8
+        },
+        {
+          "field": "target_position.x",
+          "type": "f32",
+          "offset": 16,
+          "length": 4
+        },
+        {
+          "field": "target_position.y",
+          "type": "f32",
+          "offset": 20,
+          "length": 4
+        },
+        {
+          "field": "target_position.z",
+          "type": "f32",
+          "offset": 24,
+          "length": 4
+        },
+        {
+          "field": "target_direction_raw",
+          "type": "f32",
+          "offset": 28,
+          "length": 4
+        },
+        {
+          "field": "reason_raw",
+          "type": "u8",
+          "offset": 32,
+          "length": 1
+        },
+        {
+          "field": "environment_state_raw",
+          "type": "u8",
+          "offset": 33,
+          "length": 1
+        },
+        {
+          "field": "environment_start_time_raw",
+          "type": "i64",
+          "offset": 34,
+          "length": 8
+        },
+        {
+          "field": "group_environment_state_count",
+          "type": "varint_u32",
+          "offset": 42,
+          "length": 1
+        },
+        {
+          "field": "teleport_effect_id_raw",
+          "type": "u8",
+          "offset": 43,
+          "length": 1
+        },
+        {
+          "field": "cutscene_byte_length",
+          "type": "varint_u32",
+          "offset": 44,
+          "length": 1
+        },
+        {
+          "field": "cutscene_raw",
+          "type": "utf8",
+          "offset": 45,
+          "length": 0
+        },
+        {
+          "field": "inform_type_raw",
+          "type": "u8",
+          "offset": 45,
+          "length": 1
+        }
+      ],
+      "schema_warnings": [
+        "A preparation message establishes a transition target, not completed arrival or a current-map epoch.",
+        "Never apply this target retroactively, to another TCP stream, or to all entities without a reviewed state rule.",
+        "Destination XYZ must not be emitted as observed entity movement.",
+        "Only empty group-environment and cutscene branches are locally validated; other forms stay partial.",
+        "Enum bytes are retained raw; values observed as zero are not imposed as universal protocol constants."
+      ],
+      "field_meanings": {
+        "target_map_id": "destination to load according to community writer; not confirmed current map",
+        "target_position": "proposed map-entry coordinates; not actor position or movement observation",
+        "ticket_raw": "connection-local enter-map ticket; not a combat entity or persistent identity",
+        "game_time_raw": "raw i64 game time; unit and clock correlation not established here",
+        "reason_raw": "raw reason enum; no faction or hostility inference",
+        "environment_state_raw": "raw environment state enum, not a local-world readiness flag",
+        "teleport_effect_id_raw": "community TeleportEffect.dat identifier; no local catalogue mapping applied"
+      },
+      "offset_scope": "Offsets shown describe the locally admitted empty-list branch only. Parse sequentially; no fixed skips across variable-length values."
+    },
+    "location_map_environment_state": {
+      "module": "outils.aion_location_formats",
+      "decoder_function": "decode_additional",
+      "event_type": "map_environment_state",
+      "structured_domain": "location_transition",
+      "source": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.World/GameSession.Instances.cs#L116",
+      "validation_scope": "observed variants only; unknown optional collections remain raw",
+      "known_body_bytes": 15,
+      "fields": [
+        {
+          "field": "map_id_raw",
+          "type": "i32",
+          "offset": 0,
+          "length": 4
+        },
+        {
+          "field": "environment_state_raw",
+          "type": "u8",
+          "offset": 4,
+          "length": 1
+        },
+        {
+          "field": "environment_start_time_raw",
+          "type": "i64",
+          "offset": 5,
+          "length": 8
+        },
+        {
+          "field": "entering_raw",
+          "type": "u8",
+          "offset": 13,
+          "length": 1
+        },
+        {
+          "field": "environment_state_info_count",
+          "type": "varint_u32",
+          "offset": 14,
+          "length": 1
+        }
+      ],
+      "schema_warnings": [
+        "Environment and stage observations have connection scope; no actor, faction or position is inferred.",
+        "01 40 can occur mid-instance; a map id alone does not establish a new location epoch.",
+        "No client UI state or loading acknowledgement is decoded here.",
+        "Nonempty environment lists remain partial; no marker scanning or guessed skipping is used."
+      ],
+      "field_meanings": {
+        "map_id_raw": "map named by environment message; current-map projection requires a separate reviewed correlation rule",
+        "entering_raw": "byte 0/1 enter-map flag from community layout; not a client acknowledgement",
+        "environment_state_raw": "state can change inside a map; this field alone is not a map-change signal",
+        "environment_start_time_raw": "raw i64; not reception or arrival time"
+      },
+      "offset_scope": "Offsets shown describe the locally admitted empty-list branch only. Parse sequentially; no fixed skips across variable-length values."
+    },
+    "location_map_environment_setting": {
+      "module": "outils.aion_location_formats",
+      "decoder_function": "decode_additional",
+      "event_type": "map_environment_setting",
+      "structured_domain": "location_transition",
+      "source": "https://github.com/Addiboii/A2Core/blob/2b5f72c141da5f123fafa9734750bbab57a11929/server/Aion.World/GameSession.Instances.cs#L116",
+      "validation_scope": "observed variants only; unknown optional collections remain raw",
+      "known_body_bytes": 6,
+      "fields": [
+        {
+          "field": "map_id_raw",
+          "type": "i32",
+          "offset": 0,
+          "length": 4
+        },
+        {
+          "field": "environment_setting_count",
+          "type": "varint_u32",
+          "offset": 4,
+          "length": 1
+        },
+        {
+          "field": "entering_raw",
+          "type": "u8",
+          "offset": 5,
+          "length": 1
+        }
+      ],
+      "schema_warnings": [
+        "Environment and stage observations have connection scope; no actor, faction or position is inferred.",
+        "01 40 can occur mid-instance; a map id alone does not establish a new location epoch.",
+        "No client UI state or loading acknowledgement is decoded here.",
+        "Nonempty environment lists remain partial; no marker scanning or guessed skipping is used."
+      ],
+      "field_meanings": {
+        "map_id_raw": "map named by environment message; current-map projection requires a separate reviewed correlation rule",
+        "entering_raw": "byte 0/1 enter-map flag from community layout; not a client acknowledgement",
+        "environment_state_raw": "state can change inside a map; this field alone is not a map-change signal",
+        "environment_start_time_raw": "raw i64; not reception or arrival time"
+      },
+      "offset_scope": "Offsets shown describe the locally admitted empty-list branch only. Parse sequentially; no fixed skips across variable-length values."
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "00 36",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_parse"
+      },
+      "event_type": "server_clock",
+      "layout_ref": "server_clock",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "00 61",
+      "decoder": {
+        "module": "outils/aion_location_formats.py",
+        "function": "decode_additional",
+        "handler": "_stage"
+      },
+      "event_type": "instance_stage",
+      "layout_ref": "location_instance_stage",
+      "sources": [
+        "location_instance_stage_source"
+      ],
+      "schema_scope": "locally_observed_empty_variable_lists_or_fixed_instance_stage",
+      "limitations": [
+        "Environment and stage observations have connection scope; no actor, faction or position is inferred.",
+        "01 40 can occur mid-instance; a map id alone does not establish a new location epoch.",
+        "No client UI state or loading acknowledgement is decoded here.",
+        "Nonempty environment lists remain partial; no marker scanning or guessed skipping is used.",
+        "Local bodies have21 bytes. A2Core's candidate dungeon-stage writer appends a further byte; that22-byte layout is not adopted."
+      ]
+    },
+    {
+      "opcode": "00 8D",
+      "decoder": {
+        "module": "outils/aion_resource_groups.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "resource_update",
+      "layout_ref": "resource_groups",
+      "sources": [
+        "companion_resources",
+        "a2core_native_world"
+      ],
+      "schema_scope": "community_source_checked_against_capture",
+      "limitations": []
+    },
+    {
+      "opcode": "00 90",
+      "decoder": {
+        "module": "outils/aion_catalogue_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "pet_roster_and_boards",
+      "layout_ref": "catalogue_pet_roster",
+      "sources": [
+        "a2core_rides",
+        "avion_protocol"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "01 38",
+      "decoder": {
+        "module": "outils/aion_action_variants.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "own_skill_response",
+      "layout_ref": "own_skill_response_variants",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "01 40",
+      "decoder": {
+        "module": "outils/aion_location_formats.py",
+        "function": "decode_additional",
+        "handler": "_environment"
+      },
+      "event_type": "map_environment_state",
+      "layout_ref": "location_map_environment_state",
+      "sources": [
+        "location_map_environment_state_source"
+      ],
+      "schema_scope": "locally_observed_empty_variable_lists_or_fixed_instance_stage",
+      "limitations": [
+        "Environment and stage observations have connection scope; no actor, faction or position is inferred.",
+        "01 40 can occur mid-instance; a map id alone does not establish a new location epoch.",
+        "No client UI state or loading acknowledgement is decoded here.",
+        "Nonempty environment lists remain partial; no marker scanning or guessed skipping is used."
+      ]
+    },
+    {
+      "opcode": "02 38",
+      "decoder": {
+        "module": "outils/aion_action_variants.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "skill_cast",
+      "layout_ref": "skill_cast_flag_variants",
+      "sources": [
+        "avion_protocol",
+        "flow_cast_tail"
+      ],
+      "schema_scope": "community_prefix_plus_structural_tail",
+      "limitations": []
+    },
+    {
+      "opcode": "02 40",
+      "decoder": {
+        "module": "outils/aion_location_formats.py",
+        "function": "decode_additional",
+        "handler": "_setting"
+      },
+      "event_type": "map_environment_setting",
+      "layout_ref": "location_map_environment_setting",
+      "sources": [
+        "location_map_environment_setting_source"
+      ],
+      "schema_scope": "locally_observed_empty_variable_lists_or_fixed_instance_stage",
+      "limitations": [
+        "Environment and stage observations have connection scope; no actor, faction or position is inferred.",
+        "01 40 can occur mid-instance; a map id alone does not establish a new location epoch.",
+        "No client UI state or loading acknowledgement is decoded here.",
+        "Nonempty environment lists remain partial; no marker scanning or guessed skipping is used."
+      ]
+    },
+    {
+      "opcode": "03 36",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_parse"
+      },
+      "event_type": "server_time_sync",
+      "layout_ref": "server_time_sync",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "03 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_projectile"
+      },
+      "event_type": "projectile_launch",
+      "layout_ref": "projectile_launch",
+      "sources": [
+        "skeeve_projectile_prefix",
+        "glass_projectile_target",
+        "a2core_struct_names"
+      ],
+      "schema_scope": "community_sources_and_local_structural_correlation",
+      "limitations": []
+    },
+    {
+      "opcode": "03 60",
+      "decoder": {
+        "module": "outils/aion_catalogue_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "ranking_list_candidate",
+      "layout_ref": "catalogue_ranking_list",
+      "sources": [
+        "a2core_struct_names"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "04 38",
+      "decoder": {
+        "module": "outils/aion_action_variants.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "direct_effect_records",
+      "layout_ref": "direct_effect_variants",
+      "sources": [
+        "avion_protocol",
+        "a2kit_parse",
+        "companion_damage",
+        "a2kit_reader"
+      ],
+      "schema_scope": "community_verified_layout",
+      "limitations": []
+    },
+    {
+      "opcode": "05 38",
+      "decoder": {
+        "module": "outils/aion_tail_candidates.py",
+        "function": "decode_additional",
+        "handler": "_periodic"
+      },
+      "event_type": "periodic_effect_fields",
+      "layout_ref": "periodic_effects",
+      "sources": [
+        "companion_periodic",
+        "a2tools_periodic_conflict"
+      ],
+      "schema_scope": "structural_concordance_semantics_unresolved",
+      "limitations": []
+    },
+    {
+      "opcode": "06 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "cast_counter",
+      "layout_ref": "cast_counter",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_verified_layout",
+      "limitations": []
+    },
+    {
+      "opcode": "09 8D",
+      "decoder": {
+        "module": "outils/aion_catalogue_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "quest_list",
+      "layout_ref": "catalogue_quests",
+      "sources": [
+        "a2core_native_world",
+        "a2core_struct_names"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "11 56",
+      "decoder": {
+        "module": "outils/aion_inventory_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "inventory_list_raw",
+      "layout_ref": "inventory_list",
+      "sources": [
+        "waffle_inventory",
+        "a2core_native_world"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "18 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "own_chain_step_available",
+      "layout_ref": "chain_available",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_single_session",
+      "limitations": []
+    },
+    {
+      "opcode": "19 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "own_chain_step_removed",
+      "layout_ref": "chain_removed",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_single_session",
+      "limitations": []
+    },
+    {
+      "opcode": "1A 37",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_movement"
+      },
+      "event_type": "move_stop",
+      "layout_ref": "movement_fix",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "1B 37",
+      "decoder": {
+        "module": "outils/aion_movement_extensions.py",
+        "function": "decode_additional",
+        "handler": "_move"
+      },
+      "event_type": "move_start",
+      "layout_ref": "move_absolute_start",
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ],
+      "schema_scope": "observed_wire_variants_with_explicit_semantic_limits",
+      "limitations": []
+    },
+    {
+      "opcode": "1B 56",
+      "decoder": {
+        "module": "outils/aion_inventory_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "inventory_changes_raw",
+      "layout_ref": "inventory_changes",
+      "sources": [
+        "waffle_inventory",
+        "a2core_native_world"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "1C 37",
+      "decoder": {
+        "module": "outils/aion_movement_extensions.py",
+        "function": "decode_additional",
+        "handler": "_move"
+      },
+      "event_type": "move_snapshot",
+      "layout_ref": "move_absolute_snapshot",
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ],
+      "schema_scope": "observed_wire_variants_with_explicit_semantic_limits",
+      "limitations": []
+    },
+    {
+      "opcode": "1C 56",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_parse"
+      },
+      "event_type": "nearby_item_level",
+      "layout_ref": "nearby_item_level",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "1D 37",
+      "decoder": {
+        "module": "outils/aion_movement_extensions.py",
+        "function": "decode_additional",
+        "handler": "_move"
+      },
+      "event_type": "move_offset",
+      "layout_ref": "move_relative_offset",
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ],
+      "schema_scope": "observed_wire_variants_with_explicit_semantic_limits",
+      "limitations": []
+    },
+    {
+      "opcode": "1D 56",
+      "decoder": {
+        "module": "outils/aion_effects.py",
+        "function": "decode_event",
+        "handler": "_parse"
+      },
+      "event_type": "own_item_level",
+      "layout_ref": "own_item_level",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "1E 37",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_movement"
+      },
+      "event_type": "gravity_start",
+      "layout_ref": "movement_fix",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "20 37",
+      "decoder": {
+        "module": "outils/aion_movement_extensions.py",
+        "function": "decode_additional",
+        "handler": "_move"
+      },
+      "event_type": "gravity_offset",
+      "layout_ref": "gravity_relative_offset",
+      "sources": [
+        "avion_protocol",
+        "avion_movement"
+      ],
+      "schema_scope": "observed_wire_variants_with_explicit_semantic_limits",
+      "limitations": []
+    },
+    {
+      "opcode": "21 36",
+      "decoder": {
+        "module": "outils/aion_location_formats.py",
+        "function": "decode_additional",
+        "handler": "_prepare"
+      },
+      "event_type": "map_transition_prepared",
+      "layout_ref": "location_map_transition_prepared",
+      "sources": [
+        "location_map_transition_prepared_source"
+      ],
+      "schema_scope": "locally_observed_empty_variable_lists_or_fixed_instance_stage",
+      "limitations": [
+        "A preparation message establishes a transition target, not completed arrival or a current-map epoch.",
+        "Never apply this target retroactively, to another TCP stream, or to all entities without a reviewed state rule.",
+        "Destination XYZ must not be emitted as observed entity movement.",
+        "Only empty group-environment and cutscene branches are locally validated; other forms stay partial.",
+        "Enum bytes are retained raw; values observed as zero are not imposed as universal protocol constants."
+      ]
+    },
+    {
+      "opcode": "21 8D",
+      "decoder": {
+        "module": "outils/aion_effects.py",
+        "function": "decode_event",
+        "handler": "_parse"
+      },
+      "event_type": "combat_state",
+      "layout_ref": "combat_state",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "2A 38",
+      "decoder": {
+        "module": "outils/aion_effects.py",
+        "function": "decode_event",
+        "handler": "_buff"
+      },
+      "event_type": "buff_added",
+      "layout_ref": "buff",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "2B 38",
+      "decoder": {
+        "module": "outils/aion_effects.py",
+        "function": "decode_event",
+        "handler": "_buff"
+      },
+      "event_type": "buff_updated",
+      "layout_ref": "buff",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "2C 38",
+      "decoder": {
+        "module": "outils/aion_effects.py",
+        "function": "decode_event",
+        "handler": "_removed"
+      },
+      "event_type": "buff_removed",
+      "layout_ref": "buff_removed",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "2D 38",
+      "decoder": {
+        "module": "outils/aion_secondary_formats.py",
+        "function": "decode_additional",
+        "handler": "_immunity"
+      },
+      "event_type": "effect_immunity_notice",
+      "layout_ref": "effect_immunity_notice",
+      "sources": [
+        "a2core_struct_names",
+        "a2core_schema_warning"
+      ],
+      "schema_scope": "observed_wire_variant_with_community_inferred_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "2E 37",
+      "decoder": {
+        "module": "outils/aion_movement_extensions.py",
+        "function": "decode_additional",
+        "handler": "_forward_move"
+      },
+      "event_type": "forward_attack_move_start",
+      "layout_ref": "forward_attack_move_start",
+      "sources": [
+        "a2core_native_player"
+      ],
+      "schema_scope": "locally_observed_masks_with_pinned_native_writer",
+      "limitations": []
+    },
+    {
+      "opcode": "2F 37",
+      "decoder": {
+        "module": "outils/aion_movement_extensions.py",
+        "function": "decode_additional",
+        "handler": "_forward_move"
+      },
+      "event_type": "forward_attack_move_snapshot",
+      "layout_ref": "forward_attack_move_snapshot",
+      "sources": [
+        "a2core_native_player"
+      ],
+      "schema_scope": "locally_observed_masks_with_pinned_native_writer",
+      "limitations": []
+    },
+    {
+      "opcode": "31 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "own_attack_target_update",
+      "layout_ref": "own_attack_target",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_single_session",
+      "limitations": []
+    },
+    {
+      "opcode": "32 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "other_player_target_update",
+      "layout_ref": "entity_target",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_partly_verified",
+      "limitations": []
+    },
+    {
+      "opcode": "33 36",
+      "decoder": {
+        "module": "outils/aion_identity_extensions.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "own_character_identity_prefix",
+      "layout_ref": "identity_race_prefix",
+      "sources": [
+        "avion_protocol",
+        "a2core_native_world",
+        "a2core_native_player",
+        "a2core_struct_names",
+        "flow_faction_mapper"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "34 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "own_target_selected",
+      "layout_ref": "own_selected_target",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_single_session",
+      "limitations": []
+    },
+    {
+      "opcode": "35 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "selected_entity_target_update",
+      "layout_ref": "entity_target",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_single_session",
+      "limitations": []
+    },
+    {
+      "opcode": "39 E2",
+      "decoder": {
+        "module": "outils/aion_secondary_formats.py",
+        "function": "decode_additional",
+        "handler": "_summon"
+      },
+      "event_type": "elemental_summon_activated",
+      "layout_ref": "elemental_summon_notice",
+      "sources": [
+        "a2core_struct_names",
+        "a2core_schema_warning"
+      ],
+      "schema_scope": "observed_wire_variant_with_community_inferred_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "3A E2",
+      "decoder": {
+        "module": "outils/aion_secondary_formats.py",
+        "function": "decode_additional",
+        "handler": "_summon"
+      },
+      "event_type": "elemental_summon_deactivated",
+      "layout_ref": "elemental_summon_notice",
+      "sources": [
+        "a2core_struct_names",
+        "a2core_schema_warning"
+      ],
+      "schema_scope": "observed_wire_variant_with_community_inferred_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "3B 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "own_targeted_skill_marker",
+      "layout_ref": "own_target_marker",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_single_session",
+      "limitations": []
+    },
+    {
+      "opcode": "3C 37",
+      "decoder": {
+        "module": "outils/aion_movement_extensions.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "relocation",
+      "layout_ref": "relocation_with_skill",
+      "sources": [
+        "avion_protocol",
+        "a2core_struct_names",
+        "a2core_schema_warning"
+      ],
+      "schema_scope": "observed_wire_variant_with_community_inferred_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "3D 38",
+      "decoder": {
+        "module": "outils/aion_combat_formats.py",
+        "function": "decode_additional",
+        "handler": "_simple"
+      },
+      "event_type": "own_targeted_skill_marker",
+      "layout_ref": "own_target_marker",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_single_session",
+      "limitations": []
+    },
+    {
+      "opcode": "3E 37",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_movement"
+      },
+      "event_type": "position_fix",
+      "layout_ref": "movement_fix",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "3F 37",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_movement"
+      },
+      "event_type": "position_fix",
+      "layout_ref": "movement_fix",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "40 37",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_movement"
+      },
+      "event_type": "position_fix",
+      "layout_ref": "movement_fix",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "41 36",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_spawn"
+      },
+      "event_type": "npc_spawn",
+      "layout_ref": "npc_spawn",
+      "sources": [
+        "a2kit_parse",
+        "a2kit_reader",
+        "a2kit_world",
+        "a2core_native_player",
+        "a2core_native_world",
+        "a2core_packed_bool",
+        "helper_spawn_tail"
+      ],
+      "schema_scope": "community_parser_layout_checked_on_local_capture",
+      "limitations": []
+    },
+    {
+      "opcode": "42 36",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_parse"
+      },
+      "event_type": "npc_despawn",
+      "layout_ref": "npc_despawn",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "45 36",
+      "decoder": {
+        "module": "outils/aion_identity_extensions.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "player_spawn_prefix",
+      "layout_ref": "identity_race_prefix",
+      "sources": [
+        "avion_protocol",
+        "a2core_native_world",
+        "a2core_native_player",
+        "a2core_struct_names",
+        "flow_faction_mapper"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "46 37",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_movement"
+      },
+      "event_type": "entity_height",
+      "layout_ref": "height",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "47 38",
+      "decoder": {
+        "module": "outils/aion_tail_candidates.py",
+        "function": "decode_additional",
+        "handler": "_cooldowns"
+      },
+      "event_type": "skill_cooldown_snapshot_fields",
+      "layout_ref": "cooldown_snapshot",
+      "sources": [
+        "flow_cooldown"
+      ],
+      "schema_scope": "community_parser_not_ui_calibrated",
+      "limitations": []
+    },
+    {
+      "opcode": "4A 36",
+      "decoder": {
+        "module": "outils/aion_world_formats.py",
+        "function": "decode_additional",
+        "handler": "_parse"
+      },
+      "event_type": "entity_stat_values",
+      "layout_ref": "entity_stats",
+      "sources": [
+        "a2kit_parse",
+        "a2kit_reader"
+      ],
+      "schema_scope": "community_parser_layout_checked_on_local_capture",
+      "limitations": []
+    },
+    {
+      "opcode": "56 36",
+      "decoder": {
+        "module": "outils/aion_effects.py",
+        "function": "decode_event",
+        "handler": "_parse"
+      },
+      "event_type": "own_combat_power",
+      "layout_ref": "own_cp",
+      "sources": [
+        "avion_protocol"
+      ],
+      "schema_scope": "community_documentation",
+      "limitations": []
+    },
+    {
+      "opcode": "5B 8D",
+      "decoder": {
+        "module": "outils/aion_catalogue_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "skin_collection_prefix",
+      "layout_ref": "catalogue_skin_collection",
+      "sources": [
+        "glass_skin_layout",
+        "a2core_native_world"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "83 56",
+      "decoder": {
+        "module": "outils/aion_achievement_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "achievement_list",
+      "layout_ref": "achievement_list",
+      "sources": [
+        "a2core_achievements",
+        "a2core_usmap",
+        "avion_protocol"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    },
+    {
+      "opcode": "84 56",
+      "decoder": {
+        "module": "outils/aion_achievement_formats.py",
+        "function": "decode_additional",
+        "handler": "decode_additional"
+      },
+      "event_type": "achievement_count_update",
+      "layout_ref": "achievement_update",
+      "sources": [
+        "a2core_achievements",
+        "a2core_usmap",
+        "avion_protocol"
+      ],
+      "schema_scope": "typed_raw_fields_checked_against_capture_with_separate_community_meanings",
+      "limitations": []
+    }
+  ],
+  "shadowed_or_research_only": [
+    {
+      "module": "outils/aion_effects.py",
+      "opcode": "00 8D",
+      "reason": "older fixed32bit prefix is shadowed by resource adapter; do not invoke as fallback on rejection"
+    },
+    {
+      "module": "outils/aion_combat_formats.py",
+      "opcode": "05 38",
+      "reason": "old unconfirmed hypothesis form is shadowed by flag-dependent tail adapter"
+    },
+    {
+      "module": "outils/aion_effects.py",
+      "opcode": "02 38",
+      "reason": "used internally as base prefix by active cast extension, not separate event"
+    },
+    {
+      "module": "outils/aion_world_tail_candidates.py",
+      "function": "inspect_spawn_tail",
+      "opcode": "41 36",
+      "integration": "not imported by aion_protocol",
+      "reason": "research-only owner candidate; no automatic state promotion"
+    },
+    {
+      "module": "outils/aion_world_formats.py",
+      "opcode": "3C 37",
+      "reason": "Base prefix called internally by the secondary extension; no second event."
+    }
+  ],
+  "unsupported_examples": [
+    "50 36",
+    "4E 36",
+    "23 36"
+  ],
+  "framing_adapter": {
+    "implementation": "outils/inspect_aion_capture.py",
+    "mode": "offline only",
+    "packet_extractor": "tshark subprocess, tcp.srcport ==13328 and tcp.len >0; fixed port is a capture-selection assumption, not universal region detection",
+    "tcp_reassembly": "group by tcp.stream; sort raw sequence tuples; compare overlapping bytes, trim equal overlap, count duplicates, stop at first gap; any conflicting overlap rejects the entire stream",
+    "limitations": [
+      "does not handle TCP sequence wraparound",
+      "assumes first captured application byte is a frame boundary; cannot recover arbitrary midstream capture",
+      "does not automatically identify game connection or direction outside fixed source-port selection",
+      "no automatic TLS demultiplexing",
+      "only frame-start FFFF bundles are unpacked; embedded bundles inside another body are not searched",
+      "bundle metadata retains depth but not each internal path; normalized replay needs stable global record_index"
+    ],
+    "frame_formula": "end = start + length_value -4 + length_varint_byte_count",
+    "zero_padding": "skip zero bytes outside frames",
+    "legacy_prefix": "strip one F0..FE byte before opcode",
+    "on_invalid_boundary": "stop current stream; record error; never scan forward for a plausible next opcode",
+    "bodyless": "allowed when exactly opcode bytes remain",
+    "lz4": {
+      "format": "raw block, not LZ4 framed stream",
+      "size_field": "u32 LE after FFFF",
+      "output_size_range": [
+        1,
+        1000000
+      ],
+      "validation": [
+        "exact expected size",
+        "valid backreference offset",
+        "no literal/match overflow",
+        "nested maximum depth4",
+        "complete bounded varint framing within decompressed bundles"
+      ],
+      "error_policy": "record framing error; never silently accept truncated decompression"
+    },
+    "receive_timestamp": "Earliest captured copy per byte interval, then latest capture-frame number required by the contiguous prefix ending at this application frame. Late missing bytes delay completion; later equal retransmissions do not. Bundled records share outer receive time; not simulation/movement time.",
+    "length_varint": "minimal unsigned LEB128 uint32, maximum5 bytes, fifth byte<=0F; truncated/overflow/nonminimal encodings reject framing",
+    "overlap_policy": "Equal overlap allowed; conflicting byte rejects whole stream and is recorded in reassembly_errors, even if a prefix could otherwise parse.",
+    "gap_policy": "Stop at first gap; decode only earlier contiguous bytes and retain gap diagnostics."
+  },
+  "state_and_persistence_contract": {
+    "normalize_api": "normalize_record(record, *, capture_id, session_id, stream_id, record_index) -> list[dict]",
+    "state_api": [
+      "StateProjector.apply(event) -> bool; false for already applied event_id",
+      "StateProjector.snapshot() -> dict",
+      "StateProjector.from_snapshot(snapshot)"
+    ],
+    "namespace": "entity ids scoped by session/stream/world epoch; do not carry a bare entity id across reconnects or zones",
+    "self_binding": "explicit evidence-bearing event, e.g. unambiguous correlation own response01 38 with matching cast02 38; never first entity seen or a summon owner guess",
+    "user_declarations": "stored separately from network observations and correlations",
+    "position_policy": "append every position occurrence including repeated identical XYZ; snapshot may separately expose latest observation",
+    "projection_scope": "Selected absolute positions (including1B/1C and2E/2F), individual resource groups, identity faction observations, status effects, combat state and own CP/item-level/targets; every raw envelope is retained. Reviewed connection-scoped target, own appearance, map environment and instance state observations; current map only through LOC-01.",
+    "presence_policy": "An entity in the snapshot is a historically observed entity, not proof of current presence. status_effects.active means last observed upsert versus removal; no expiry timer or current-presence guarantee is implemented.",
+    "idempotency": "event identity based on capture/session/stream/stable record_index/subevent path and normalizer version; never XYZ, timestamp alone, or body hash alone",
+    "timestamps": "receive time is observation timing; no promise of movement frequency or interpolation accuracy",
+    "persistence": "events.jsonl + state.json + checkpoint.json + replay_manifest.json through adapter; stable record ordering and input/config/version hashes permit restart/replay",
+    "live_adapter": "future extension only; no live capture, daemon, C2S decoder or driver implemented by this contract",
+    "identity_helpers": [
+      "make_self_binding_event(*,capture_id,session_id,stream_id,entity_id,binding_id,provenance,received_at=None)",
+      "make_user_declaration_event(*,capture_id,session_id,stream_id,declarations,declaration_id,provenance,received_at=None)"
+    ],
+    "normalization_order": "raw_record first, then permitted semantic subevents; stable record_index distinguishes bundled records",
+    "snapshot_paths": {
+      "network": "network.sessions[context_key(capture_id,session_id,stream_id)]",
+      "session_members": [
+        "entities[str(entity_id)]",
+        "self_binding",
+        "pending_own",
+        "location"
+      ],
+      "user": "user_declared"
+    },
+    "zone_reset_limit": "LOC-01 confirms a server map context but does not reset or merge entity epochs. Within-stream ID reuse still requires an externally established session boundary; conflicting own identities quarantine binding.",
+    "faction_policy": "Project race u8 only from reviewed33 36/45 36 prefixes with exact spans; labels are community enums; unknown codes preserve raw value and null label. No automatic enemy classification, guild/parent propagation or cross-stream inheritance.",
+    "relative_movement_policy": "1D37/2037 delta and velocity stay in raw_record.decoded.fields; never replace an absolute position. Repeated absolute fixes all retained.",
+    "logic_revision_policy": "This changes normalized output. Start a new replay with new input/code/contract hashes; never resume an old checkpoint across logic changes.",
+    "structured_domain_policy": "Inventory, achievements, ranking identities, pets, quests and skins remain typed connection-scoped records in the raw journal and domain map. No new automatic character/account assignment or combat-state projection is introduced. Location transition fields are additionally projected through the explicit LOC-01 rule; other domain ownership limits remain unchanged.",
+    "structured_domain_exporter": "outils/aion_domain_exports.py -> domain_observations.jsonl + typed_wire_field_mapping.jsonl; references are indexed by stable record_index and tcp_stream, without inventing combat entity identities.",
+    "structured_domain_validation": "Independent typed primitive reads and bit indexes, exact integer preservation, complete union of spans for every consumed byte; partial suffixes stay raw.",
+    "location_contract": {
+      "contract_rule_id": "LOC-01",
+      "rule_id": "target-own-identity-environment-enter-v1",
+      "implementation": "outils/aion_state_core.py",
+      "target": "21 36 fully decoded establishes target only; destination XYZ is not a movement observation.",
+      "current_rule": [
+        "Same capture/session/stream; strict record order target21 < own33 < environment01 < settings02.",
+        "Own33 identity must match the evidence-bearing self binding.",
+        "Both environment messages fully decoded, entering_raw=1, map_id_raw equals positive target_map_id.",
+        "A mismatching or invalidated preparation cannot be reused until a new21 36. Out-of-order observations do not replace newer state."
+      ],
+      "confirmation": "current.data.map_id, confirmation_kind=server_environment_entered; provenance basis=correlated_server_messages with all contributing observations. This is correlated server context, not a direct EnterMap acknowledgement or client graphics-ready signal.",
+      "time": "Observation time of matching02 40, never game_time_raw or instance stage_from_time_raw.",
+      "next_target": "Clear current, preserve last_confirmed as history; do not inherit target location into actors or previous streams.",
+      "instance_state": "00 61 is a separate raw instance/status observation. Identifier interpretation differs across sources; stage/timestamps never establish current map alone.",
+      "catalogue": "aion_location_exports joins exact IDs to hash-pinned A2Core map-events/map-bases tables. Distinguish dungeon lookup, map ID and base map. Technical labels are community catalogue values; localized name remains null without proof.",
+      "position_map_link": "Latest own fix may receive current map ID only after the target and either after confirmation or in the same receive frame as confirmation. Older movement history is not relabeled.",
+      "limits": [
+        "No client UI loading acknowledgement.",
+        "No automatic world epoch reset.",
+        "No cross-stream propagation.",
+        "Unknown branches do not project location."
+      ]
+    }
+  },
+  "acceptance_checks": [
+    "JSON parses with no duplicate opcode entries",
+    "effective opcode inventory matches dispatcher reachable module registries",
+    "each opcode references an existing layout and source",
+    "local module hashes identify decoder revision",
+    "malformed/partial/raw evidence preserved",
+    "repeated positions are retained as separate events",
+    "resume replay is idempotent by event identity, not coordinate equality",
+    "no personal capture fixtures are embedded in this reusable contract",
+    "empty byte coverage is null/unmeasured",
+    "inconsistent byte counters are rejected before percentages are calculated",
+    "Every new domain span has an explicit wire type and matching fields leaf; their union equals bytes_read.",
+    "Typed maps preserve large integers exactly using decimal strings beyond JS safe integer range.",
+    "Inventory/success/quest/ranking/pet identifiers cannot supply faction, CP, GS, position or self binding.",
+    "Target21 alone, instance stage alone, mismatched maps, stale own appearance, missing binding and cross-stream evidence cannot confirm current map.",
+    "Catalogue metadata has exact ID lookup, file hash and JSON pointer; no localized label guessed.",
+    "Target XYZ does not increase entity position occurrence counts; raw captures and historical archives remain unchanged."
+  ],
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-08",
+      "changes": [
+        "41 36 sequential a2kit spawn prefix through current/max HP replaces bounded marker search.",
+        "4A 36 count uses ULEB; read and validate repeated-stat193 i32 plus zero u32 trailer.",
+        "04 38 form bit0x04 adds an unnamed ULEB after seq/zero terminator.",
+        "Canonical opcode normalization is performed by the public dispatcher before every adapter.",
+        "Framing, overlap and receive-time rules match the hardened offline adapter.",
+        "No new opcode, faction/profile heuristic or research-only owner field promoted."
+      ],
+      "source_review": "socle_reseau/github_source_review_2026-12-08.json"
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Read reviewed projectile body sequentially through target XYZ and raw counters; flight-time unit remains candidate.",
+        "Read typed spawn resources, packed abnormal booleans and parent key; stop before unvalidated parent guild descriptor.",
+        "Add strict reviewed relocation suffix, elemental summon notices and one-effect immunity notice.",
+        "Expose bit_index for shared packed boolean spans; preserve character/entity attribution and all raw bytes.",
+        "No faction, CP, GS or continuous self-movement field added."
+      ]
+    },
+    {
+      "version": "1.2.1",
+      "date": "2026-12-08",
+      "changes": [
+        "Document a separate multi-stream audit adapter and evidence-delayed own-identity helper.",
+        "Keep historical declarations and baseline artifacts separate from new network observations.",
+        "No changes to wire readers, existing strict replay CLI or state projector.",
+        "Correct pipeline dispatch documentation to include the already active secondary adapter."
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Add six bounded movement readers and second relocation suffix; keep relative coordinates, vectors and absolute fixes separate.",
+        "Resolve reviewed resource group, cast flag, direct-effect and refusal forms; only success responses may bind self.",
+        "Interpret identity race byte under exact masks, separate from gender/guild; preserve unknown identities and historical archives.",
+        "Rebuild event capture map/state against the exact new decoder snapshot; independent wire validation and historical fixture regression."
+      ]
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Add bounded inventory list/change readers including shared booleans and equipment-detail subarrays.",
+        "Read achievement list/update and shared reward-group boolean arrays.",
+        "Read locally corroborated ranking, pet and quest lists; retain the unknown skin suffix and source-format conflict.",
+        "Export typed leaf values and exact spans without inferred actor attribution; retain large integers losslessly.",
+        "Rebuild capture artifacts against archived1.3.0 and verify all prior wire/state invariants."
+      ]
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Decode21 36,01 40,02 40 and00 61 with typed spans; quarantine unknown variable branches.",
+        "LOC-01 separates target and server-confirmed current context with explicit evidence chain; instance state remains separate.",
+        "Add pinned catalogue technical-name/base-map metadata and independent validation; preserve client/UI and epoch limits."
+      ]
+    }
+  ],
+  "coverage_metric_contract": {
+    "scope": "S2C application bodies after decompression",
+    "numerator": "bytes_read only for decoded or partial envelopes",
+    "denominator": "sum body_bytes",
+    "bounds": "integer 0 <= bytes_read <= body_bytes; decoded must consume full body",
+    "empty_denominator_percentage": null,
+    "semantic_understanding_percentage": null
+  },
+  "multi_stream_audit_adapter": {
+    "implementation": "outils/audit_aion_multiplayer_capture.py",
+    "identity_helper": "outils/aion_capture_identity.py",
+    "mode": "complete offline audit/replay, new output directory, pinned current decoders",
+    "identity_policy": "Prefer validated own 33 36; otherwise unique same-frame own success/cast correlation. Bind after evidence, isolate TCP streams, preserve unmatched/ambiguous replies, quarantine conflicting identities per stream.",
+    "context_policy": "Capture-specific declarations only; no previous character values or action assumptions copied into network fields.",
+    "profile_mapping": "Exact33 36 name/server/class/level fields and reviewed identity race code with spans; community enum label separate; other actors remain unclassified.",
+    "comparison_policy": "Compare baseline decoder module hashes and preserve baseline artifacts. Report per-stream values and raw coverage; distinguish newly encountered forms from regressions.",
+    "replay_policy": "Uses the existing normalizer and StateProjector; buffers own CP/GS until same-stream binding. Every raw record is journaled.",
+    "checkpoint_limit": "Writes a completed audit cursor and state hash, not a checkpoint accepted by the older replay CLI resume mode.",
+    "input_provenance": "Validate original PCAP SHA, raw record count, contract implementation hashes, transport audit capture SHA and decoder audit input SHA.",
+    "wire_format_changes": true,
+    "domain_mapping": "Typed connection-scoped domains remain preserved. Character view adds target/current location and pinned catalogue metadata through LOC-01, without changing CP/GS, faction or absolute position samples."
+  }
+}

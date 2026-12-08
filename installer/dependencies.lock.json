@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-08",
+  "python": {
+    "version": "3.13.17",
+    "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip",
+    "fileName": "python-3.13.17-embed-amd64.zip",
+    "sha256": "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38",
+    "archiveRoot": "",
+    "pthFile": "python313._pth",
+    "stdlibZip": "python313.zip",
+    "license": "LICENSE.txt",
+    "expectedSigner": "Python Software Foundation",
+    "source": "https://www.python.org/downloads/release/python-31317/",
+    "licenseUrl": "https://docs.python.org/3.13/license.html"
+  },
+  "vc": {
+    "version": "14.44.35211.0",
+    "minVersion": "14.44.35211.0",
+    "url": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+    "fileName": "vc_redist.x64.exe",
+    "sha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b",
+    "expectedSigner": "Microsoft Corporation",
+    "source": "Visual Studio 2022 Community / VC/Redist/MSVC/v143/vc_redist.x64.exe",
+    "licenseUrl": "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution",
+    "urlPolicy": "Microsoft alias may advance; a different hash is rejected. Keep the approved cache or explicitly review and relock a newer version."
+  },
+  "inno": {
+    "version": "6.7.4",
+    "url": "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe",
+    "fileName": "innosetup-6.7.4.exe",
+    "sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+    "expectedSigner": "Pyrsys B.V.",
+    "compilerSha256": "f02fa0e5f237b47d7ed1edae9b991866ec94fe02af61eb6a73e94f92fe8e0604",
+    "compilerFileVersion": "0.0.0.0",
+    "licenseUrl": "https://raw.githubusercontent.com/jrsoftware/issrc/main/license.txt",
+    "scope": "Build tool only; not installed on the end user PC."
+  },
+  "npcap": {
+    "bundled": false,
+    "automaticDownload": false,
+    "downloadPage": "https://npcap.com/#download",
+    "licenseUrl": "https://github.com/nmap/npcap/blob/master/LICENSE",
+    "mode": "User installs official free edition interactively, then setup checks again; existing installation unchanged."
+  }
+}

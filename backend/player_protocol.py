@@ -1,0 +1,144 @@
+"""Small presence adapter over pinned, unmodified Aion2 readers.
+
+47 36 is a beta-local extension, not part of the source SSOT 1.5.0.
+No position, hostility, item level or combat inference is performed here.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+try:
+    from .vendor.aion_effects import DecodeError, _Reader
+    from .vendor.aion_identity_extensions import decode_additional as identity
+    from .vendor.aion_location_formats import decode_additional as location
+except ImportError:
+    from vendor.aion_effects import DecodeError, _Reader
+    from vendor.aion_identity_extensions import decode_additional as identity
+    from vendor.aion_location_formats import decode_additional as location
+
+CLASS_SOURCE = (
+    'https://github.com/void-cx/avion2/blob/'
+    'ade3d8727928daa4d9492a838227a42bc57e50d5/docs/PROTOCOL.md#L1459-L1468'
+)
+REMOVE_SOURCE = (
+    'https://github.com/Addiboii/A2Core/blob/'
+    '2b5f72c141da5f123fafa9734750bbab57a11929/'
+    'server/Aion.Protocol/Native/PlayerPackets.cs#L202-L208'
+)
+CLASS_RANGES = (
+    (5, 8, 'gladiator'),
+    (9, 12, 'templar'),
+    (13, 16, 'ranger'),
+    (17, 20, 'assassin'),
+    (21, 24, 'elementalist'),
+    (25, 28, 'sorcerer'),
+    (29, 32, 'cleric'),
+    (33, 36, 'chanter'),
+    (45, 48, 'fighter'),
+)
+
+
+class ProtocolError(ValueError):
+    """A presence record is malformed or uses an unsupported variant."""
+
+
+def verify_vendor(directory=None) -> dict:
+    """Check reproducibility of the six pinned copies before starting capture."""
+    if directory is None:
+        directory = Path(sys.modules[identity.__module__].__file__).resolve().parent
+    directory = Path(directory)
+    try:
+        manifest_bytes = (directory / 'manifest.json').read_bytes()
+        manifest = json.loads(manifest_bytes)
+        expected = {
+            'aion_effects.py', 'aion_identity_extensions.py',
+            'aion_location_formats.py', 'inspect_aion_capture.py',
+            'protocol_contract.json', 'pipeline.pseudo',
+        }
+        entries = manifest['files']
+        if (
+            manifest.get('schemaVersion') != 1
+            or manifest.get('upstreamContract') != '1.5.0'
+            or len(entries) != 6
+            or {entry['file'] for entry in entries} != expected
+        ):
+            raise ProtocolError('unexpected vendor manifest')
+        for entry in entries:
+            actual_hash = hashlib.sha256((directory / entry['file']).read_bytes()).hexdigest()
+            if actual_hash != entry['sha256']:
+                raise ProtocolError('vendor hash mismatch: ' + entry['file'])
+        return {
+            'filesVerified': 6,
+            'contract': '1.5.0',
+            'manifestSha256': hashlib.sha256(manifest_bytes).hexdigest(),
+        }
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise ProtocolError('vendor integrity check failed: ' + str(exc)) from exc
+
+
+def class_key(code: int) -> str:
+    return next(
+        (key for first, last, key in CLASS_RANGES if first <= code <= last),
+        'unknown',
+    )
+
+
+def decode_player_record(opcode: str, body: bytes) -> dict | None:
+    if not isinstance(body, (bytes, bytearray, memoryview)):
+        raise ProtocolError('body must be bytes-like')
+    try:
+        wire = bytes.fromhex(opcode)
+    except (ValueError, TypeError) as exc:
+        raise ProtocolError('invalid opcode') from exc
+    if len(wire) != 2:
+        raise ProtocolError('opcode requires two bytes')
+    op = wire.hex(' ').upper()
+    if op not in ('33 36', '45 36', '47 36', '21 36'):
+        return None
+    raw = bytes(body)
+    try:
+        if op == '47 36':
+            reader = _Reader(raw)
+            entity = reader.varint('entity')
+            reason = reader.u8('reason')
+            effect = reader.u8('effect')
+            if entity <= 0 or effect >= 128 or reader.pos != len(raw):
+                raise ProtocolError('unsupported 47 36 variant')
+            return {
+                'type': 'remove', 'entityId': entity,
+                'reasonCode': reason, 'effectCode': effect,
+            }
+        if op == '21 36':
+            parsed = location(op, raw)
+            if parsed is None or parsed['decode_status'] != 'decoded':
+                raise ProtocolError('unvalidated map preparation')
+            return {'type': 'reset', 'reason': 'map_preparation'}
+        parsed = identity(op, raw)
+        if (
+            parsed is None
+            or parsed['decode_status'] not in ('partial', 'decoded')
+            or parsed.get('identity_extension_status') != 'interpreted_prefix'
+        ):
+            raise ProtocolError('unvalidated identity prefix')
+        fields = parsed['fields']
+        entity = fields.get('entity_id_raw')
+        name = fields.get('character_name')
+        code = fields.get('class_code_raw')
+        faction = fields.get('faction_code_raw')
+        if (
+            type(entity) is not int or entity <= 0
+            or not isinstance(name, str) or not name
+            or type(code) is not int or not 0 <= code <= 0xffffffff
+            or type(faction) is not int or not 0 <= faction <= 255
+        ):
+            raise ProtocolError('invalid player identity fields')
+        return {
+            'type': 'self' if op == '33 36' else 'upsert',
+            'entityId': entity, 'name': name, 'factionCode': faction,
+            'classCode': code, 'classKey': class_key(code),
+        }
+    except (DecodeError, IndexError, KeyError) as exc:
+        raise ProtocolError(str(exc)) from exc

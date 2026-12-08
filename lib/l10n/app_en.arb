@@ -1,0 +1,78 @@
+{
+  "@@locale": "en",
+  "appTitle": "A2 pigeon radar",
+  "networkAdapter": "Network interface",
+  "noAdapters": "No interface available",
+  "start": "Start",
+  "stop": "Stop",
+  "retry": "Retry",
+  "emptyPlayers": "No player displayed",
+  "observationNotice": "Up to ten tracked players per faction, newest detections first. An empty list does not mean the area is empty.",
+  "statusIdle": "Ready",
+  "statusInitializing": "Initializing…",
+  "statusWaiting": "Waiting for game traffic…",
+  "statusSyncing": "Synchronizing…",
+  "statusCapturing": "Capture active",
+  "statusStopped": "Stopped",
+  "errorNpcap": "Npcap is unavailable. Check its installation, then retry.",
+  "errorPermission": "Capture permission was denied. Check Npcap permissions, then retry.",
+  "errorDevice": "This interface is unavailable. Select another one or retry.",
+  "errorPython": "The application’s Python runtime is unavailable or incompatible. Reinstall A2 pigeon radar.",
+  "errorBackend": "The local capture service is missing from this application folder.",
+  "errorDecoder": "The decoder files do not match this version.",
+  "errorProtocol": "The capture service returned an unsupported message. The list was cleared.",
+  "errorStream": "Capture synchronization was lost. The list was cleared; retry.",
+  "errorCapacity": "The capture limit was reached. The list was cleared; retry.",
+  "errorTimeout": "The capture service did not respond. Retry.",
+  "errorCapture": "Capture was interrupted. The list was cleared; retry.",
+  "factionElyos": "Ely",
+  "factionAsmodian": "Asmo",
+  "factionUnknown": "Unknown faction",
+  "classGladiator": "Gladiator",
+  "classTemplar": "Templar",
+  "classRanger": "Ranger",
+  "classAssassin": "Assassin",
+  "classElementalist": "Spiritmaster",
+  "classSorcerer": "Sorcerer",
+  "classCleric": "Cleric",
+  "classChanter": "Chanter",
+  "classFighter": "Fighter",
+  "classUnknown": "Unknown class",
+  "displayedPlayers": "{count, plural, =0{0 players displayed} =1{1 player displayed} other{{count} players displayed}}",
+  "@displayedPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opposingFaction": "Opposing faction — {faction}",
+  "ownFaction": "My faction — {faction}",
+  "@opposingFaction": {
+    "placeholders": {
+      "faction": {
+        "type": "String"
+      }
+    }
+  },
+  "@ownFaction": {
+    "placeholders": {
+      "faction": {
+        "type": "String"
+      }
+    }
+  },
+  "factionElyosPlural": "Elyos",
+  "factionAsmodiansPlural": "Asmodians",
+  "groupCount": "{count}/{limit}",
+  "@groupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  }
+}

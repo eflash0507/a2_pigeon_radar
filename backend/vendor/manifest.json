@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-08",
+  "upstreamContract": "1.5.0",
+  "sourceProject": "aion2",
+  "files": [
+    {
+      "file": "aion_effects.py",
+      "source": "outils/aion_effects.py",
+      "sha256": "11f2edc26f21bd2ec09bd5ee16b5b01462b663d367365aa24bfe24e50120b4fa"
+    },
+    {
+      "file": "aion_identity_extensions.py",
+      "source": "outils/aion_identity_extensions.py",
+      "sha256": "ec86ae8173d4b628b6474580049a4eb8bcaa99b338ebceb0e031007809a3269a"
+    },
+    {
+      "file": "aion_location_formats.py",
+      "source": "outils/aion_location_formats.py",
+      "sha256": "16e24d0b14be592fc6debee87295a5a9264a11a6921079af0d4c982c5524c9e1"
+    },
+    {
+      "file": "inspect_aion_capture.py",
+      "source": "outils/inspect_aion_capture.py",
+      "sha256": "f6f2bbd968bee0fe1a2754b683a97e820bc05b04bf354be8dd7d3747944cbcf3"
+    },
+    {
+      "file": "protocol_contract.json",
+      "source": "socle_reseau/protocol_contract.json",
+      "sha256": "e28728981cd6f4efc3b44e0bdfb8bee3c0619a7d1d58738920e08972799d95da"
+    },
+    {
+      "file": "pipeline.pseudo",
+      "source": "socle_reseau/pipeline.pseudo",
+      "sha256": "de1b37ea7d22247b4472ac5daa190df74a878f515e21ce74a1a541beab91536d"
+    }
+  ],
+  "policy": "Unchanged copies; beta transport and player presence are separate extensions."
+}

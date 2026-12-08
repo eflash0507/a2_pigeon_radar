@@ -1,0 +1,78 @@
+{
+  "@@locale": "fr",
+  "appTitle": "A2 pigeon radar",
+  "networkAdapter": "Interface réseau",
+  "noAdapters": "Aucune interface disponible",
+  "start": "Démarrer",
+  "stop": "Arrêter",
+  "retry": "Réessayer",
+  "emptyPlayers": "Aucun joueur affiché",
+  "observationNotice": "Jusqu’à dix joueurs suivis par faction, les derniers détectés en premier. Une liste vide ne signifie pas que la zone est vide.",
+  "statusIdle": "Prêt",
+  "statusInitializing": "Initialisation…",
+  "statusWaiting": "En attente du trafic du jeu…",
+  "statusSyncing": "Synchronisation…",
+  "statusCapturing": "Capture active",
+  "statusStopped": "Arrêté",
+  "errorNpcap": "Npcap est indisponible. Vérifiez son installation, puis réessayez.",
+  "errorPermission": "L’accès à la capture a été refusé. Vérifiez les autorisations Npcap, puis réessayez.",
+  "errorDevice": "Cette interface est indisponible. Choisissez-en une autre ou réessayez.",
+  "errorPython": "Le moteur Python de l’application est indisponible ou incompatible. Réinstallez A2 pigeon radar.",
+  "errorBackend": "Le service de capture local manque dans le dossier de l’application.",
+  "errorDecoder": "Les fichiers du décodeur ne correspondent pas à cette version.",
+  "errorProtocol": "Le service de capture a envoyé un message non pris en charge. La liste a été vidée.",
+  "errorStream": "La synchronisation de capture a été perdue. La liste a été vidée ; réessayez.",
+  "errorCapacity": "La limite de capture a été atteinte. La liste a été vidée ; réessayez.",
+  "errorTimeout": "Le service de capture ne répond pas. Réessayez.",
+  "errorCapture": "La capture a été interrompue. La liste a été vidée ; réessayez.",
+  "factionElyos": "Ely",
+  "factionAsmodian": "Asmo",
+  "factionUnknown": "Faction inconnue",
+  "classGladiator": "Gladiateur",
+  "classTemplar": "Templier",
+  "classRanger": "Rôdeur",
+  "classAssassin": "Assassin",
+  "classElementalist": "Spiritualiste",
+  "classSorcerer": "Sorcier",
+  "classCleric": "Clerc",
+  "classChanter": "Aède",
+  "classFighter": "Pugiliste",
+  "classUnknown": "Classe inconnue",
+  "displayedPlayers": "{count, plural, =0{0 joueur affiché} =1{1 joueur affiché} other{{count} joueurs affichés}}",
+  "@displayedPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opposingFaction": "Faction adverse — {faction}",
+  "ownFaction": "Ma faction — {faction}",
+  "@opposingFaction": {
+    "placeholders": {
+      "faction": {
+        "type": "String"
+      }
+    }
+  },
+  "@ownFaction": {
+    "placeholders": {
+      "faction": {
+        "type": "String"
+      }
+    }
+  },
+  "factionElyosPlural": "Élyséens",
+  "factionAsmodiansPlural": "Asmodiens",
+  "groupCount": "{count}/{limit}",
+  "@groupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  }
+}
