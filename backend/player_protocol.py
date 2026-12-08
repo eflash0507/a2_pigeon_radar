@@ -1,7 +1,7 @@
 """Small presence adapter over pinned, unmodified Aion2 readers.
 
-47 36 is a beta-local extension, not part of the source SSOT 1.5.1.
-No position, hostility, item level or combat inference is performed here.
+47 36 and the reviewed 45/17 match side are beta-local extensions.
+The source SSOT 1.5.1 retains nominal race. No hostility inference is performed.
 """
 from __future__ import annotations
 
@@ -27,6 +27,11 @@ REMOVE_SOURCE = (
     'https://github.com/Addiboii/A2Core/blob/'
     '2b5f72c141da5f123fafa9734750bbab57a11929/'
     'server/Aion.Protocol/Native/PlayerPackets.cs#L202-L208'
+)
+SIDE_SOURCE = (
+    'https://github.com/SkeeveAN/Aion-DPS-Meter/blob/'
+    'ba56069f6365a363eb0cdee22ec5fad86614ed83/'
+    'Client/Aion2/Protocol/Aion2FrameDecoder.cs#L2838-L2851'
 )
 CLASS_RANGES = (
     (5, 8, 'gladiator'),
@@ -135,10 +140,21 @@ def decode_player_record(opcode: str, body: bytes) -> dict | None:
             or type(faction) is not int or not 0 <= faction <= 255
         ):
             raise ProtocolError('invalid player identity fields')
-        return {
+        event = {
             'type': 'self' if op == '33 36' else 'upsert',
             'entityId': entity, 'name': name, 'factionCode': faction,
             'classCode': code, 'classKey': class_key(code),
         }
+        if op == '45 36' and fields['mask2_raw'] == 0x17:
+            # ABY-SIDE-01: exact observed variant, never a scan or generic mask bit.
+            offset = parsed['field_offsets']['gender_code_raw']['offset'] + 1
+            if offset >= len(raw):
+                raise ProtocolError('truncated 45 36 match side')
+            side_raw = raw[offset]
+            side = side_raw & 7
+            event.update(nominalFactionCode=faction, abyssSideRaw=side_raw)
+            if side in (1, 2):
+                event['factionCode'] = side
+        return event
     except (DecodeError, IndexError, KeyError) as exc:
         raise ProtocolError(str(exc)) from exc

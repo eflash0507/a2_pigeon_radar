@@ -4,15 +4,15 @@
 
 **Un petit compagnon de farm pour Aion 2.**
 
-Le projet part d’une idée simple : avoir un coup d’œil sur les joueurs qui apparaissent dans le trafic reçu par le jeu, avec un son pour éviter de rester le nez sur la liste. Une petite fenêtre dans un coin de l’écran, deux factions, des noms, et on retourne taper des mobs.
+Le projet part d’une idée simple : avoir un coup d’œil sur les joueurs qui apparaissent dans le trafic reçu par le jeu, avec un son pour éviter de rester le nez sur la liste. Une petite fenêtre dans un coin de l’écran, deux blocs, des noms, et on retourne taper des mobs.
 
 C’est un projet perso porté par **Eflash Solution**, encore en bêta. L’objectif est d’aider à surveiller les arrivées pendant le farm en Abysses. La portée de détection et une éventuelle avance sur la minimap restent à vérifier en jeu.
 
-**Bêta 0.1.1 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
+**Bêta 0.1.2 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
 
 ## Télécharger et jouer
 
-**[Télécharger A2_pigeon_radar_Setup_0.1.1_x64.exe](A2_pigeon_radar_Setup_0.1.1_x64.exe?raw=1)** — environ 45 Mo.
+**[Télécharger A2_pigeon_radar_Setup_0.1.2_x64.exe](A2_pigeon_radar_Setup_0.1.2_x64.exe?raw=1)**
 
 Pour utiliser le radar, télécharge **uniquement cet installateur**, placé à la racine du dépôt. Puis ouvre-le et suis les [étapes ci-dessous](#installer-la-bêta). Si GitHub affiche la page du fichier, clique sur **Download raw file** (l’icône de téléchargement).
 
@@ -23,19 +23,19 @@ Les dossiers `lib`, `backend`, `windows`, `test` et `tools` sont les sources des
 - Une fenêtre sombre qui reste au-dessus des autres, déplaçable et redimensionnable, à **70 % d’opacité**.
 - Deux blocs de **10 joueurs maximum**, les derniers détectés en premier : **Ely en haut, Asmo en bas**.
 - Le nom, une icône et une couleur de classe. Le nom complet et la classe se consultent au survol.
-- Un **double bip aigu pour un nouvel Ely**, un **bip grave pour un nouvel Asmo**.
-- Un bouton haut-parleur devant chaque compteur pour couper ou réactiver le son de cette faction.
+- Un **double bip aigu pour une arrivée dans le bloc Ely**, un **bip grave dans le bloc Asmo**.
+- Un bouton haut-parleur devant chaque compteur pour couper ou réactiver le son de ce bloc.
 - Un compteur qui commence à zéro ; les contacts sont ajoutés, actualisés ou retirés selon les événements reçus.
 
-La version **0.1.1** inclut les deux commandes audio et corrige une erreur de reconnaissance de joueurs rencontrée dans les Abysses.
+La version **0.1.2** corrige la détection des camps dans les Abysses : le camp annoncé prend priorité sur la race du personnage pour la liste et les sons. Un Asmo placé dans le camp opposé peut donc apparaître sous le symbole Ely et déclencher son double bip.
 
-La bêta est configurée pour un personnage **Asmo**. La faction du joueur n’est pas reconnue automatiquement et il n’y a pas encore de sélecteur pour l’inverser. Les sons suivent toujours la faction, pas le statut hostile ou attaquable du joueur.
+La bêta reste configurée pour un personnage **Asmo**. Elle ne reconnaît pas automatiquement ton propre camp et ne propose pas encore de sélecteur pour l’inverser. Un contact affiché ou un son ne garantit pas que le joueur est attaquable.
 
 ## Installer la bêta
 
 Il faut Windows **64 bits**, des droits administrateur pour l’installation et Npcap pour la capture. Les essais Windows ont été faits sur Windows 11 ; Windows 10 n’a pas été testé séparément. Python, Flutter et Wireshark ne sont pas à installer à la main.
 
-1. Lance `A2_pigeon_radar_Setup_0.1.1_x64.exe` et accepte la demande de droits Windows.
+1. Lance `A2_pigeon_radar_Setup_0.1.2_x64.exe` et accepte la demande de droits Windows.
 2. Vérifie le dossier proposé. Par défaut : `C:\Program Files\A2 pigeon radar`. Une mise à jour reprend le dossier de l’installation existante ; garde-le pour remplacer cette version.
 3. Le setup copie l’application et son Python privé. Il installe Visual C++ seulement si la version présente ne suffit pas.
 4. Si Npcap est déjà utilisable, il est conservé. Sinon, le setup propose son [site officiel](https://npcap.com/#download) : télécharge et installe Npcap, puis reviens cliquer sur **Revérifier**.
@@ -48,18 +48,18 @@ Le setup de cette bêta est **non signé**. Windows peut donc afficher « Édite
 <details>
 <summary>Identifier l’installateur actuel</summary>
 
-Installateur **0.1.1**, avec les commandes audio Ely/Asmo et le correctif Abysses. Taille : **44 550 607 octets**.
+Installateur **0.1.2**, avec les commandes audio et le correctif de détection des camps Abysses. Taille : **44 548 283 octets**.
 
 SHA-256 :
 
 ```text
-ad8a36e2d07690843dc1224fc10ab9bc03604c38f27b158696cf99773606dec8
+7951bb280630c4288343653a806d69639c284ff98624b77cf3ff81c88ff6a174
 ```
 
 Pour comparer ton fichier, depuis son dossier :
 
 ```powershell
-Get-FileHash .\A2_pigeon_radar_Setup_0.1.1_x64.exe -Algorithm SHA256
+Get-FileHash .\A2_pigeon_radar_Setup_0.1.2_x64.exe -Algorithm SHA256
 ```
 
 Cette empreinte identifie le fichier disponible à la racine ; elle ne constitue pas une signature d’éditeur.
@@ -118,9 +118,9 @@ Cas particulier : deux adaptateurs peuvent avoir exactement la même description
 
 ### Lire la liste et les sons
 
-Le symbole cyan correspond aux **Ely**, le violet aux **Asmo**. Survole-les pour voir leur nom. Les arrivées récentes remontent en tête ; au-delà de dix contacts dans un bloc, les plus anciens sont masqués mais restent suivis. Une place libérée peut donc faire réapparaître un contact déjà connu.
+Le symbole cyan désigne le bloc **Ely**, le violet le bloc **Asmo**. En Abysses, ils suivent le camp annoncé quand il est reconnu : le symbole Ely peut donc représenter le camp 1 d’un personnage de race Asmo. Survole-les pour voir leur nom. Les arrivées récentes remontent en tête ; au-delà de dix contacts dans un bloc, les plus anciens sont masqués mais restent suivis. Une place libérée peut donc faire réapparaître un contact déjà connu.
 
-Un contact déjà présent ne fait pas biper à chaque actualisation. S’il a été retiré puis apparaît de nouveau, il peut sonner à nouveau. Lors d’arrivées rapprochées, le nouveau son remplace celui en cours : il n’y a pas de file de bips en retard. Le volume se règle dans Windows. Un bouton haut-parleur se trouve immédiatement à gauche de chaque compteur `X/10` : clique pour couper ou réactiver uniquement cette faction. Le haut-parleur barré indique un son coupé.
+Un contact déjà présent ne fait pas biper à chaque actualisation. S’il a été retiré puis apparaît de nouveau, il peut sonner à nouveau. Lors d’arrivées rapprochées, le nouveau son remplace celui en cours : il n’y a pas de file de bips en retard. Le volume se règle dans Windows. Un bouton haut-parleur se trouve immédiatement à gauche de chaque compteur `X/10` : clique pour couper ou réactiver uniquement ce bloc. Le haut-parleur barré indique un son coupé.
 
 Les deux sons sont activés à l’ouverture complète de l’application. Le bouton change d’état après confirmation du service ; les deux boutons peuvent être brièvement indisponibles pendant cet échange ou la préparation du service. Les choix restent pendant Arrêter/Démarrer et Réessayer, jusqu’à la fermeture de l’application. Couper un son ne masque pas les joueurs et réactiver ne rejoue pas les arrivées passées. Couper Ely n’interrompt pas un son Asmo, et inversement. Aucune préférence n’est enregistrée sur disque.
 
@@ -164,9 +164,13 @@ Pour le retirer, passe par **Paramètres Windows → Applications → A2 pigeon 
 
 ## Où en est la bêta
 
-Les fonctionnalités incluses ont passé **83 tests Flutter** et l’analyse avant la fabrication de cette version. Le paquet 0.1.1 a été compilé et ses versions vérifiées. Son Python privé **3.13.17** a passé **69 tests backend, sans test ignoré**, le rejeu des six captures historiques, puis une vérification de **sept captures incluant le cas Abysses**. Les quatre combinaisons de sons ont été contrôlées avec des appels audio simulés, sans changer les contacts affichés ; cela ne prouve pas l’audibilité sur chaque PC.
+La détection a été confirmée lors d’un essai en jeu dans les Abysses. Cela complète les tests et rejeux ci-dessous, sans mesurer la portée ni une avance sur la minimap.
 
-La mise à niveau réelle **0.1.0 → 0.1.1** a réussi sur le poste de développement, sans désinstallation préalable : dossier et raccourci conservés, une seule entrée Windows en version 0.1.1 et fichiers installés conformes au paquet. Les fichiers de prérequis partagés contrôlés sont restés identiques. Npcap et Visual C++ étaient déjà présents. Un PC vierge, l’installation réelle de prérequis absents et la désinstallation complète restent à tester.
+La version **0.1.2** a passé **83 tests Flutter** et l’analyse sans problème. Son Python privé **3.13.17** a passé **75 tests backend, sans test ignoré**, puis le rejeu de **huit captures**, dont les cas Abysses. Les sept références précédentes gardent les mêmes contacts et sons ; le nouveau cas vérifie le camp reçu et le son associé.
+
+La mise à niveau réelle **0.1.1 → 0.1.2** a réussi sur le poste de développement, sans désinstallation préalable : dossier et raccourci conservés, une seule entrée Windows en version 0.1.2 et **77 fichiers installés conformes** au paquet. Les **six fichiers partagés Npcap/Visual C++ contrôlés sont restés identiques**. La version installée a été relancée avec son Python privé.
+
+Un PC vierge, l’installation réelle de prérequis absents et la désinstallation complète restent à tester. Les appels sonores des rejeux sont simulés : ils ne prouvent pas l’audibilité sur chaque PC.
 
 Pour l’instant, pas de carte avec des points, pas de distance fiable, pas de CP/GS, ni de journal des potions ou compétences dans la fenêtre. La liste dépend des messages reçus et compris ; une mise à jour du jeu peut demander une adaptation. La compatibilité avec tous les serveurs et toutes les versions n’est pas établie. Le radar ne garantit ni de voir un adversaire avant la minimap, ni d’éviter un gank.
 

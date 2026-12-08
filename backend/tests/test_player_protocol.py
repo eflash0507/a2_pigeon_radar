@@ -20,9 +20,12 @@ class PlayerProtocolTests(unittest.TestCase):
         for own, old_mask, new_mask in ((True, 0x37, 0x3f), (False, 7, 0x17)):
             opcode = '33 36' if own else '45 36'
             old = decode_player_record(opcode, identity('Contact', own=own, mask=old_mask))
-            raw = identity('Contact', own=own, mask=new_mask) + b'\x02opaque-tail'
+            raw = identity('Contact', own=own, mask=new_mask) + b'\x01opaque-tail'
             original = bytes(raw)
-            self.assertEqual(decode_player_record(opcode, raw), old)
+            expected = dict(old)
+            if not own:
+                expected.update(nominalFactionCode=1, abyssSideRaw=1)
+            self.assertEqual(decode_player_record(opcode, raw), expected)
             self.assertEqual(raw, original)
 
     def test_extended_prefixes_stay_strict_and_other_masks_rejected(self):

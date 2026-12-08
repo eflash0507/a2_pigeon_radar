@@ -451,7 +451,7 @@ class ServiceTests(unittest.TestCase):
             prefix += bytes([0x3f if own else 0x17, len(encoded)]) + encoded
             if own:
                 return prefix + struct.pack('<HIBI', 2312, 24, faction, 45)
-            return prefix + struct.pack('<IBB', 24, faction, 1) + b'\x02raw-tail'
+            return prefix + struct.pack('<IBBB', 24, faction, 1, faction) + b'raw-tail'
 
         self.service._record('a', '33 36', body(33, 2, own=True), 0)
         self.service._record('a', '45 36', body(33, 2), 1)

@@ -40,6 +40,7 @@ class Trace:
         self.flows = {}
         self.errors = []
         self.reference_identity_checks = 0
+        self.reference_side_checks = 0
 
     def contacts(self, flow):
         prefix = flow + '/'
@@ -141,6 +142,18 @@ def expected_trace(path):
                     'factionCode': fields.get('faction_code_raw'),
                     'classCode': fields.get('class_code_raw'),
                 }
+                if data['opcode'].upper() == '45 36' and fields.get('mask2_raw') == 0x17:
+                    # Independent frozen span and original bytes, not the live decoder.
+                    raw = bytes.fromhex(data['body_hex'])
+                    gender_span = record['decoded']['field_offsets']['gender_code_raw']
+                    side_offset = gender_span['offset'] + gender_span['length']
+                    side_raw = raw[side_offset]
+                    side = side_raw & 7
+                    reference['nominalFactionCode'] = reference['factionCode']
+                    reference['abyssSideRaw'] = side_raw
+                    if side in (1, 2):
+                        reference['factionCode'] = side
+                    trace.reference_side_checks += 1
                 trace.reference_identity_checks += 1
                 if any(event[key] != value for key, value in reference.items()):
                     trace.errors.append({
@@ -230,6 +243,7 @@ def replay(capture_path, records_path):
         'flow_mapping': [{'flow': str(flow), 'expected': alias} for flow, alias in aliases.items()],
         'expected': expected_result, 'actual': actual_result,
         'frozen_canonical_identity_checks': expected.reference_identity_checks,
+        'frozen_span_side_checks': expected.reference_side_checks,
         'reference_errors': expected.errors,
         'protocol_errors': actual.errors, 'mismatches': errors,
         'passed': not errors,
