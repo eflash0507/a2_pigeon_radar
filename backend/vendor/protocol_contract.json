@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.5.1",
+  "contract_version": "1.6.2",
   "contract_type": "descriptive_offline_decoder_contract_not_executable_schema",
   "checked_on": "2026-12-09",
   "language": "en",
@@ -246,88 +246,147 @@
       ],
       "kind": "community_parser_prefix_correlated_with_local_wire_samples",
       "scope": "Only explicit reviewed description masks and sequential name/class/direct-race prefix. No preamble scanning, server-ID faction fallback or suffix semantics adopted. No universal client/region guarantee."
+    },
+    "questlog_player_appearance": {
+      "kind": "independent_distributed_client_reader_static_review",
+      "application_version": "0.1.61",
+      "installer_url": "https://cdn.questlog.gg/desktop/questlog-setup-0.1.61.exe",
+      "worker_sha256": "ae0f8cdb5b1dd1170021e9c84ce3157fcd38e0fd0422735105cc27b1341622e2",
+      "extracts": "references/player_appearance_2026-12-09/questlog_functions.json",
+      "execution": "none; static text inspected",
+      "limits": [
+        "Its defaults are not observed zero values.",
+        "Neither this source nor A2Core is an official Global protocol guarantee."
+      ]
+    },
+    "player_appearance_review": {
+      "path": "references/player_appearance_2026-12-09/source_review.json",
+      "kind": "pinned_source_comparison_and_independent_local_wire_checks",
+      "checked_on": "2026-12-09",
+      "scope": "45 36 CharDesc masks07/17, supported sequential optional structures only"
+    },
+    "player_labels_review": {
+      "kind": "exact_identifier_community_catalogue_enrichment_not_new_wire_fields",
+      "checked_on": "2026-12-09",
+      "catalogue": "references/player_labels_2026-12-09/catalogue.json",
+      "catalogue_sha256": "960ae0b7607bb807275994b3a98008b7cf5986b2fee57126d5176a50f0983537",
+      "report": "references/player_labels_2026-12-09/rapport.md",
+      "source_reviews": [
+        "references/player_labels_2026-12-09/rank_review.json",
+        "references/player_labels_2026-12-09/buff_review.json"
+      ],
+      "source_build_guarantee": false,
+      "radar_integration": false
+    },
+    "player_icons_review": {
+      "kind": "community_game_icon_catalogue_not_received_assets",
+      "checked_on": "2026-12-09",
+      "catalogue": "references/player_icons_2026-12-09/catalogue.json",
+      "catalogue_sha256": "2cd11cf175c08550d359cc22cd1059a908ed2ee8b5f77c1d98fba83803367a5c",
+      "report": "references/player_icons_2026-12-09/rapport.md",
+      "scope": "Original game-image files explicitly associated to grades or abnormal IDs; unresolved/candidate associations excluded.",
+      "current_client_ui_guarantee": false,
+      "radar_integration": false
     }
   },
   "implementation_snapshot": [
     {
-      "module": "outils/aion_protocol.py",
-      "sha256": "d51dfc9acbeb31f076c3339abd7c30e8835e097fff67682e63fd81c194289d15"
-    },
-    {
-      "module": "outils/aion_effects.py",
-      "sha256": "11f2edc26f21bd2ec09bd5ee16b5b01462b663d367365aa24bfe24e50120b4fa"
-    },
-    {
-      "module": "outils/aion_combat_formats.py",
-      "sha256": "9c5b2d760fabf099b914b40fdb18768feba671126ad5dda286466987e3480870"
-    },
-    {
-      "module": "outils/aion_world_formats.py",
-      "sha256": "1b3a44a3ed87f5ed6a663f34935656c85c85805c851135928a90496b047a3665"
-    },
-    {
-      "module": "outils/aion_tail_candidates.py",
-      "sha256": "15fe3aeeb736d2100a3c865786e2f07b576995ea33ef81c6135c9dc648bc4aa5"
-    },
-    {
-      "module": "outils/aion_resource_formats.py",
-      "sha256": "cf877ccdf0ab3257f0479c74d9f70492fe58b79301deeeb0de530edf578f2840"
-    },
-    {
-      "module": "outils/aion_world_tail_candidates.py",
-      "sha256": "cbacc7b6312f2c9ec539759c53dbeb0115b827415cde14fc34a1adea6c99cefe"
-    },
-    {
-      "module": "outils/inspect_aion_capture.py",
-      "sha256": "f6f2bbd968bee0fe1a2754b683a97e820bc05b04bf354be8dd7d3747944cbcf3"
-    },
-    {
-      "module": "outils/aion_secondary_formats.py",
-      "sha256": "1b12084f07787cc4e231d16ebb4095fabf0b4f88b4d271d4fea02204410e7044"
-    },
-    {
-      "module": "outils/aion_identity_extensions.py",
-      "sha256": "e1be92c01f80d2c0ea0d9f6665cf18b362306d8f5c60effadbe1144c0a57ef34"
+      "module": "outils/aion_achievement_formats.py",
+      "sha256": "015063ff6b28ee1d43466c183548c0b23a568057228f472c73e2e5e4631a2be1"
     },
     {
       "module": "outils/aion_action_variants.py",
       "sha256": "e8ffd1ecae4dc57ffdf21bd613169451d704dd65be04920334fb86257f4412de"
     },
     {
-      "module": "outils/aion_resource_groups.py",
-      "sha256": "dd340cc64f80ae0d07449ec91a994797af3f32847e5cdbdcd1a55968ee226f65"
+      "module": "outils/aion_catalogue_formats.py",
+      "sha256": "25d9c63260bd2274d92d4308fd2a51964b564343ba141b40d089163d758c64a8"
     },
     {
-      "module": "outils/aion_movement_extensions.py",
-      "sha256": "9551d6a630310cafa42048320fa88354ebd8a53bc6ddd070ba1af70f9dcfd50d"
+      "module": "outils/aion_combat_formats.py",
+      "sha256": "9c5b2d760fabf099b914b40fdb18768feba671126ad5dda286466987e3480870"
+    },
+    {
+      "module": "outils/aion_effects.py",
+      "sha256": "11f2edc26f21bd2ec09bd5ee16b5b01462b663d367365aa24bfe24e50120b4fa"
+    },
+    {
+      "module": "outils/aion_identity_extensions.py",
+      "sha256": "e1be92c01f80d2c0ea0d9f6665cf18b362306d8f5c60effadbe1144c0a57ef34"
     },
     {
       "module": "outils/aion_inventory_formats.py",
       "sha256": "d188352424b7a93bc224784a62b9c717992d6f3f3d6f9efeed74c9813d4bce28"
     },
     {
-      "module": "outils/aion_achievement_formats.py",
-      "sha256": "015063ff6b28ee1d43466c183548c0b23a568057228f472c73e2e5e4631a2be1"
-    },
-    {
-      "module": "outils/aion_catalogue_formats.py",
-      "sha256": "25d9c63260bd2274d92d4308fd2a51964b564343ba141b40d089163d758c64a8"
+      "module": "outils/aion_location_exports.py",
+      "sha256": "a92734998181d09f408156b74af4242239a65da190ed4d2f39702ed7b545410b"
     },
     {
       "module": "outils/aion_location_formats.py",
       "sha256": "16e24d0b14be592fc6debee87295a5a9264a11a6921079af0d4c982c5524c9e1"
     },
     {
-      "module": "outils/aion_state_core.py",
-      "sha256": "0359c24f268974d6cc2375bbae16a50e1b6833d2dda60a4cec8faa8955ad05f5"
-    },
-    {
-      "module": "outils/aion_location_exports.py",
-      "sha256": "a92734998181d09f408156b74af4242239a65da190ed4d2f39702ed7b545410b"
-    },
-    {
       "module": "outils/aion_location_validation.py",
       "sha256": "8f9b2a21a56c2f02db3964705c74b0ec584dbbdff12d7f118fee8cd0c33e4e58"
+    },
+    {
+      "module": "outils/aion_movement_extensions.py",
+      "sha256": "9551d6a630310cafa42048320fa88354ebd8a53bc6ddd070ba1af70f9dcfd50d"
+    },
+    {
+      "module": "outils/aion_player_appearance.py",
+      "sha256": "c7031b7b930097783e9ca8c37f39b0a4f9d0d17a6ccb9a464e3e262b970b9f6b"
+    },
+    {
+      "module": "outils/aion_protocol.py",
+      "sha256": "f0cc4bd9ede322146c2851494aa5fd641086b5aeba2e4a4a1c26065b341ebe92"
+    },
+    {
+      "module": "outils/aion_resource_formats.py",
+      "sha256": "cf877ccdf0ab3257f0479c74d9f70492fe58b79301deeeb0de530edf578f2840"
+    },
+    {
+      "module": "outils/aion_resource_groups.py",
+      "sha256": "dd340cc64f80ae0d07449ec91a994797af3f32847e5cdbdcd1a55968ee226f65"
+    },
+    {
+      "module": "outils/aion_secondary_formats.py",
+      "sha256": "1b12084f07787cc4e231d16ebb4095fabf0b4f88b4d271d4fea02204410e7044"
+    },
+    {
+      "module": "outils/aion_state_core.py",
+      "sha256": "64b7c12f210bbf50b7e7e3b2506a4b4242db4104dda5e77dcada4f5627e5b101"
+    },
+    {
+      "module": "outils/aion_tail_candidates.py",
+      "sha256": "15fe3aeeb736d2100a3c865786e2f07b576995ea33ef81c6135c9dc648bc4aa5"
+    },
+    {
+      "module": "outils/aion_world_formats.py",
+      "sha256": "1b3a44a3ed87f5ed6a663f34935656c85c85805c851135928a90496b047a3665"
+    },
+    {
+      "module": "outils/aion_world_tail_candidates.py",
+      "sha256": "cbacc7b6312f2c9ec539759c53dbeb0115b827415cde14fc34a1adea6c99cefe"
+    },
+    {
+      "module": "outils/audit_aion_multiplayer_capture.py",
+      "sha256": "93add3989a6ed0b4796c6359b2afa90f8170ed7b8aaae218973524a1bedc65fc"
+    },
+    {
+      "module": "outils/inspect_aion_capture.py",
+      "sha256": "f6f2bbd968bee0fe1a2754b683a97e820bc05b04bf354be8dd7d3747944cbcf3"
+    },
+    {
+      "module": "outils/aion_player_labels.py",
+      "sha256": "f04a7a98aa4e2dda6a4f864a0b214b43629fb7ad427d71906a6e31db5ba8e7aa",
+      "role": "export_only_catalogue_lookup_not_packet_dispatch"
+    },
+    {
+      "module": "outils/aion_player_icons.py",
+      "sha256": "fa5f587cd460abfa6f5817f19c20f30ce0ab4817d75b934eee5b6d46c6850efe",
+      "role": "export_only_icon_catalogue_not_packet_dispatch"
     }
   ],
   "entrypoint": {
@@ -344,6 +403,7 @@
       "aion_inventory_formats.decode_additional",
       "aion_achievement_formats.decode_additional",
       "aion_catalogue_formats.decode_additional",
+      "aion_player_appearance.decode_additional",
       "aion_identity_extensions.decode_additional",
       "aion_action_variants.decode_additional",
       "aion_resource_groups.decode_additional",
@@ -489,6 +549,29 @@
     "packed_bit": {
       "meaning": "one raw bit as integer0/1; span retains shared storage byte and bit_index0..7",
       "bytes": "shared, never sum overlapping spans"
+    },
+    "varint_u64": {
+      "encoding": "canonical unsigned LEB128",
+      "bytes": "1..10",
+      "maximum": 18446744073709551615,
+      "appearance_hp_subset": "Only0..9223372036854775807 admitted; negative/signed sentinels remain unsupported.",
+      "reject": [
+        "truncated",
+        "unterminated",
+        "nonminimal",
+        "tenth byte above01",
+        "HP above signed64 maximum"
+      ]
+    },
+    "bool_bit": {
+      "encoding": "shared packed bit, least-significant bit first",
+      "bytes": 1,
+      "span": "offset,length1,bit_index0..7; the cursor is shared across nested lists and structures"
+    },
+    "bytes_hex": {
+      "encoding": "exact uninterpreted bytes represented as hexadecimal text",
+      "bytes": "explicit preceding bounded count; zero permitted",
+      "semantics": "No interpretation of customization bytes implied by structural consumption"
     }
   },
   "provenance_classes": {
@@ -3690,6 +3773,75 @@
         "environment_start_time_raw": "raw i64; not reception or arrival time"
       },
       "offset_scope": "Offsets shown describe the locally admitted empty-list branch only. Parse sequentially; no fixed skips across variable-length values."
+    },
+    "player_appearance": {
+      "rule_id": "PLAYER-APPEAR-01",
+      "body_origin": "after opcode/framing",
+      "identity_prefix": "Reuse identity_race_prefix unchanged. Only masks07/17 and short nonempty UTF8 names1..127. Mask17 adds one raw post-gender byte, not an automatic camp classification.",
+      "sequential_blocks": [
+        {
+          "name": "appearance_state",
+          "wire": "u16 optional mask; XYZ3xf32; directionf32; move_directionu16; [bit3 velocity3xf32]; liveu8; hp and hp_max canonical nonnegative varint64; thirteen i32 resource values; optional fields in increasing documented order",
+          "optional_fields": {
+            "3": "velocity3xf32",
+            "6": "combat_stateu8",
+            "7": "toggle_flagsi32",
+            "9": "relationshipu8",
+            "10": "lockon_targetvarint32",
+            "12": "wing_idi32",
+            "14": "wing_skini32",
+            "15": "title_idi32"
+          },
+          "unsupported_mask_policy": "Stop before unvalidated state fields. HP pair is committed atomically.",
+          "hp_policy": "hp_raw and hp_max_raw belong to this appearing entity at this receipt only."
+        },
+        {
+          "name": "appearance_server_id_raw",
+          "wire": "u16 if outerbit0"
+        },
+        {
+          "name": "appearance_guild",
+          "wire": "if outerbit1: guildi64, UTF8 string with ULEB byte length, emblemu16, member_gradeu8, rankingi32, unioni64, union_emblemu16, union UTF8 string",
+          "source_conflict": "A2Core Guild writer uses i32 emblems; rejected for these packets. Questlog u16 widths corroborated against complete33 8A records."
+        },
+        {
+          "name": "initial_abnormals",
+          "wire": "ULEB count<=128; each flagsu8(uid optional mask), uidvarint32, effectu32, durationi64, expiry i64, [bit0 castervarint32], levelu8, [bit1 skillu32], ready_to_remove shared bool, [bit2 multiply_castervarint32], [bit3 multiply_valuei32], [bit4 range_base3xf32]",
+          "policy": "Locally corroborated masks0x10/0x11/0x13 only. Source-described multiplier bits2/3 are NOT admitted without local evidence. Each entry atomic; incomplete list retains only complete raw entries and is not projected as a complete snapshot. Duration<-1 unsupported. Names/categories and item-consumption claims are not inferred."
+        },
+        {
+          "name": "appearance_equips",
+          "wire": "ULEB count<=32; itemi32/enchant u8/slotu8/expiry i64/expired sharedbool/skin i32; decoration list; godstone list; display/defaultmesh/override sharedbools; FXvarint32",
+          "decorations": "Bounded count<=128; exact SkinDecoInfo order from Questlog mo and typed mapping. Colorsu8, material/patterni32, opacity/size/glossy/metallicu16, booleans share outer cursor.",
+          "policy": "Visual equipment only, no CP/GS formula or full inventory assumption."
+        },
+        {
+          "name": "appearance_tail",
+          "wire": "Reviewed optional movement fields; characterdbidi64; ULEB stat rows(u16,i32); leveli32; conquerorleveli32; itemleveli32; documented optional ride/vessel/teleport fields; ULEB custom bytes; reviewed voice/sealstone/mimic/ride/rank/PVP/polymorph fields; combatpoweri64; die_typeu8; peace_show_weapon sharedbool",
+          "ranking": "outerbit24 -> abyss_ranking_grade_raw i32; absent bit means no received grade, not zero. Names are separate PLAYER-LABEL-01 catalogue exports, not decoded bytes.",
+          "target_fields": {
+            "item_level_raw": "i32",
+            "combat_power_raw": "i64",
+            "abyss_ranking_grade_raw": "optional i32"
+          },
+          "commit_policy": "Expose tail fields only after exact complete body alignment. Any unknown branch, truncation or extra suffix quarantines the attempted tail outside fields and rewinds bytes_read to its start."
+        }
+      ],
+      "shared_bool_policy": "One cursor for all booleans across effects, equipment, decoration and outer suffix. Every bool retains byte offset and bit_index. Overlap is intentional.",
+      "types_and_spans": "Every consumed primitive has a field_wire_types entry and body-relative field_offsets. Their interval union equals bytes_read; typed arrays and raw custom bytes are retained. Empty strings/byte arrays have zero length.",
+      "bounded_subsets": "Unknown variants retain raw bytes and previously committed prefixes; no tail scan, plausible-value search or skipped anonymous gap.",
+      "stage_statuses": [
+        "appearance_state_status",
+        "initial_abnormals_status",
+        "appearance_tail_status"
+      ],
+      "limits": [
+        "Full structural consumption does not translate unknown stat IDs, appearance data or rank labels.",
+        "No new own33 suffix decoding, active presence inference, current range or hostility rule.",
+        "CP/GS are direct snapshot fields, not personal constants or calculated equipment estimates.",
+        "Initial effects are the received list, not proof of an exhaustive continuously current list; ready-to-remove and expiry remain raw.",
+        "A later resource notification can exceed an earlier maximum. No current percentage is constructed across observations."
+      ]
     }
   },
   "opcodes": [
@@ -4500,22 +4652,30 @@
     {
       "opcode": "45 36",
       "decoder": {
-        "module": "outils/aion_identity_extensions.py",
+        "module": "outils/aion_player_appearance.py",
         "function": "decode_additional",
         "handler": "decode_additional"
       },
       "event_type": "player_spawn_prefix",
-      "layout_ref": "identity_race_prefix",
+      "layout_ref": "player_appearance",
       "sources": [
         "avion_protocol",
         "a2core_native_world",
         "a2core_native_player",
         "a2core_struct_names",
         "flow_faction_mapper",
-        "flow_player_identity_masks"
+        "flow_player_identity_masks",
+        "questlog_player_appearance",
+        "player_appearance_review"
       ],
       "schema_scope": "community_documentation",
-      "limitations": []
+      "limitations": [
+        "Full structural consumption does not translate unknown stat IDs, appearance data or rank labels.",
+        "No new own33 suffix decoding, active presence inference, current range or hostility rule.",
+        "CP/GS are direct snapshot fields, not personal constants or calculated equipment estimates.",
+        "Initial effects are the received list, not proof of an exhaustive continuously current list; ready-to-remove and expiry remain raw.",
+        "A later resource notification can exceed an earlier maximum. No current percentage is constructed across observations."
+      ]
     },
     {
       "opcode": "46 37",
@@ -4656,6 +4816,11 @@
       "module": "outils/aion_world_formats.py",
       "opcode": "3C 37",
       "reason": "Base prefix called internally by the secondary extension; no second event."
+    },
+    {
+      "module": "outils/aion_player_spawn_research.py",
+      "opcode": "45 36",
+      "reason": "Historical07 XYZ research adapter retained unchanged; current dispatcher uses the new sequential appearance reader."
     }
   ],
   "unsupported_examples": [
@@ -4713,7 +4878,7 @@
     "self_binding": "explicit evidence-bearing event, e.g. unambiguous correlation own response01 38 with matching cast02 38; never first entity seen or a summon owner guess",
     "user_declarations": "stored separately from network observations and correlations",
     "position_policy": "append every position occurrence including repeated identical XYZ; snapshot may separately expose latest observation",
-    "projection_scope": "Selected absolute positions (including1B/1C and2E/2F), individual resource groups, identity faction observations, status effects, combat state and own CP/item-level/targets; every raw envelope is retained. Reviewed connection-scoped target, own appearance, map environment and instance state observations; current map only through LOC-01.",
+    "projection_scope": "Selected absolute positions (including1B/1C and2E/2F), individual resource groups, identity faction observations, status effects, combat state and own CP/item-level/targets; every raw envelope is retained. Reviewed connection-scoped target, own appearance, map environment and instance state observations; current map only through LOC-01. PLAYER-APPEAR-01 adds an entity-scoped receipt-time appearance_attributes snapshot, separate from ongoing resource/effect updates.",
     "presence_policy": "An entity in the snapshot is a historically observed entity, not proof of current presence. status_effects.active means last observed upsert versus removal; no expiry timer or current-presence guarantee is implemented.",
     "idempotency": "event identity based on capture/session/stream/stable record_index/subevent path and normalizer version; never XYZ, timestamp alone, or body hash alone",
     "timestamps": "receive time is observation timing; no promise of movement frequency or interpolation accuracy",
@@ -4764,6 +4929,74 @@
         "No cross-stream propagation.",
         "Unknown branches do not project location."
       ]
+    },
+    "player_appearance_contract": {
+      "rule_id": "PLAYER-APPEAR-01",
+      "event_kind": "player_appearance_observation",
+      "path": "entities[str(entity_id)].appearance_attributes",
+      "fields": [
+        "hp_current_at_appearance",
+        "hp_max_at_appearance",
+        "hp_percent_at_appearance",
+        "combat_power_raw",
+        "item_level_raw",
+        "abyss_ranking_grade_raw",
+        "initial_abnormals"
+      ],
+      "percent": "100 * hp / hp_max from the SAME45 36 only, maximum>0, not clamped; computed raw ratio, not a received or UI-calibrated percentage. hp_exceeds_max_at_appearance and hp_ratio_status explicitly mark current_above_received_maximum.",
+      "effects": "Promote only a complete list with matching count and valid spans for every leaf. Keep ready-to-remove, duration, caster and expiry; no timer, classification or status_effects merge.",
+      "unknowns": "Missing fields are null/not_confirmed. Optional rank absent is not received zero. Raw state label remains null; optional PLAYER-LABEL-01 export attaches a separate sourced catalogue name.",
+      "replacement": "Each appearance replaces the snapshot; unavailable newer fields do not inherit an older CP/GS/max/rank.",
+      "scope": "Caller supplies capture/session/world epoch/stream; no ID reuse or own binding inferred from appearance.",
+      "freshness": "Do not combine this maximum with later00 8D to claim a current percentage; later own CP and GS remain separate.",
+      "compatibility": "Keep existing selected state projections; changed implementation/contract requires fresh replay, never old checkpoint resume."
+    },
+    "player_catalogue_labels_contract": {
+      "rule_id": "PLAYER-LABEL-01",
+      "implementation": "outils/aion_player_labels.py",
+      "api": "appearance_labels(root, attributes) -> separate catalogue label view",
+      "input": "Complete evidence-bearing PLAYER-APPEAR-01 appearance snapshot with raw identifiers; no reparse of network bytes.",
+      "output": "player_labels_1_6_1/capture_map.json observations[].labels; original requested_attributes and decoder fields unchanged.",
+      "domains": [
+        "abyss_ranking_grade",
+        "abnormal_id",
+        "skill_id"
+      ],
+      "catalogue": {
+        "path": "references/player_labels_2026-12-09/catalogue.json",
+        "sha256": "960ae0b7607bb807275994b3a98008b7cf5986b2fee57126d5176a50f0983537",
+        "observed_join_counts_are_capture_specific": true
+      },
+      "provenance": "Names are external catalogue text, not received strings. Preserve language, source bytes/hash/pointer and explicit ID relation.",
+      "exact_match": "Join an integer identifier in its explicit domain. Reject bool/string/float/negative/out-of-wire-range identifiers; no rounding, division, prefix or nearest-row fallback.",
+      "unknowns": "Missing field -> not_received; exact ID absent from catalogue -> unresolved and name null. A transmitted zero is not an absent field. Ambiguous mappings and placeholder names such as ??? are not admitted.",
+      "rank_scope": "Only abyss_ranking_grade_raw from45 36. No server rank, class rank, points, faction or eligibility inferred from its name.",
+      "effects_scope": "abnormal_id and optional source skill_id remain separate. A skill name cannot fill an unknown effect name or prove an item consumption/action.",
+      "freshness": "Names annotate a receipt-time snapshot. No buff timer, continuous activity, exhaustiveness, presence or current-client UI claim.",
+      "state_compatibility": "Wire decoder, normalized events and StateProjector remain identical to1.6.0. Name enrichment is an optional export layer; historic maps/checkpoints keep their original contract hash.",
+      "validation": "Independent exact-ID joins and raw proof locators; catalogue source checks; immutable historical maps, journals and radar files."
+    },
+    "player_catalogue_icons_contract": {
+      "rule_id": "PLAYER-ICON-01",
+      "implementation": "outils/aion_player_icons.py",
+      "api": "appearance_icons(root, attributes); verify_assets(root, catalogue) before exporting",
+      "output": "player_icons_1_6_2/capture_map.json observations[].icons",
+      "input": "Complete PLAYER-APPEAR-01 appearance snapshot with exact identifiers;1.6.0 and1.6.1 maps stay unchanged.",
+      "domains": [
+        "abyss_ranking_grade",
+        "abnormal_id"
+      ],
+      "catalogue": {
+        "path": "references/player_icons_2026-12-09/catalogue.json",
+        "sha256": "2cd11cf175c08550d359cc22cd1059a908ed2ee8b5f77c1d98fba83803367a5c"
+      },
+      "presentation": "Prefer icons, show_text=false; retain1.6.1 names for tooltip/accessibility/diagnostic metadata. This is a future display contract, not an implemented radar UI.",
+      "provenance": "Each asset carries original source URL, exact ID/name/HTML relation evidence, local file SHA256, bytes, format and dimensions; images are catalogue resources, not sniffed payload.",
+      "association": "Exact grade ID and explicit grade-name/image chain, or exact abnormal ID/image source relation. No nearest grade, filename guessing, source-skill icon fallback or numeric prefix.",
+      "variants": "Preserve explicit light/dark variants if documented; never select a nominal-faction image from the Abyss camp. A single source image does not prove a faction-specific variant.",
+      "unknowns": "Absent ID -> not_received; no validated asset -> unresolved/null. Missing images, uncertain assignments and placeholders cannot be replaced with another game icon. An unknown name can still have an independently proved icon.",
+      "immutability": "Existing packet decoder, normalized events, state, labels, historical maps and radar remain unchanged.",
+      "validation": "Validate exact joins, source evidence, image signatures/dimensions/content hashes, source map hashes and immutable historical dependencies; no download or third-party code at runtime."
     }
   },
   "acceptance_checks": [
@@ -4785,7 +5018,16 @@
     "Target XYZ does not increase entity position occurrence counts; raw captures and historical archives remain unchanged.",
     "Identity mask allowlists are exact:33 36 accepts0x37/0x3F;45 36 accepts0x07/0x17. Every other mask remains unvalidated.",
     "New identity variants preserve source bytes, dynamic name/entity offsets and raw suffix; truncated or invalid UTF8 prefixes never expose a validated faction.",
-    "Old identity variant envelopes are exactly equal to archived1.5.0, including provenance metadata."
+    "Old identity variant envelopes are exactly equal to archived1.5.0, including provenance metadata.",
+    "PLAYER-APPEAR-01: independent primitive reread and full span union on all accepted appearances.",
+    "HP/maximum pair atomic; no CP/GS/rank promotion from a failed tail walk.",
+    "Effect list truncation never becomes a complete initial snapshot; shared bool cursor is preserved.",
+    "New snapshot does not inherit stale attributes across appearances or combine initial maximum with newer HP.",
+    "All non45 decoded envelopes unchanged against1.5.1; historical capture artifacts and radar files remain byte-identical.",
+    "PLAYER-LABEL-01: no cross-domain, numeric-prefix, source-skill or nearest-grade fallback.",
+    "PLAYER-LABEL-01: source bytes and exact catalogue joins verifiable; unknown names null; old maps and radar unchanged.",
+    "PLAYER-ICON-01: no guessed grade/faction/skill-image fallback; unknown assets null.",
+    "PLAYER-ICON-01: source image relations and original local assets independently verifiable."
   ],
   "changelog": [
     {
@@ -4861,6 +5103,40 @@
         "Preserve old identity envelopes, raw masks and suffixes; do not infer extra-bit semantics, hostility or new position offsets.",
         "Validate exact allowlists, malformed/truncated prefixes, original-mask regression and the new capture evidence."
       ]
+    },
+    {
+      "version": "1.6.0",
+      "date": "2026-12-09",
+      "rule_id": "PLAYER-APPEAR-01",
+      "changes": [
+        "Sequential45 36 state, initial effects, visual equipment and suffix with pinned source comparison.",
+        "Direct player HP/max, CP/item level and raw Abyss grade where their exact fields are present.",
+        "Separate appearance snapshot in normalized state; no current-health/buff timer or radar integration.",
+        "Versioned capture maps preserve historical inputs;1.5.1 implementation archived."
+      ],
+      "source_review": "references/player_appearance_2026-12-09/source_review.json"
+    },
+    {
+      "version": "1.6.1",
+      "date": "2026-12-09",
+      "rule_id": "PLAYER-LABEL-01",
+      "changes": [
+        "Add pinned exact-ID grade/effect label exports, separate from wire fields and state.",
+        "Preserve names missing from reviewed tables and distinguish optional source skill identifiers.",
+        "Versioned capture annexes retain1.6.0 maps and proof references; no radar or range change."
+      ],
+      "source_review": "references/player_labels_2026-12-09/rapport.md"
+    },
+    {
+      "version": "1.6.2",
+      "date": "2026-12-09",
+      "rule_id": "PLAYER-ICON-01",
+      "changes": [
+        "Add pinned grade/effect icon catalogue and separate versioned capture exports.",
+        "Specify icon-first presentation while retaining labels for metadata; no radar/UI implementation.",
+        "Preserve wire/state/label modules and old maps; candidates and missing images remain unresolved."
+      ],
+      "source_review": "references/player_icons_2026-12-09/rapport.md"
     }
   ],
   "coverage_metric_contract": {

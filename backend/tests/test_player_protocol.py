@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 from backend.player_protocol import ProtocolError, class_key, decode_player_record, verify_vendor
+from backend.player_appearance import empty_appearance
 
 def identity(name='Петоводка', faction=1, code=22, own=False, mask=None):
     encoded = name.encode('utf8')
@@ -45,7 +46,7 @@ class PlayerProtocolTests(unittest.TestCase):
 
     def test_identity_faction_class_and_unicode(self):
         e = decode_player_record('4536', identity())
-        self.assertEqual(e, {'type': 'upsert', 'entityId': 33, 'name': 'Петоводка', 'factionCode': 1, 'classCode': 22, 'classKey': 'elementalist'})
+        self.assertEqual(e, {'type': 'upsert', 'entityId': 33, 'name': 'Петоводка', 'factionCode': 1, 'classCode': 22, 'classKey': 'elementalist', 'appearance': empty_appearance()})
         own = decode_player_record('33 36', identity('anavO', 2, 22, True))
         self.assertEqual(own['type'], 'self')
         self.assertEqual(own['factionCode'], 2)
@@ -93,18 +94,18 @@ class PlayerProtocolTests(unittest.TestCase):
             decode_player_record('21 36', body[:-1])
 
     def test_vendor_manifest_tamper_detected(self):
-        self.assertEqual(verify_vendor()['filesVerified'], 6)
-        self.assertEqual(verify_vendor()['contract'], '1.5.1')
+        self.assertEqual(verify_vendor()['filesVerified'], 7)
+        self.assertEqual(verify_vendor()['contract'], '1.6.2')
         with tempfile.TemporaryDirectory() as temp:
             p = Path(temp)
-            names = ('aion_effects.py', 'aion_identity_extensions.py', 'aion_location_formats.py', 'inspect_aion_capture.py', 'protocol_contract.json', 'pipeline.pseudo')
+            names = ('aion_effects.py', 'aion_identity_extensions.py', 'aion_location_formats.py', 'inspect_aion_capture.py', 'aion_player_appearance.py', 'protocol_contract.json', 'pipeline.pseudo')
             entries = []
             for name in names:
                 (p / name).write_bytes(b'fixture')
                 entries.append({'file': name, 'sha256': hashlib.sha256(b'fixture').hexdigest()})
-            (p / 'manifest.json').write_text(json.dumps({'schemaVersion': 1, 'upstreamContract': '1.5.1', 'files': entries}))
-            self.assertEqual(verify_vendor(p)['contract'], '1.5.1')
-            self.assertEqual(verify_vendor(p)['filesVerified'], 6)
+            (p / 'manifest.json').write_text(json.dumps({'schemaVersion': 1, 'upstreamContract': '1.6.2', 'files': entries}))
+            self.assertEqual(verify_vendor(p)['contract'], '1.6.2')
+            self.assertEqual(verify_vendor(p)['filesVerified'], 7)
             (p / 'aion_effects.py').write_bytes(b'changed')
             with self.assertRaises(ProtocolError):
                 verify_vendor(p)

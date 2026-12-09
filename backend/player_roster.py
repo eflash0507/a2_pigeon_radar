@@ -4,6 +4,15 @@ Silence and time do not remove players. No historical cache is restored.
 """
 from __future__ import annotations
 
+from copy import deepcopy
+
+try:
+    from .player_appearance import copy_appearance
+    from .player_health import MAX_HEALTH_VALUE
+except ImportError:
+    from player_appearance import copy_appearance
+    from player_health import MAX_HEALTH_VALUE
+
 
 class RosterLimitError(ValueError):
     """Caller must diagnose and invalidate the affected capture/flow."""
@@ -40,11 +49,59 @@ class Roster:
         kind = event.get('type')
         if kind == 'reset':
             return self.reset(flow_id, event.get('reason', 'reset'))
-        if kind not in ('self', 'upsert', 'remove'):
+        if kind not in ('self', 'upsert', 'remove', 'activity', 'health'):
             raise ValueError('unknown roster event')
         entity = event.get('entityId')
         if type(entity) is not int or not 0 < entity <= 0xffffffff:
             raise ValueError('invalid entity identifier')
+        if kind == 'health':
+            changes = event.get('changes')
+            if (not isinstance(changes, dict) or not changes
+                    or not set(changes) <= {'hp', 'hpMax'}
+                    or any(value is not None and (type(value) is not int
+                               or not 0 <= value <= MAX_HEALTH_VALUE)
+                           for value in changes.values())):
+                raise ValueError('invalid health fields')
+            flow = self._flows.get(flow_id)
+            contact = flow['players'].get(entity) if flow else None
+            if contact is None:
+                return False
+            # Seed once from this presence, then track explicit point updates.
+            # An unknown received later must never revive the appearance value.
+            prior = contact.get('health')
+            appearance = contact.get('appearance', {})
+            health = dict(prior) if prior else {
+                'hp': appearance.get('hp'), 'hpMax': appearance.get('hpMax'),
+                'hpPercent': None,
+            }
+            health.update({key: str(value) if value is not None else None
+                           for key, value in changes.items()})
+            hp, maximum = health['hp'], health['hpMax']
+            health['hpPercent'] = (
+                100.0 * int(hp) / int(maximum)
+                if hp is not None and maximum is not None and 0 <= int(hp) <= int(maximum)
+                and int(maximum) > 0 else None
+            )
+            if health == prior:
+                return False
+            contact['health'] = health
+            return True
+        if kind == 'activity':
+            changes = event.get('changes')
+            if (not isinstance(changes, dict) or not changes
+                    or not set(changes) <= {'inCombat', 'isFlying'}
+                    or any(value is not None and type(value) is not bool
+                           for value in changes.values())):
+                raise ValueError('invalid activity fields')
+            flow = self._flows.get(flow_id)
+            contact = flow['players'].get(entity) if flow else None
+            if contact is None:
+                return False
+            activity = contact['activity']
+            changed = any(activity[key] is not value for key, value in changes.items())
+            if changed:
+                activity.update(changes)
+            return changed
         if kind == 'remove':
             flow = self._flows.get(flow_id)
             return bool(flow and flow['players'].pop(entity, None) is not None)
@@ -70,6 +127,7 @@ class Roster:
             )
         ):
             raise ValueError('invalid contact fields')
+        appearance = copy_appearance(event['appearance']) if 'appearance' in event else None
         prior = self._flows.get(flow_id)
         if prior and prior['self'] == entity:
             return False
@@ -84,7 +142,13 @@ class Roster:
             'key': f'{flow_id}/{flow["epoch"]}/{entity}', 'entityId': entity,
             'name': name, 'factionCode': faction, 'classCode': code, 'classKey': key,
             'lastAppearanceSequence': self._last_appearance_sequence,
+            'activity': {
+                'inCombat': appearance['inCombat'] if appearance is not None else None,
+                'isFlying': True if appearance is not None and appearance['movementCode'] in (7, 8) else None,
+            },
         }
+        if appearance is not None:
+            contact['appearance'] = appearance
         flow['players'][entity] = contact
         return True
 
@@ -109,7 +173,7 @@ class Roster:
 
     def snapshot(self) -> list[dict]:
         return [
-            dict(contact)
+            deepcopy(contact)
             for _, flow in sorted(self._flows.items())
             for _, contact in sorted(flow['players'].items())
         ]

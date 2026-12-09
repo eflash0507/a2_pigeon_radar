@@ -19,6 +19,9 @@ Color radarClassBackground(String classKey, ColorScheme scheme) =>
     radarClassBackgrounds[classKey] ?? scheme.surfaceContainer;
 
 const radarPlayerForeground = Colors.white;
+const radarHpValueForeground = Color(0xffff5252);
+// Dominant cyan sampled from the user's CP reference image.
+const radarCpValueForeground = Color(0xff34f1ee);
 
 LinearGradient radarClassGradient(Color background) => LinearGradient(
   begin: Alignment.centerLeft,

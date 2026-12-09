@@ -1,0 +1,70 @@
+{
+  "checked_on": "2026-12-09",
+  "credits": "Artwork: NCSOFT.",
+  "purpose": "Original official CP/GS presentation icons; no domain or wire change.",
+  "gs_selection": "User explicitly selected the official transparent helmet; it is not the same silhouette as the supplied screenshot.",
+  "assets": [
+    {
+      "path": "references/player_stat_icons_2026-12-09/profile_power_icon_pc.png",
+      "sha256": "f13794daad4f894688ecc9762f55159fbd86b68d95704cc587402caca0a19b12",
+      "bytes": 7268,
+      "format": "PNG",
+      "width": 56,
+      "height": 56,
+      "alpha_channel": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 722,
+      "source_url": "https://assets.playnccdn.com/static-aion2/characters/img/info/profile_power_icon_pc.png",
+      "source_kind": "original official NCSOFT characters CDN",
+      "usage_evidence": {
+        "path": "references/player_stat_icons_2026-12-09/nc_characters.css",
+        "sha256": "72ca4a8f9d447206f12bba76a70c2b885fb12966446522927e09889890b91399",
+        "url": "https://assets.playnccdn.com/static-aion2/characters/css/index.css?_=202610061431",
+        "declarations": [
+          {
+            "selector": ".profile__info-power-level>span:before",
+            "css_declaration": ".profile__info-power-level>span:before{position:absolute;top:-2px;left:0;width:28px;height:28px;background:url(/static-aion2/characters/img/info/profile_power_icon_pc.png) 0 0 no-repeat;background-size:cover}",
+            "character_offset": 93245
+          }
+        ]
+      },
+      "visual_match_to_user_request": true,
+      "transformations": [],
+      "file": "assets/icons/stats/cp.png",
+      "presentation_key": "cp",
+      "user_selected": true
+    },
+    {
+      "path": "references/player_stat_icons_2026-12-09/profile_level_icon_pc.png",
+      "sha256": "9c0600c1637672a1ab2f8702007e751bf6e9cf8974333d012349d004a9bdb5c7",
+      "bytes": 2561,
+      "format": "PNG",
+      "width": 32,
+      "height": 48,
+      "alpha_channel": true,
+      "alpha_min": 0,
+      "alpha_max": 220,
+      "transparent_pixels": 522,
+      "source_url": "https://assets.playnccdn.com/static-aion2/characters/img/info/profile_level_icon_pc.png",
+      "source_kind": "original official NCSOFT characters CDN",
+      "usage_evidence": {
+        "path": "references/player_stat_icons_2026-12-09/nc_characters.css",
+        "sha256": "72ca4a8f9d447206f12bba76a70c2b885fb12966446522927e09889890b91399",
+        "url": "https://assets.playnccdn.com/static-aion2/characters/css/index.css?_=202610061431",
+        "declarations": [
+          {
+            "selector": ".profile__info-item-level>span:before",
+            "css_declaration": ".profile__info-item-level>span:before{position:absolute;top:-1px;left:0;width:16px;height:24px;background:url(/static-aion2/characters/img/info/profile_level_icon_pc.png) 0 0 no-repeat;background-size:cover}",
+            "character_offset": 93513
+          }
+        ]
+      },
+      "visual_match_to_user_request": false,
+      "transformations": [],
+      "file": "assets/icons/stats/gs.png",
+      "presentation_key": "gs",
+      "user_selected": true
+    }
+  ]
+}

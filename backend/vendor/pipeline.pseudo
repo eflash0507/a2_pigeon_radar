@@ -1,4 +1,4 @@
-CONTRACT AION2_OFFLINE_PIPELINE version 1.5.1 checked_on 2026-12-09
+CONTRACT AION2_OFFLINE_PIPELINE version 1.6.2 checked_on 2026-12-09
 
 PURPOSE
     Reproduce evidence from a local S2C capture without inventing fields.
@@ -154,6 +154,7 @@ STAGE B2: DETERMINISTIC DECODER DISPATCH
         aion_inventory_formats.decode_additional
         aion_achievement_formats.decode_additional
         aion_catalogue_formats.decode_additional
+        aion_player_appearance.decode_additional
         aion_identity_extensions.decode_additional
         aion_action_variants.decode_additional
         aion_resource_groups.decode_additional
@@ -447,3 +448,102 @@ IDENTITY PREFIX REVISION (contract1.5.1, checked2026-12-09)
     Additional bits and the observed post-gender byte have no promoted meaning here.
     Do not infer hostility, PVP mode, override race, server-derived race or new position offsets.
     Capture/replay adapters retain their existing handling of unvalidated formats.
+
+PLAYER APPEARANCE EXTENSION (contract1.6.0, PLAYER-APPEAR-01, checked2026-12-09)
+    The historical identity-prefix reader remains unchanged. The new45 36 adapter
+    calls it first, then walks the supported appearance structures sequentially.
+    Only exact CharDesc07/17, short nonempty UTF8 names and reviewed state branches
+    advance. The extra17 byte stays raw, without changing nominal faction or camp.
+
+    STATE:
+        state mask -> XYZ -> directions -> optional velocity -> live -> HP/max pair
+        -> thirteen resource scalars -> reviewed optional state fields.
+        HP and max are canonical nonnegative varint64, committed as one pair.
+        An unsupported branch or truncated primitive preserves earlier confirmed
+        fields and the remaining bytes; no marker scan or numeric plausibility skip.
+    VARIABLE BLOCKS:
+        optional server/guild -> initial abnormal list -> visual equipment list.
+        Guild emblems are u16 in the independently reviewed Questlog reader and
+        our complete33 8A samples; the conflicting A2Core i32 writer is not used.
+        Initial abnormal masks10/11/13 only are admitted from local evidence.
+        Keep effect instance, effect ID, optional caster/skill, level, duration,
+        expiration, ready-to-remove and range base with exact source spans.
+        Each entry is atomic; a partial list is never a complete effect snapshot.
+        Packed bools share ONE cursor across effects, equipment, decorations and
+        the outer tail; overlapping spans identify their bit_index explicitly.
+    TAIL:
+        Walk reviewed optional movement fields, persistent ID, stats, level,
+        conqueror level, item level, custom byte array and later optional fields.
+        outerbit24 carries raw Abyss ranking grade i32; CP is a later i64.
+        Require exact end-of-body alignment before committing ANY tail field.
+        An incomplete/unknown tail is quarantined in candidate metadata; its
+        bytes_read rewinds to the tail start and raw bytes remain available.
+        Unreceived optional fields are absent, never fabricated zero defaults.
+
+    BUSINESS SNAPSHOT:
+        Emit player_appearance_observation for this explicit entity and context.
+        Store entities[id].appearance_attributes separately from ongoing resources,
+        status_effects, own CP and own GS. Replace the whole snapshot on each new
+        appearance; never inherit missing attributes from an older appearance.
+        HP percent at appearance =100*HP/max from the SAME packet, if max>0.
+        It is a computed snapshot value, not a received/current percentage.
+        Mark hp_exceeds_max_at_appearance and hp_ratio_status explicitly. Even
+        one packet can carry HP>max; keep the raw ratio, never clamp it or claim
+        it reproduces the game's UI gauge without a separate calibration.
+        Later HP can exceed the old maximum; do not combine these observations.
+        Initial effects enter the snapshot only for a complete received list with
+        matching count and every leaf span. No timer or live-effect merge follows.
+        Raw rank code has no translated label without a validated catalogue.
+        Caller still supplies world-epoch boundaries; no automatic presence change.
+
+    VALIDATION AND OUTPUT:
+        Archive1.5.1 before revision; keep historical journals and maps unchanged.
+        New player_appearance_1_6_0 capture folders keep record/stream/epoch evidence,
+        exact fields/types/offsets/bytes, normalized appearance events and snapshots.
+        Independently reread every primitive and require span union=bytes_read.
+        Check truncations, unknown masks, shared bits, failed tails, exact integers,
+        idempotent resume and unchanged non45 envelopes against the archived reader.
+        Structured byte consumption does not translate unknown stats or cosmetics.
+        This extension does not alter the radar, its vendor, its release or its range.
+
+PLAYER CATALOGUE LABEL EXPORT (contract1.6.1, PLAYER-LABEL-01, checked2026-12-09)
+    Keep the1.6.0 decoder, normalized events, StateProjector and historical maps.
+    Do not add a name to wire fields or replace a received integer with text.
+    appearance_labels(root, attributes) returns a separate catalogue view:
+        abyss_ranking_grade_raw -> Abyss grade table using the explicit Grade key;
+        initial_abnormals[i].abnormal_id_raw -> status-effect catalogue ID;
+        initial_abnormals[i].skill_id_raw -> separate source-skill catalogue ID.
+    The label catalogue is pinned by SHA256; changed content is rejected.
+    Exact integer keys and distinct domains only. No division, ID prefix,
+    rounding, nearest rank, list ordering or effect-name fallback from a skill.
+    Missing field -> not_received; no exact catalogue entry -> unresolved/null.
+    Never equate a received zero to an absent value. Reject ambiguous mappings
+    and missing-localization placeholders such as "???" instead of naming them.
+    Require a complete initial snapshot before annotating its effect list.
+    Copy source language, exact ID/name evidence and external-catalogue status;
+    current_client_label_confirmed stays false without separate UI evidence.
+    A source-skill name never proves a new cast, food/potion/scroll use or an
+    effect's localized name. Labels add no timer, presence or current-state rule.
+    Store fresh player_labels_1_6_1 annexes beside player_appearance_1_6_0:
+        exact source map/hash, observation/stream/world epoch and wire spans;
+        separate labels, source catalogue/hash, counts and unresolved IDs;
+        independently checked source evidence and unchanged historical hashes.
+    Grade text does not imply points, ladder position, faction or eligibility.
+    Build/region uncertainty of a community catalogue remains explicit.
+    Radar, live capture, client settings and detection range are unchanged.
+
+PLAYER ICON EXPORT (contract1.6.2, PLAYER-ICON-01, checked2026-12-09)
+    Annotate complete appearance snapshots using an exact, pinned asset catalogue.
+    Keep rank codes, abnormal IDs, normalized state and1.6.1 labels unchanged.
+    Join grade ID to an explicitly named grade image, or abnormal ID to its
+    explicitly linked effect image. Source-skill icons are not a fallback.
+    Keep image URL, source evidence, local file, SHA256, format and dimensions.
+    Verify local assets before export; never fetch or execute network code at runtime.
+    Known icon does not imply known name. Missing/candidate/placeholder images
+    remain unavailable, never another game's grade/buff icon by approximation.
+    Preserve documented faction variants without choosing from an Abyss camp.
+    A single image of unspecified faction remains explicitly such a catalogue asset.
+    Export player_icons_1_6_2/capture_map.json with exact input map hashes/locators.
+    display_contract: prefer icon; show_text false; retain labels for tooltips,
+    accessibility and diagnostics. This prepares presentation without changing UI.
+    Preserve all historical maps and modules; radar/client/range unchanged.

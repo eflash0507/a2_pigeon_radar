@@ -71,3 +71,6 @@ __pycache__/
 *.keystore
 *service-account*.json
 firebase-adminsdk*.json
+
+# Local capture-corpus audit, not a distributable tool.
+/tools/validate_player_details.py

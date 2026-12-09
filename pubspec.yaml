@@ -1,7 +1,7 @@
 name: a2_ef_radar
 description: "A2 pigeon radar — Aion 2 Windows overlay by Eflash Solution"
 publish_to: 'none'
-version: 0.1.2+3
+version: 0.2.0+4
 
 environment:
   sdk: ^3.7.0
@@ -29,3 +29,5 @@ flutter:
     - assets/branding/logo.png
     - assets/icons/classes/
     - assets/icons/factions/
+    - assets/icons/ranks/
+    - assets/icons/stats/

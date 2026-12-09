@@ -18,6 +18,111 @@ RadarContact contact(int sequence, {int? faction = 1, String? key}) =>
 
 void main() {
   group('RadarGroupedList', () {
+    test('raid projects sixteen per faction without changing the roster', () {
+      final contacts = [
+        for (var index = 1; index <= 18; index++) contact(index),
+        for (var index = 101; index <= 120; index++) contact(index, faction: 2),
+        contact(1000, faction: null),
+        contact(1001, faction: 7),
+      ];
+      final state = RadarState(players: contacts);
+      final original = List<RadarContact>.of(state.players);
+      final raid = RadarGroupedList.fromContacts(
+        state.players,
+        ownFactionCode: 2,
+        visibleLimit: 16,
+      );
+      expect(raid.visibleLimit, 16);
+      expect(raid.displayedCount, 32);
+      expect(raid.opposingTotal, 18);
+      expect(raid.ownTotal, 20);
+      expect(raid.opposingPlayers.map((p) => p.lastAppearanceSequence), [
+        for (var index = 18; index >= 3; index--) index,
+      ]);
+      expect(raid.ownPlayers.map((p) => p.lastAppearanceSequence), [
+        for (var index = 120; index >= 105; index--) index,
+      ]);
+      expect(state.players, orderedEquals(original));
+      expect(state.count, 40);
+      expect(identical(raid.opposingPlayers.first, state.players[17]), isTrue);
+      expect(() => raid.opposingPlayers.clear(), throwsUnsupportedError);
+
+      final farm = RadarGroupedList.fromContacts(
+        state.players,
+        ownFactionCode: 2,
+      );
+      expect(farm.visibleLimit, 10);
+      expect(farm.displayedCount, 20);
+      expect(
+        farm.opposingPlayers,
+        orderedEquals(raid.opposingPlayers.take(10)),
+      );
+      expect(farm.ownPlayers, orderedEquals(raid.ownPlayers.take(10)));
+      expect(farm.opposingTotal, raid.opposingTotal);
+      expect(farm.ownTotal, raid.ownTotal);
+      expect(state.players, orderedEquals(original));
+    });
+
+    test('raid replenishes removals and sorts repeated hidden appearances', () {
+      final contacts = [
+        for (var index = 1; index <= 18; index++) contact(index),
+      ];
+      final afterRemoval =
+          contacts.where((p) => p.key != 'contact:18').toList();
+      final raid = RadarGroupedList.fromContacts(
+        afterRemoval,
+        ownFactionCode: 2,
+        visibleLimit: 16,
+      );
+      expect(raid.opposingTotal, 17);
+      expect(raid.opposingPlayers.map((p) => p.lastAppearanceSequence), [
+        for (var index = 17; index >= 2; index--) index,
+      ]);
+      final afterAppearance = [
+        for (final player in afterRemoval)
+          if (player.key == 'contact:1')
+            contact(50, key: player.key)
+          else
+            player,
+      ];
+      final updated = RadarGroupedList.fromContacts(
+        afterAppearance,
+        ownFactionCode: 2,
+        visibleLimit: 16,
+      );
+      expect(updated.opposingPlayers.first.key, 'contact:1');
+      expect(updated.opposingPlayers.last.key, 'contact:3');
+      expect(updated.opposingPlayers.map((p) => p.key).toSet(), hasLength(16));
+      expect(updated.opposingTotal, 17);
+      expect(updated.ownTotal, 0);
+      expect(contacts, hasLength(18));
+      expect(afterRemoval.last.key, 'contact:17');
+    });
+
+    test('display limits accept only the two supported roster projections', () {
+      for (final limit in [-1, 0, 9, 11, 14, 15, 17, 2048]) {
+        expect(
+          () => RadarGroupedList.fromContacts(
+            [],
+            ownFactionCode: 2,
+            visibleLimit: limit,
+          ),
+          throwsArgumentError,
+        );
+      }
+      for (final limit in [10, 16]) {
+        final empty = RadarGroupedList.fromContacts(
+          [],
+          ownFactionCode: 1,
+          visibleLimit: limit,
+        );
+        expect(empty.visibleLimit, limit);
+        expect(empty.displayedCount, 0);
+        expect(empty.opposingTotal, 0);
+        expect(empty.ownTotal, 0);
+      }
+    });
+
     test(
       'should project the final contacts of all six recorded capture replays',
       () {
@@ -56,6 +161,14 @@ void main() {
             ownFactionCode: 2,
           );
           displayedCounts.add(groups.displayedCount);
+          expect(
+            groups.opposingTotal,
+            contacts.where((player) => player.factionCode == 1).length,
+          );
+          expect(
+            groups.ownTotal,
+            contacts.where((player) => player.factionCode == 2).length,
+          );
           if (index == 3) {
             expect(groups.opposingPlayers.single.name, 'Эли 01');
             expect(groups.opposingPlayers.single.lastAppearanceSequence, 1);
@@ -110,6 +223,8 @@ void main() {
           103,
         ]);
         expect(groups.displayedCount, 20);
+        expect(groups.opposingTotal, 12);
+        expect(groups.ownTotal, 12);
         expect(state.count, 26);
         expect(state.players.first.lastAppearanceSequence, 1);
         expect(() => groups.opposingPlayers.clear(), throwsUnsupportedError);
@@ -122,6 +237,8 @@ void main() {
         for (var index = 1; index <= 30; index++) contact(index),
       ], ownFactionCode: 2);
       expect(groups.displayedCount, 10);
+      expect(groups.opposingTotal, 30);
+      expect(groups.ownTotal, 0);
       expect(groups.ownPlayers, isEmpty);
       expect(groups.opposingPlayers.first.lastAppearanceSequence, 30);
     });
@@ -187,6 +304,7 @@ void main() {
           hasLength(1),
         );
         expect(after, hasLength(12));
+        expect(groups.opposingTotal, 12);
       },
     );
 
@@ -218,10 +336,12 @@ void main() {
         ], ownFactionCode: 2);
         expect(reappeared.opposingPlayers.first.key, 'contact:12');
         expect(reappeared.opposingPlayers.last.key, 'contact:3');
-        expect(
-          RadarGroupedList.fromContacts([], ownFactionCode: 2).displayedCount,
-          0,
-        );
+        expect(groups.opposingTotal, 11);
+        expect(reappeared.opposingTotal, 12);
+        final reset = RadarGroupedList.fromContacts([], ownFactionCode: 2);
+        expect(reset.displayedCount, 0);
+        expect(reset.opposingTotal, 0);
+        expect(reset.ownTotal, 0);
       },
     );
 
@@ -238,6 +358,8 @@ void main() {
       final elyos = RadarGroupedList.fromContacts(contacts, ownFactionCode: 1);
       expect(elyos.opposingPlayers, asmodian.ownPlayers);
       expect(elyos.ownPlayers, asmodian.opposingPlayers);
+      expect(elyos.opposingTotal, asmodian.ownTotal);
+      expect(elyos.ownTotal, asmodian.opposingTotal);
       expect(elyos.opposingFactionCode, 2);
       expect(elyos.displayedCount, 2);
       expect(contacts.last.factionCode, isNull);
@@ -256,6 +378,8 @@ void main() {
           ownFactionCode: 2,
         );
         expect(groups.displayedCount, 0);
+        expect(groups.opposingTotal, 0);
+        expect(groups.ownTotal, 0);
         for (final invalid in [0, -1, 3]) {
           expect(
             () => RadarGroupedList.fromContacts(
@@ -287,5 +411,16 @@ void main() {
         );
       },
     );
+
+    test('should count all tracked contacts without lifting the row cap', () {
+      final groups = RadarGroupedList.fromContacts([
+        for (var index = 1; index <= 2048; index++) contact(index),
+      ], ownFactionCode: 2);
+      expect(groups.opposingTotal, 2048);
+      expect(groups.ownTotal, 0);
+      expect(groups.opposingPlayers, hasLength(10));
+      expect(groups.opposingPlayers.first.lastAppearanceSequence, 2048);
+      expect(groups.opposingPlayers.last.lastAppearanceSequence, 2039);
+    });
   });
 }

@@ -13,10 +13,288 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'radar_repository_test.dart' show TestRadarSource, testPlayer;
+import 'radar_contact_test.dart' show appearanceFields;
 
 void main() {
   group('RadarPage', () {
+    testWidgets(
+      'activity updates preserve presence, row order and appearance',
+      (tester) async {
+        tester.view.physicalSize = const Size(350, 600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final source = TestRadarSource();
+        final repository = RadarRepository(source);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              radarRepositoryProvider.overrideWithValue(repository),
+              declaredOwnFactionProvider.overrideWithValue(2),
+            ],
+            child: const RadarApp(locale: Locale('fr')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await repository.start();
+        final older = testPlayer(
+          key: 'ely:older',
+          name: 'Ély ancien',
+          lastAppearanceSequence: 7,
+        );
+        final latest = <String, Object?>{
+          ...testPlayer(
+            key: 'ely:latest',
+            name: 'Ély récent',
+            lastAppearanceSequence: 8,
+          ),
+          'appearance': {
+            ...appearanceFields(),
+            'inCombat': true,
+            'movementCode': 8,
+          },
+        };
+        final commandsBeforeUpdates = [...source.commands];
+        Element? element;
+        double? originalHeight;
+        var revision = 0;
+        for (final (flying, combat) in <(bool?, bool?)>[
+          (true, false),
+          (false, true),
+          (null, false),
+          (null, null),
+        ]) {
+          source.snapshot(++revision, [
+            older,
+            {
+              ...latest,
+              'activity': {'inCombat': combat, 'isFlying': flying},
+            },
+          ]);
+          await tester.pumpAndSettle();
+          final row = find.byKey(const ValueKey('ely:latest'));
+          element ??= tester.element(row);
+          originalHeight ??= tester.getSize(row).height;
+          expect(tester.element(row), same(element));
+          expect(tester.getSize(row).height, originalHeight);
+          expect(
+            tester
+                .widgetList<PlayerRow>(find.byType(PlayerRow))
+                .map((row) => row.contact.key),
+            ['ely:latest', 'ely:older'],
+          );
+          expect(find.text('2 joueurs affichés'), findsOneWidget);
+          expect(
+            tester
+                .widget<Text>(
+                  find.byKey(const ValueKey('faction-count-opposing')),
+                )
+                .data,
+            '2/10',
+          );
+          expect(
+            tester
+                .widget<Text>(find.byKey(const ValueKey('faction-count-own')))
+                .data,
+            '0/10',
+          );
+          expect(
+            find.descendant(
+              of: row,
+              matching: find.byKey(const ValueKey('appearance-flight')),
+            ),
+            flying == true ? findsOneWidget : findsNothing,
+          );
+          final combatIcon = find.descendant(
+            of: row,
+            matching: find.byKey(const ValueKey('appearance-combat')),
+          );
+          expect(combatIcon, combat == null ? findsNothing : findsOneWidget);
+          if (combat != null) {
+            expect(
+              tester.widget<Icon>(combatIcon).icon,
+              combat ? Icons.sports_martial_arts : Icons.shield_outlined,
+            );
+          }
+          final contact = tester.widget<PlayerRow>(row).contact;
+          expect(contact.lastAppearanceSequence, 8);
+          expect(contact.activity, (inCombat: combat, isFlying: flying));
+          expect(contact.appearance!.inCombat, isTrue);
+          expect(contact.appearance!.movementCode, 8);
+          expect(contact.appearance!.buffCount, 20);
+          expect(contact.appearance!.cp, 235422);
+          expect(contact.appearance!.gs, 3428);
+          expect(repository.current.players.length, 2);
+          expect(source.commands, commandsBeforeUpdates);
+          expect(tester.takeException(), isNull);
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.runAsync(repository.shutdown);
+      },
+    );
+
     for (final locale in ['fr', 'en']) {
+      testWidgets(
+        'health updates preserve row identity, ordering, counts and activity in $locale',
+        (tester) async {
+          tester.view.physicalSize = const Size(350, 600);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          final source = TestRadarSource();
+          final repository = RadarRepository(source);
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                radarRepositoryProvider.overrideWithValue(repository),
+                declaredOwnFactionProvider.overrideWithValue(2),
+              ],
+              child: RadarApp(locale: Locale(locale)),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await repository.start();
+          final older = testPlayer(
+            key: 'ely:older',
+            name: 'Ély ancien',
+            lastAppearanceSequence: 7,
+          );
+          final ally = testPlayer(
+            key: 'asmo:ally',
+            name: 'Asmo',
+            faction: 2,
+            lastAppearanceSequence: 6,
+          );
+          final latest = <String, Object?>{
+            ...testPlayer(
+              key: 'ely:latest',
+              name: 'Ély récent',
+              lastAppearanceSequence: 8,
+            ),
+            'appearance': {
+              ...appearanceFields(),
+              'inCombat': true,
+              'movementCode': 8,
+            },
+            'activity': {'inCombat': true, 'isFlying': true},
+          };
+          var revision = 0;
+          source.snapshot(++revision, [older, ally, latest]);
+          await tester.pumpAndSettle();
+          final row = find.byKey(const ValueKey('ely:latest'));
+          final element = tester.element(row);
+          final originalHeight = tester.getSize(row).height;
+          final commands = [...source.commands];
+          expect(tester.widget<PlayerRow>(row).contact.health, isNull);
+          for (final (hp, maximum, percent, display)
+              in <(String?, String?, num?, String)>[
+                ('250', '1000', 25, '25 %'),
+                ('0', '1000', 0, '0 %'),
+                ('16764', null, null, '16764'),
+                ('1001', '1000', null, '1001'),
+                (null, null, null, '—'),
+              ]) {
+            source.snapshot(++revision, [
+              older,
+              ally,
+              {
+                ...latest,
+                'health': {'hp': hp, 'hpMax': maximum, 'hpPercent': percent},
+              },
+            ]);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(tester.element(row), same(element));
+            expect(tester.getSize(row).height, originalHeight);
+            expect(
+              tester
+                  .widgetList<PlayerRow>(find.byType(PlayerRow))
+                  .map((item) => item.contact.key),
+              ['ely:latest', 'ely:older', 'asmo:ally'],
+            );
+            expect(
+              find.descendant(
+                of: row,
+                matching: find.text('${locale == 'fr' ? 'PV' : 'HP'} $display'),
+              ),
+              findsOneWidget,
+            );
+            expect(
+              find.text(
+                locale == 'fr' ? '3 joueurs affichés' : '3 players displayed',
+              ),
+              findsOneWidget,
+            );
+            expect(
+              tester
+                  .widget<Text>(
+                    find.byKey(const ValueKey('faction-count-opposing')),
+                  )
+                  .data,
+              '2/10',
+            );
+            expect(
+              tester
+                  .widget<Text>(find.byKey(const ValueKey('faction-count-own')))
+                  .data,
+              '1/10',
+            );
+            final contact = tester.widget<PlayerRow>(row).contact;
+            expect(contact.lastAppearanceSequence, 8);
+            expect(contact.name, 'Ély récent');
+            expect(contact.factionCode, 1);
+            expect(contact.health!.hp, hp);
+            expect(contact.health!.hpMax, maximum);
+            expect(contact.health!.hpPercent, percent);
+            expect(contact.activity, (inCombat: true, isFlying: true));
+            expect(contact.appearance!.hp, '26811');
+            expect(contact.appearance!.hpMax, '24991');
+            expect(contact.appearance!.buffCount, 20);
+            expect(contact.appearance!.cp, 235422);
+            expect(contact.appearance!.gs, 3428);
+            expect(
+              find.descendant(of: row, matching: find.byIcon(Icons.flight)),
+              findsOneWidget,
+            );
+            expect(
+              find.descendant(
+                of: row,
+                matching: find.byIcon(Icons.sports_martial_arts),
+              ),
+              findsOneWidget,
+            );
+            // Health does not replay the activation pulse of an unchanged state.
+            for (final scale in tester.widgetList<ScaleTransition>(
+              find.descendant(of: row, matching: find.byType(ScaleTransition)),
+            )) {
+              expect(scale.scale.value, 1);
+            }
+            expect(repository.current.players.length, 3);
+            expect(repository.current.elySoundEnabled, isTrue);
+            expect(repository.current.asmoSoundEnabled, isTrue);
+            expect(source.commands, commands);
+            expect(tester.takeException(), isNull);
+          }
+          // A new appearance replaces its health context; stale received values vanish.
+          source.snapshot(++revision, [
+            older,
+            ally,
+            {...latest, 'lastAppearanceSequence': 9},
+          ]);
+          await tester.pumpAndSettle();
+          expect(tester.widget<PlayerRow>(row).contact.health, isNull);
+          expect(
+            find.descendant(
+              of: row,
+              matching: find.text(locale == 'fr' ? 'PV 107,3 %' : 'HP 107.3 %'),
+            ),
+            findsOneWidget,
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.runAsync(repository.shutdown);
+        },
+      );
+
       for (final ownFaction in [1, 2]) {
         testWidgets(
           'should control faction sounds independently in $locale with own faction $ownFaction',
@@ -194,6 +472,100 @@ void main() {
 
     for (final locale in ['fr', 'en']) {
       testWidgets(
+        'should update tracked totals and threshold colors without adding rows in $locale',
+        (tester) async {
+          tester.view.physicalSize = const Size(350, 1200);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          final source = TestRadarSource();
+          final repository = RadarRepository(source);
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                radarRepositoryProvider.overrideWithValue(repository),
+              ],
+              child: RadarApp(locale: Locale(locale)),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final initialColor =
+              tester
+                  .widget<Text>(
+                    find.byKey(const ValueKey('faction-count-opposing')),
+                  )
+                  .style
+                  ?.color;
+          await repository.start();
+          var revision = 0;
+          for (final (elyTotal, asmoTotal) in [
+            (0, 0),
+            (10, 11),
+            (30, 31),
+            (31, 30),
+            (11, 10),
+            (0, 0),
+          ]) {
+            source.snapshot(++revision, [
+              for (var code = 1; code <= 2; code++)
+                for (var i = 1; i <= (code == 1 ? elyTotal : asmoTotal); i++)
+                  testPlayer(
+                    key: 'faction:$code:$i',
+                    faction: code,
+                    lastAppearanceSequence: code * 100 + i,
+                  ),
+              testPlayer(key: 'unknown', faction: null),
+              testPlayer(key: 'unsupported', faction: 7),
+            ]);
+            await tester.pumpAndSettle();
+            var displayedCount = 0;
+            for (final (id, total) in [
+              ('opposing', elyTotal),
+              ('own', asmoTotal),
+            ]) {
+              final displayed = total < 10 ? total : 10;
+              displayedCount += displayed;
+              final count = tester.widget<Text>(
+                find.byKey(ValueKey('faction-count-$id')),
+              );
+              expect(count.data, '$displayed/${total > 10 ? total : 10}');
+              expect(
+                count.style?.color,
+                total > 30
+                    ? const Color(0xffff5252)
+                    : total > 10
+                    ? const Color(0xff69f0ae)
+                    : initialColor,
+              );
+              final description =
+                  locale == 'fr'
+                      ? '$displayed affichés · $total suivis. Jusqu’à 10 lignes par faction.'
+                      : '$displayed displayed · $total tracked. Up to 10 rows per faction.';
+              expect(count.semanticsLabel, description);
+              expect(find.byTooltip(description), findsAtLeastNWidgets(1));
+            }
+            expect(find.byType(PlayerRow), findsNWidgets(displayedCount));
+            expect(find.byKey(const ValueKey('player-count')), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            if (revision == 3) {
+              await tester.tap(find.byKey(const ValueKey('faction-sound-1')));
+              await tester.pumpAndSettle();
+              expect(repository.current.elySoundEnabled, isFalse);
+              expect(find.text('10/30'), findsOneWidget);
+              expect(find.text('10/31'), findsOneWidget);
+            }
+          }
+          expect(repository.current.elySoundEnabled, isFalse);
+          expect(repository.current.asmoSoundEnabled, isTrue);
+          await repository.stop();
+          await tester.pumpAndSettle();
+          expect(find.text('0/10'), findsNWidgets(2));
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.runAsync(repository.shutdown);
+        },
+      );
+
+      testWidgets(
         'should show two localized groups and twenty ordered rows in $locale',
         (tester) async {
           tester.view.physicalSize = const Size(680, 2400);
@@ -250,7 +622,7 @@ void main() {
             ),
             findsOneWidget,
           );
-          expect(find.text('10/10'), findsNWidgets(2));
+          expect(find.text('10/12'), findsNWidgets(2));
           expect(find.byType(PlayerRow), findsNWidgets(20));
           expect(find.text('Ély 1'), findsNothing);
           expect(find.text('Асмо 2'), findsNothing);

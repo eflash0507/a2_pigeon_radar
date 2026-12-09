@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "checkedOn": "2026-12-09",
-  "upstreamContract": "1.5.1",
+  "upstreamContract": "1.6.2",
   "sourceProject": "aion2",
   "files": [
     {
@@ -27,13 +27,18 @@
     {
       "file": "protocol_contract.json",
       "source": "socle_reseau/protocol_contract.json",
-      "sha256": "a63c2e3907c3f96177e8542569971b7a3577ff9435b93c77b88ae11732396a96"
+      "sha256": "b898b276f34ac379f957fa824be8bfcb2b1d514a37bab52d15fed4ce94ac1ac2"
     },
     {
       "file": "pipeline.pseudo",
       "source": "socle_reseau/pipeline.pseudo",
-      "sha256": "38aff72241e17f2bfef1f4767b99f15591bc1210c0c189853bb83b4484909391"
+      "sha256": "fa40a527bbdd42ad9ea80017caa7a35c834b5e3074b6f6861cbbea2179a679cc"
+    },
+    {
+      "file": "aion_player_appearance.py",
+      "source": "outils/aion_player_appearance.py",
+      "sha256": "c7031b7b930097783e9ca8c37f39b0a4f9d0d17a6ccb9a464e3e262b970b9f6b"
     }
   ],
-  "policy": "Unchanged copies; beta transport and player presence are separate extensions."
+  "policy": "Unchanged selected upstream readers; local transport, presence and appearance view remain separate extensions. Decoder/contract/pipeline sources are pinned together."
 }

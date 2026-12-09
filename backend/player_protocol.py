@@ -1,7 +1,7 @@
 """Small presence adapter over pinned, unmodified Aion2 readers.
 
 47 36 and the reviewed 45/17 match side are beta-local extensions.
-The source SSOT 1.5.1 retains nominal race. No hostility inference is performed.
+The source SSOT 1.6.2 retains nominal race. No hostility inference is performed.
 """
 from __future__ import annotations
 
@@ -11,10 +11,16 @@ from pathlib import Path
 import sys
 
 try:
+    from .player_activity import decode_activity_record
+    from .player_health import decode_health_record
+    from .player_appearance import appearance_from_body
     from .vendor.aion_effects import DecodeError, _Reader
     from .vendor.aion_identity_extensions import decode_additional as identity
     from .vendor.aion_location_formats import decode_additional as location
 except ImportError:
+    from player_activity import decode_activity_record
+    from player_health import decode_health_record
+    from player_appearance import appearance_from_body
     from vendor.aion_effects import DecodeError, _Reader
     from vendor.aion_identity_extensions import decode_additional as identity
     from vendor.aion_location_formats import decode_additional as location
@@ -51,7 +57,7 @@ class ProtocolError(ValueError):
 
 
 def verify_vendor(directory=None) -> dict:
-    """Check reproducibility of the six pinned copies before starting capture."""
+    """Check reproducibility of the seven pinned copies before capture."""
     if directory is None:
         directory = Path(sys.modules[identity.__module__].__file__).resolve().parent
     directory = Path(directory)
@@ -61,13 +67,14 @@ def verify_vendor(directory=None) -> dict:
         expected = {
             'aion_effects.py', 'aion_identity_extensions.py',
             'aion_location_formats.py', 'inspect_aion_capture.py',
+            'aion_player_appearance.py',
             'protocol_contract.json', 'pipeline.pseudo',
         }
         entries = manifest['files']
         if (
             manifest.get('schemaVersion') != 1
-            or manifest.get('upstreamContract') != '1.5.1'
-            or len(entries) != 6
+            or manifest.get('upstreamContract') != '1.6.2'
+            or len(entries) != 7
             or {entry['file'] for entry in entries} != expected
         ):
             raise ProtocolError('unexpected vendor manifest')
@@ -76,8 +83,8 @@ def verify_vendor(directory=None) -> dict:
             if actual_hash != entry['sha256']:
                 raise ProtocolError('vendor hash mismatch: ' + entry['file'])
         return {
-            'filesVerified': 6,
-            'contract': '1.5.1',
+            'filesVerified': 7,
+            'contract': '1.6.2',
             'manifestSha256': hashlib.sha256(manifest_bytes).hexdigest(),
         }
     except (OSError, ValueError, TypeError, KeyError) as exc:
@@ -101,8 +108,10 @@ def decode_player_record(opcode: str, body: bytes) -> dict | None:
     if len(wire) != 2:
         raise ProtocolError('opcode requires two bytes')
     op = wire.hex(' ').upper()
+    if op == '00 8D':
+        return decode_health_record(op, bytes(body))
     if op not in ('33 36', '45 36', '47 36', '21 36'):
-        return None
+        return decode_activity_record(op, bytes(body))
     raw = bytes(body)
     try:
         if op == '47 36':
@@ -155,6 +164,8 @@ def decode_player_record(opcode: str, body: bytes) -> dict | None:
             event.update(nominalFactionCode=faction, abyssSideRaw=side_raw)
             if side in (1, 2):
                 event['factionCode'] = side
+        if op == '45 36':
+            event['appearance'] = appearance_from_body(raw)
         return event
     except (DecodeError, IndexError, KeyError) as exc:
         raise ProtocolError(str(exc)) from exc

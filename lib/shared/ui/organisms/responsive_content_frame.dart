@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class ResponsiveContentFrame extends StatelessWidget {
-  const ResponsiveContentFrame({super.key, required this.child});
+  const ResponsiveContentFrame({
+    super.key,
+    required this.child,
+    this.fullWidth = false,
+  });
   final Widget child;
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -11,9 +16,16 @@ class ResponsiveContentFrame extends StatelessWidget {
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: BoxConstraints(
+            maxWidth: fullWidth ? double.infinity : 680,
+          ),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(wide ? 24 : 12, 4, wide ? 24 : 12, 10),
+            padding: EdgeInsets.fromLTRB(
+              wide && !fullWidth ? 24 : 12,
+              4,
+              wide && !fullWidth ? 24 : 12,
+              10,
+            ),
             child: child,
           ),
         ),

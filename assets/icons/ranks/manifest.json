@@ -1,0 +1,721 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-09",
+  "credits": "Artwork: NCSOFT. Original images served by Aion2Data; labels from Aion2pedia.",
+  "purpose": "User-approved rank presentation; no faction-specific selection, no network download.",
+  "sourceEvidence": {
+    "rankIconsSha256": "93f3079f615eda32eb4fe04fddb12473911affe2aeb59cff0d6cba53c1d96c7a",
+    "labelRowsSha256": "86f74e651c58ea409fd08607d5759b41dbc435b93ba57b54c0a33197e1d2e15e",
+    "presentationDecisionSha256": "ae29f50e086d2b8a9cd1d073b4196aaa3282d544795f1fb4607a89063bfbcdef"
+  },
+  "assets": [
+    {
+      "file": "assets/icons/ranks/grade_01.webp",
+      "grade": 1,
+      "status": "user_approved_presentation",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Commandant suprême",
+        "en": "Supreme Commander"
+      },
+      "sha256": "5244f89feae6544419add1eebe006be65a0d65ed23838b7f5601e836c7a1518d",
+      "bytes": 10516,
+      "format": "WEBP",
+      "width": 127,
+      "height": 127,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/1/localized_names/en",
+          "expected_value": "Supreme Commander"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 24681,
+            "length": 217
+          },
+          "alt": "Supreme Commander",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-chief-commander-02.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_02.webp",
+      "grade": 2,
+      "status": "user_approved_presentation",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Commandant général",
+        "en": "Commander"
+      },
+      "sha256": "52caadb96d6e814ba993beb17e8df5d8a40a1b0d40942c35621c3e6f52c0604e",
+      "bytes": 10724,
+      "format": "WEBP",
+      "width": 127,
+      "height": 127,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/2/localized_names/en",
+          "expected_value": "Commander"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 24942,
+            "length": 209
+          },
+          "alt": "Commander",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-chief-commander-01.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_03.webp",
+      "grade": 3,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Général en chef",
+        "en": "Marshal"
+      },
+      "sha256": "f3d610836d82373956cb2d32f0ad9c77c299002643113be8336a31a9ea0c885e",
+      "bytes": 11312,
+      "format": "WEBP",
+      "width": 123,
+      "height": 122,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/3/localized_names/en",
+          "expected_value": "Marshal"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 25193,
+            "length": 199
+          },
+          "alt": "Marshal",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-general-02.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_04.webp",
+      "grade": 4,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Général",
+        "en": "General"
+      },
+      "sha256": "3e2b4795b4482b2111bf789ba15d89c1dfa8a158f337e302bbbba4306034fa1b",
+      "bytes": 10482,
+      "format": "WEBP",
+      "width": 128,
+      "height": 118,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/4/localized_names/en",
+          "expected_value": "General"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 25434,
+            "length": 199
+          },
+          "alt": "General",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-general-01.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_05.webp",
+      "grade": 5,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Officier 5 étoiles",
+        "en": "5-Star Officer"
+      },
+      "sha256": "09b774ec20c237eb05e00d8b2b3976bcc937be7c2c594d674538e810ee665b4f",
+      "bytes": 12122,
+      "format": "WEBP",
+      "width": 128,
+      "height": 127,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/5/localized_names/en",
+          "expected_value": "5-Star Officer"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 25682,
+            "length": 206
+          },
+          "alt": "5-Star Officer",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-officer-05.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_06.webp",
+      "grade": 6,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Officier 4 étoiles",
+        "en": "4-Star Officer"
+      },
+      "sha256": "5bc3bfa0eaeccdd744fa19efad3537e61d2a55820f4709354fc0ac4ec30bcbfd",
+      "bytes": 11414,
+      "format": "WEBP",
+      "width": 115,
+      "height": 116,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/6/localized_names/en",
+          "expected_value": "4-Star Officer"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 25937,
+            "length": 206
+          },
+          "alt": "4-Star Officer",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-officer-04.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_07.webp",
+      "grade": 7,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Officier 3 étoiles",
+        "en": "3-Star Officer"
+      },
+      "sha256": "0bdb2b911a1116cb634b5d71985642e2f644b1120d066d65b12f7475242ba64c",
+      "bytes": 8116,
+      "format": "WEBP",
+      "width": 119,
+      "height": 119,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/7/localized_names/en",
+          "expected_value": "3-Star Officer"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 26192,
+            "length": 206
+          },
+          "alt": "3-Star Officer",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-officer-03.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_08.webp",
+      "grade": 8,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Officier 2 étoiles",
+        "en": "2-Star Officer"
+      },
+      "sha256": "3dac19e63d8d638eab935e115aee6dfcb777c0e93092fbcd702a149d749e1394",
+      "bytes": 7864,
+      "format": "WEBP",
+      "width": 119,
+      "height": 119,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/8/localized_names/en",
+          "expected_value": "2-Star Officer"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 26447,
+            "length": 206
+          },
+          "alt": "2-Star Officer",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-officer-02.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_09.webp",
+      "grade": 9,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Officier 1 étoile",
+        "en": "1-Star Officer"
+      },
+      "sha256": "d88d09001a75c879168ce0dc8b7577f571e0371305d741a782cdcebcfd68a1d9",
+      "bytes": 6848,
+      "format": "WEBP",
+      "width": 91,
+      "height": 91,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/9/localized_names/en",
+          "expected_value": "1-Star Officer"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 26702,
+            "length": 206
+          },
+          "alt": "1-Star Officer",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-officer-01.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_10.webp",
+      "grade": 10,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 1re classe",
+        "en": "First-Class Soldier"
+      },
+      "sha256": "ae7f76c4d44382857d0118ffcbed1b90ececd2a49bfcf8b6817d0086487f721c",
+      "bytes": 5256,
+      "format": "WEBP",
+      "width": 93,
+      "height": 102,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/10/localized_names/en",
+          "expected_value": "First-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 26962,
+            "length": 212
+          },
+          "alt": "First-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-01.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_11.webp",
+      "grade": 11,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 2e classe",
+        "en": "Second-Class Soldier"
+      },
+      "sha256": "7362025adff54abfba1ecc00876346541ca2535b3337ec98ab84a11db24d764a",
+      "bytes": 4794,
+      "format": "WEBP",
+      "width": 91,
+      "height": 82,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/11/localized_names/en",
+          "expected_value": "Second-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 27229,
+            "length": 213
+          },
+          "alt": "Second-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-02.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_12.webp",
+      "grade": 12,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 3e classe",
+        "en": "Third-Class Soldier"
+      },
+      "sha256": "2514e11f4eeee95d35e73424f01c2e61d1ae8eadcfe2fceb9017f91865039ae3",
+      "bytes": 4264,
+      "format": "WEBP",
+      "width": 89,
+      "height": 79,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/12/localized_names/en",
+          "expected_value": "Third-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 27496,
+            "length": 212
+          },
+          "alt": "Third-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-03.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_13.webp",
+      "grade": 13,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 4e classe",
+        "en": "Fourth-Class Soldier"
+      },
+      "sha256": "a8f303175cada25314eb46bccc8706cced3c7f36672b940e4ae73a7c5efaa46b",
+      "bytes": 4136,
+      "format": "WEBP",
+      "width": 89,
+      "height": 80,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/13/localized_names/en",
+          "expected_value": "Fourth-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 27763,
+            "length": 213
+          },
+          "alt": "Fourth-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-04.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_14.webp",
+      "grade": 14,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 5e classe",
+        "en": "Fifth-Class Soldier"
+      },
+      "sha256": "8bc632ad98a22a4534ae6fbbcde95eca2e7a455a9c77fab737e732698099ab34",
+      "bytes": 4086,
+      "format": "WEBP",
+      "width": 85,
+      "height": 80,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/14/localized_names/en",
+          "expected_value": "Fifth-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 28030,
+            "length": 212
+          },
+          "alt": "Fifth-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-05.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_15.webp",
+      "grade": 15,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 6e classe",
+        "en": "Sixth-Class Soldier"
+      },
+      "sha256": "a2933d4c20c0b55b5d359c3845d8bc29b8189f473c7bf8d2d183758ad798579e",
+      "bytes": 3104,
+      "format": "WEBP",
+      "width": 70,
+      "height": 70,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/15/localized_names/en",
+          "expected_value": "Sixth-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 28296,
+            "length": 212
+          },
+          "alt": "Sixth-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-06.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_16.webp",
+      "grade": 16,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 7e classe",
+        "en": "Seventh-Class Soldier"
+      },
+      "sha256": "34b0678b8915c74ed0d1a10ec55ac95a86e92e273a15b4d903ba61d6eb785407",
+      "bytes": 2926,
+      "format": "WEBP",
+      "width": 66,
+      "height": 70,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/16/localized_names/en",
+          "expected_value": "Seventh-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 28564,
+            "length": 214
+          },
+          "alt": "Seventh-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-07.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_17.webp",
+      "grade": 17,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 8e classe",
+        "en": "Eighth-Class Soldier"
+      },
+      "sha256": "dd287bae220aca83c91f2b0ac462bed14cdd2d56990c6c42b6697ee7a4e686d9",
+      "bytes": 2780,
+      "format": "WEBP",
+      "width": 67,
+      "height": 70,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/17/localized_names/en",
+          "expected_value": "Eighth-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 28833,
+            "length": 213
+          },
+          "alt": "Eighth-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-08.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_18.webp",
+      "grade": 18,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Soldat de 9e classe",
+        "en": "Ninth-Class Soldier"
+      },
+      "sha256": "9ca45a7f6b9ea585aa9f5e8b78c7e3c17d54332144598fc961a1336896cee818",
+      "bytes": 2596,
+      "format": "WEBP",
+      "width": 60,
+      "height": 75,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/18/localized_names/en",
+          "expected_value": "Ninth-Class Soldier"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 29100,
+            "length": 212
+          },
+          "alt": "Ninth-Class Soldier",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-09.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    },
+    {
+      "file": "assets/icons/ranks/grade_19.webp",
+      "grade": 19,
+      "status": "exact_catalogue_match",
+      "selection": "source_unspecified_faction",
+      "labels": {
+        "fr": "Nouvelle recrue",
+        "en": "Trainee"
+      },
+      "sha256": "7b57ee6fde52d2e872bccaf31f23c68023e25cedbd64b78b3b61c11a03c3862a",
+      "bytes": 1558,
+      "format": "WEBP",
+      "width": 54,
+      "height": 54,
+      "evidence": [
+        {
+          "path": "references/player_labels_2026-12-09/rank_review.json",
+          "sha256": "f208adca73ae4e800b337b23090592614f3dc19005df5cf10b405b7e2d4bec9c",
+          "json_pointer": "/entries/19/localized_names/en",
+          "expected_value": "Trainee"
+        },
+        {
+          "source_file": "references/player_labels_2026-12-09/aion2data_abyss.html",
+          "source_sha256": "c9b40380315fb0b131ece520ff807f89bbc14b49798850048b63a008ee791b9c",
+          "tag_byte_span": {
+            "offset": 29354,
+            "length": 200
+          },
+          "alt": "Trainee",
+          "image_url": "https://aion2data.com/game/ui/icons/abyss-rank-solidier-10.webp",
+          "source_url": "https://aion2data.com/abyss",
+          "match": "exact label equality; image alt equals reviewed English grade label"
+        }
+      ],
+      "currentClientMappingConfirmed": false,
+      "originalAssetModified": false
+    }
+  ],
+  "limits": [
+    "Grades 1 and 2 use the images explicitly approved by the user; their source admitted an uncertain pairing.",
+    "Other image associations match the reviewed catalogue; none proves the current client UI.",
+    "Unknown grades have no substitute game icon."
+  ]
+}

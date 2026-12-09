@@ -1,13 +1,23 @@
 {
   "@@locale": "fr",
   "appTitle": "A2 pigeon radar",
+  "windowOpacity": "Opacité de la fenêtre",
+  "windowOpacityValue": "Opacité : {percent} %",
+  "@windowOpacityValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "windowOpacityError": "Impossible de modifier l’opacité. Réessayez avec le curseur.",
   "networkAdapter": "Interface réseau",
   "noAdapters": "Aucune interface disponible",
   "start": "Démarrer",
   "stop": "Arrêter",
   "retry": "Réessayer",
   "emptyPlayers": "Aucun joueur affiché",
-  "observationNotice": "Jusqu’à dix joueurs suivis par faction, les derniers détectés en premier. Une liste vide ne signifie pas que la zone est vide.",
+  "observationNotice": "Jusqu’à dix joueurs affichés par faction, les derniers détectés en premier. Une liste vide ne signifie pas que la zone est vide.",
   "statusIdle": "Prêt",
   "statusInitializing": "Initialisation…",
   "statusWaiting": "En attente du trafic du jeu…",
@@ -65,6 +75,20 @@
   "factionElyosPlural": "Élyséens",
   "factionAsmodiansPlural": "Asmodiens",
   "groupCount": "{count}/{limit}",
+  "groupCountDescription": "{displayed} affichés · {total} suivis. Jusqu’à {limit} lignes par faction.",
+  "@groupCountDescription": {
+    "placeholders": {
+      "displayed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "@groupCount": {
     "placeholders": {
       "count": {
@@ -100,5 +124,149 @@
     }
   },
   "soundEnabled": "Activé",
-  "soundDisabled": "Désactivé"
+  "soundDisabled": "Désactivé",
+  "appearanceAt": "à l’apparition",
+  "appearanceFlying": "En vol à l’apparition",
+  "appearanceFlightUnknown": "Vol non confirmé à l’apparition",
+  "appearanceInCombat": "Marqueur combat à l’apparition",
+  "appearanceOutOfCombat": "Marqueur hors combat à l’apparition",
+  "appearanceCombatUnknown": "État de combat inconnu à l’apparition",
+  "activityFlying": "En vol — dernier état reçu",
+  "activityNotFlying": "Vol non signalé — dernier état reçu",
+  "activityFlightUnknown": "État de vol inconnu — dernier état reçu",
+  "activityInCombat": "Marqueur combat — dernier état reçu",
+  "activityOutOfCombat": "Marqueur hors combat — dernier état reçu",
+  "activityCombatUnknown": "État de combat inconnu — dernier état reçu",
+  "healthNotice": "PV — dernier état reçu",
+  "healthPercentageNotice": "Pourcentage calculé avec les derniers PV et PV max reçus.",
+  "healthMaximumUnavailable": "PV max reçus inconnus ou nuls : pourcentage indisponible.",
+  "healthCurrentUnknown": "PV reçus inconnus : pourcentage indisponible.",
+  "healthInconsistent": "PV reçus supérieurs au dernier maximum reçu : pourcentage indisponible.",
+  "appearanceNotice": "Données reçues à l’apparition, pas un suivi en continu.",
+  "appearanceBuffs": "{count, plural, =0{0 buffs} =1{1 buff} other{{count} buffs}}",
+  "appearanceBuffsUnknown": "— buffs",
+  "appearanceBuffsNotice": "Buffs uniquement à l’apparition, hors débuffs et passifs. — si la liste ou un type d’effet est inconnu.",
+  "appearanceUnknown": "—",
+  "appearanceCp": "CP {value}",
+  "appearanceGs": "GS {value}",
+  "appearanceHp": "PV {value}",
+  "appearanceHpPair": "PV reçus : {current} / {maximum}",
+  "appearanceHpAboveMax": "Les PV reçus dépassent le maximum reçu ; ratio brut non écrêté.",
+  "appearanceRank": "Grade : {name}",
+  "appearanceLevel": "Niveau : {value}",
+  "appearanceConquerorLevel": "Niveau conquérant : {value}",
+  "appearanceGuild": "Guilde : {name}",
+  "appearancePosition": "Position reçue : X {x} · Y {y} · Z {z}",
+  "appearanceRankName": "{grade, select, g1{Commandant suprême} g2{Commandant général} g3{Général en chef} g4{Général} g5{Officier 5 étoiles} g6{Officier 4 étoiles} g7{Officier 3 étoiles} g8{Officier 2 étoiles} g9{Officier 1 étoile} g10{Soldat de 1re classe} g11{Soldat de 2e classe} g12{Soldat de 3e classe} g13{Soldat de 4e classe} g14{Soldat de 5e classe} g15{Soldat de 6e classe} g16{Soldat de 7e classe} g17{Soldat de 8e classe} g18{Soldat de 9e classe} g19{Nouvelle recrue} other{Grade inconnu}}",
+  "@appearanceBuffs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@appearanceCp": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceGs": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceHp": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceHpPair": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceRank": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceLevel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceConquerorLevel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceGuild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearancePosition": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      },
+      "y": {
+        "type": "String"
+      },
+      "z": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceRankName": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    },
+    "description": "Exact grade names from the reviewed Aion2pedia catalogue; external labels, not packet strings."
+  },
+  "viewMode": "Mode d’affichage",
+  "viewFarm": "Farm",
+  "viewRaid": "Raid",
+  "viewWatch": "Veille",
+  "viewExpand": "Afficher les fiches",
+  "viewModeError": "Impossible de redimensionner la fenêtre. Réessayez.",
+  "displayedPlayersCompact": "{count} affichés",
+  "@displayedPlayersCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackedPlayers": "{count} suivis",
+  "@trackedPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compactObservationNotice": "Contacts reçus à proximité, pas un recensement de zone. Derniers détectés en premier ; une liste vide ne signifie pas que la zone est vide.",
+  "viewInformation": "À propos des contacts suivis"
 }

@@ -12,6 +12,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'A2 pigeon radar';
 
   @override
+  String get windowOpacity => 'Window opacity';
+
+  @override
+  String windowOpacityValue(int percent) {
+    return 'Opacity: $percent%';
+  }
+
+  @override
+  String get windowOpacityError => 'Could not change window opacity. Try the slider again.';
+
+  @override
   String get networkAdapter => 'Network interface';
 
   @override
@@ -30,7 +41,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyPlayers => 'No player displayed';
 
   @override
-  String get observationNotice => 'Up to ten tracked players per faction, newest detections first. An empty list does not mean the area is empty.';
+  String get observationNotice => 'Up to ten displayed players per faction, newest detections first. An empty list does not mean the area is empty.';
 
   @override
   String get statusIdle => 'Ready';
@@ -156,6 +167,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String groupCountDescription(int displayed, int total, int limit) {
+    return '$displayed displayed · $total tracked. Up to $limit rows per faction.';
+  }
+
+  @override
   String muteFactionSound(String faction) {
     return 'Mute $faction sound';
   }
@@ -175,4 +191,191 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundDisabled => 'Disabled';
+
+  @override
+  String get appearanceAt => 'at appearance';
+
+  @override
+  String get appearanceFlying => 'Flying at appearance';
+
+  @override
+  String get appearanceFlightUnknown => 'Flight not confirmed at appearance';
+
+  @override
+  String get appearanceInCombat => 'Combat flag at appearance';
+
+  @override
+  String get appearanceOutOfCombat => 'Out-of-combat flag at appearance';
+
+  @override
+  String get appearanceCombatUnknown => 'Unknown combat state at appearance';
+
+  @override
+  String get activityFlying => 'Flying — last received state';
+
+  @override
+  String get activityNotFlying => 'Flight not indicated — last received state';
+
+  @override
+  String get activityFlightUnknown => 'Unknown flight state — last received state';
+
+  @override
+  String get activityInCombat => 'Combat flag — last received state';
+
+  @override
+  String get activityOutOfCombat => 'Out-of-combat flag — last received state';
+
+  @override
+  String get activityCombatUnknown => 'Unknown combat state — last received state';
+
+  @override
+  String get healthNotice => 'HP — last received state';
+
+  @override
+  String get healthPercentageNotice => 'Percentage calculated from the last received HP and maximum HP.';
+
+  @override
+  String get healthMaximumUnavailable => 'Received maximum HP is unknown or zero: percentage unavailable.';
+
+  @override
+  String get healthCurrentUnknown => 'Received HP is unknown: percentage unavailable.';
+
+  @override
+  String get healthInconsistent => 'Received HP exceeds the last received maximum: percentage unavailable.';
+
+  @override
+  String get appearanceNotice => 'Values received at appearance, not continuously updated.';
+
+  @override
+  String appearanceBuffs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buffs',
+      one: '1 buff',
+      zero: '0 buffs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appearanceBuffsUnknown => '— buffs';
+
+  @override
+  String get appearanceBuffsNotice => 'Buffs only at appearance, excluding debuffs and passives. — if the list or an effect type is unknown.';
+
+  @override
+  String get appearanceUnknown => '—';
+
+  @override
+  String appearanceCp(String value) {
+    return 'CP $value';
+  }
+
+  @override
+  String appearanceGs(String value) {
+    return 'GS $value';
+  }
+
+  @override
+  String appearanceHp(String value) {
+    return 'HP $value';
+  }
+
+  @override
+  String appearanceHpPair(String current, String maximum) {
+    return 'Received HP: $current / $maximum';
+  }
+
+  @override
+  String get appearanceHpAboveMax => 'Received HP exceeds the received maximum; raw ratio is not capped.';
+
+  @override
+  String appearanceRank(String name) {
+    return 'Rank: $name';
+  }
+
+  @override
+  String appearanceLevel(String value) {
+    return 'Level: $value';
+  }
+
+  @override
+  String appearanceConquerorLevel(String value) {
+    return 'Conqueror level: $value';
+  }
+
+  @override
+  String appearanceGuild(String name) {
+    return 'Guild: $name';
+  }
+
+  @override
+  String appearancePosition(String x, String y, String z) {
+    return 'Received position: X $x · Y $y · Z $z';
+  }
+
+  @override
+  String appearanceRankName(String grade) {
+    String _temp0 = intl.Intl.selectLogic(
+      grade,
+      {
+        'g1': 'Supreme Commander',
+        'g2': 'Commander',
+        'g3': 'Marshal',
+        'g4': 'General',
+        'g5': '5-Star Officer',
+        'g6': '4-Star Officer',
+        'g7': '3-Star Officer',
+        'g8': '2-Star Officer',
+        'g9': '1-Star Officer',
+        'g10': 'First-Class Soldier',
+        'g11': 'Second-Class Soldier',
+        'g12': 'Third-Class Soldier',
+        'g13': 'Fourth-Class Soldier',
+        'g14': 'Fifth-Class Soldier',
+        'g15': 'Sixth-Class Soldier',
+        'g16': 'Seventh-Class Soldier',
+        'g17': 'Eighth-Class Soldier',
+        'g18': 'Ninth-Class Soldier',
+        'g19': 'Trainee',
+        'other': 'Unknown rank',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewMode => 'Display mode';
+
+  @override
+  String get viewFarm => 'Farm';
+
+  @override
+  String get viewRaid => 'Raid';
+
+  @override
+  String get viewWatch => 'Watch';
+
+  @override
+  String get viewExpand => 'Show player cards';
+
+  @override
+  String get viewModeError => 'Could not resize the window. Try again.';
+
+  @override
+  String displayedPlayersCompact(int count) {
+    return '$count displayed';
+  }
+
+  @override
+  String trackedPlayers(int count) {
+    return '$count tracked';
+  }
+
+  @override
+  String get compactObservationNotice => 'Nearby contacts received, not a zone census. Newest detections first; an empty list does not mean the area is empty.';
+
+  @override
+  String get viewInformation => 'About tracked contacts';
 }

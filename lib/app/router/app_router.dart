@@ -21,7 +21,7 @@ final appRouterProvider = Provider.autoDispose.family<GoRouter, bool>((
           GoRoute(
             path: RoutePaths.radar,
             name: RouteNames.radar,
-            builder: (context, state) => const RadarPage(),
+            builder: (context, state) => RadarPage(manageWindow: manageWindow),
           ),
         ],
       ),

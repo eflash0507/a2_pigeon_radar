@@ -1,3 +1,6 @@
+import 'radar_appearance.dart';
+import 'radar_health.dart';
+
 enum RadarClass {
   gladiator,
   templar,
@@ -20,6 +23,9 @@ class RadarContact {
     required this.classCode,
     required this.characterClass,
     required this.lastAppearanceSequence,
+    this.appearance,
+    this.activity,
+    this.health,
   });
 
   final String key;
@@ -28,6 +34,11 @@ class RadarContact {
   final int? factionCode;
   final int? classCode;
   final RadarClass characterClass;
+  final RadarAppearance? appearance;
+  // Latest received state; null means a legacy producer without this extension.
+  final ({bool? inCombat, bool? isFlying})? activity;
+  // Absent until a health notification; unknown received values never fall back.
+  final RadarHealth? health;
 
   // Local roster order; this is neither a packet field nor a game timestamp.
   final int lastAppearanceSequence;
@@ -40,6 +51,20 @@ class RadarContact {
     final classCode = json['classCode'];
     final classKey = json['classKey'];
     final sequence = json['lastAppearanceSequence'];
+    ({bool? inCombat, bool? isFlying})? activity;
+    if (json.containsKey('activity')) {
+      final raw = json['activity'];
+      if (raw is! Map ||
+          raw.length != 2 ||
+          !raw.keys.every(const {'inCombat', 'isFlying'}.contains) ||
+          !raw.values.every((value) => value == null || value is bool)) {
+        throw const FormatException('invalid_contact_activity');
+      }
+      activity = (
+        inCombat: raw['inCombat'] as bool?,
+        isFlying: raw['isFlying'] as bool?,
+      );
+    }
     if (key is! String ||
         key.isEmpty ||
         key.length > 512 ||
@@ -67,6 +92,15 @@ class RadarContact {
         (value) => value.name == classKey,
         orElse: () => RadarClass.unknown,
       ),
+      appearance:
+          json['appearance'] == null
+              ? null
+              : RadarAppearance.fromJson(json['appearance']),
+      activity: activity,
+      health:
+          json.containsKey('health')
+              ? RadarHealth.fromJson(json['health'])
+              : null,
     );
   }
 }

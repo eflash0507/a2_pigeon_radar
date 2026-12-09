@@ -1,6 +1,7 @@
 import unittest
 
 from backend.player_roster import Roster, RosterLimitError
+from backend.player_appearance import empty_appearance
 
 
 def player(eid=1, name='Mortaldance', faction=1):
@@ -11,6 +12,37 @@ def player(eid=1, name='Mortaldance', faction=1):
 
 
 class PlayerRosterTests(unittest.TestCase):
+    def test_appearance_is_copied_on_input_and_output_and_replaced(self):
+        roster = Roster()
+        value = empty_appearance()
+        value.update(cp=100, buffCount=0, position={'x': 1.0, 'y': 2.0, 'z': 3.0})
+        roster.apply('a', {**player(), 'appearance': value})
+        value['cp'] = 999
+        value['position']['x'] = 999.0
+        first = roster.snapshot()
+        self.assertEqual(first[0]['appearance']['cp'], 100)
+        self.assertEqual(first[0]['appearance']['position']['x'], 1.0)
+        first[0]['appearance']['position']['x'] = -5.0
+        self.assertEqual(roster.snapshot()[0]['appearance']['position']['x'], 1.0)
+        roster.apply('a', {**player(), 'appearance': empty_appearance()})
+        self.assertEqual(roster.snapshot()[0]['appearance'], empty_appearance())
+        self.assertEqual(roster.snapshot()[0]['lastAppearanceSequence'], 2)
+        roster.apply('a', player())  # An older producer cannot inherit previous attributes.
+        self.assertNotIn('appearance', roster.snapshot()[0])
+        roster.apply('a', {'type': 'remove', 'entityId': 1})
+        self.assertEqual(roster.snapshot(), [])
+
+    def test_invalid_appearance_does_not_consume_order_or_replace_contact(self):
+        roster = Roster()
+        roster.apply('a', player())
+        before = roster.snapshot()
+        for invalid in ({}, {'cp': 5}, {**empty_appearance(), 'buffCount': 129},
+                        {**empty_appearance(), 'hp': 123},
+                        {**empty_appearance(), 'position': {'x': float('nan'), 'y': 0, 'z': 0}}):
+            with self.assertRaises(ValueError):
+                roster.apply('a', {**player(), 'appearance': invalid})
+            self.assertEqual(roster.snapshot(), before)
+
     def test_contains_is_flow_scoped_and_never_creates_context(self):
         roster = Roster(max_flows=1)
         self.assertFalse(roster.contains('unseen', 7))

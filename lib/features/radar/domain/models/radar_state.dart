@@ -81,13 +81,19 @@ class RadarState {
 class RadarGroupedList {
   RadarGroupedList._({
     required this.ownFactionCode,
+    required this.visibleLimit,
+    required this.opposingTotal,
+    required this.ownTotal,
     required List<RadarContact> opposingPlayers,
     required List<RadarContact> ownPlayers,
   }) : opposingPlayers = List.unmodifiable(opposingPlayers),
        ownPlayers = List.unmodifiable(ownPlayers);
 
   static const perFactionLimit = 10;
+  final int visibleLimit;
   final int ownFactionCode;
+  final int opposingTotal;
+  final int ownTotal;
   final List<RadarContact> opposingPlayers;
   final List<RadarContact> ownPlayers;
 
@@ -97,9 +103,13 @@ class RadarGroupedList {
   factory RadarGroupedList.fromContacts(
     List<RadarContact> contacts, {
     required int ownFactionCode,
+    int visibleLimit = perFactionLimit,
   }) {
     if (ownFactionCode != 1 && ownFactionCode != 2) {
       throw ArgumentError.value(ownFactionCode, 'ownFactionCode');
+    }
+    if (visibleLimit != perFactionLimit && visibleLimit != 16) {
+      throw ArgumentError.value(visibleLimit, 'visibleLimit');
     }
     final opposing = <RadarContact>[];
     final own = <RadarContact>[];
@@ -122,8 +132,11 @@ class RadarGroupedList {
     own.sort(mostRecentFirst);
     return RadarGroupedList._(
       ownFactionCode: ownFactionCode,
-      opposingPlayers: opposing.take(perFactionLimit).toList(),
-      ownPlayers: own.take(perFactionLimit).toList(),
+      visibleLimit: visibleLimit,
+      opposingTotal: opposing.length,
+      ownTotal: own.length,
+      opposingPlayers: opposing.take(visibleLimit).toList(),
+      ownPlayers: own.take(visibleLimit).toList(),
     );
   }
 }

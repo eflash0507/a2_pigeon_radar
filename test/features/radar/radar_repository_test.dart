@@ -98,6 +98,45 @@ void main() {
     });
 
     test(
+      'should replace appearance without inheriting unavailable attributes',
+      () async {
+        await repository.initialize();
+        await repository.start();
+        final empty = <String, Object?>{
+          'hp': null,
+          'hpMax': null,
+          'hpPercent': null,
+          'cp': null,
+          'gs': null,
+          'pvpRankCode': null,
+          'buffCount': null,
+          'level': null,
+          'conquerorLevel': null,
+          'guildName': null,
+          'position': null,
+        };
+        source.snapshot(1, [
+          {
+            ...testPlayer(),
+            'appearance': {...empty, 'cp': 235422, 'buffCount': 0},
+          },
+        ]);
+        expect(repository.current.players.single.appearance!.cp, 235422);
+        expect(repository.current.players.single.appearance!.buffCount, 0);
+        source.snapshot(2, [
+          {...testPlayer(), 'appearance': empty},
+        ]);
+        expect(repository.current.players.single.appearance!.cp, isNull);
+        expect(repository.current.players.single.appearance!.buffCount, isNull);
+        expect(repository.current.count, 1);
+        source.snapshot(3, [testPlayer()]);
+        expect(repository.current.players.single.appearance, isNull);
+        expect(repository.current.errorCode, isNull);
+        expect(repository.current.players.single.lastAppearanceSequence, 1);
+      },
+    );
+
+    test(
       'should synchronize enabled defaults before allowing capture',
       () async {
         source.acknowledgeSoundSettings = false;

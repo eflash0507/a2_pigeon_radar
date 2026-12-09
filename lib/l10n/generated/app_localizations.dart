@@ -101,6 +101,24 @@ abstract class AppLocalizations {
   /// **'A2 pigeon radar'**
   String get appTitle;
 
+  /// No description provided for @windowOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Window opacity'**
+  String get windowOpacity;
+
+  /// No description provided for @windowOpacityValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity: {percent}%'**
+  String windowOpacityValue(int percent);
+
+  /// No description provided for @windowOpacityError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change window opacity. Try the slider again.'**
+  String get windowOpacityError;
+
   /// No description provided for @networkAdapter.
   ///
   /// In en, this message translates to:
@@ -140,7 +158,7 @@ abstract class AppLocalizations {
   /// No description provided for @observationNotice.
   ///
   /// In en, this message translates to:
-  /// **'Up to ten tracked players per faction, newest detections first. An empty list does not mean the area is empty.'**
+  /// **'Up to ten displayed players per faction, newest detections first. An empty list does not mean the area is empty.'**
   String get observationNotice;
 
   /// No description provided for @statusIdle.
@@ -359,6 +377,12 @@ abstract class AppLocalizations {
   /// **'{count}/{limit}'**
   String groupCount(int count, int limit);
 
+  /// No description provided for @groupCountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{displayed} displayed · {total} tracked. Up to {limit} rows per faction.'**
+  String groupCountDescription(int displayed, int total, int limit);
+
   /// No description provided for @muteFactionSound.
   ///
   /// In en, this message translates to:
@@ -388,6 +412,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disabled'**
   String get soundDisabled;
+
+  /// No description provided for @appearanceAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at appearance'**
+  String get appearanceAt;
+
+  /// No description provided for @appearanceFlying.
+  ///
+  /// In en, this message translates to:
+  /// **'Flying at appearance'**
+  String get appearanceFlying;
+
+  /// No description provided for @appearanceFlightUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight not confirmed at appearance'**
+  String get appearanceFlightUnknown;
+
+  /// No description provided for @appearanceInCombat.
+  ///
+  /// In en, this message translates to:
+  /// **'Combat flag at appearance'**
+  String get appearanceInCombat;
+
+  /// No description provided for @appearanceOutOfCombat.
+  ///
+  /// In en, this message translates to:
+  /// **'Out-of-combat flag at appearance'**
+  String get appearanceOutOfCombat;
+
+  /// No description provided for @appearanceCombatUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown combat state at appearance'**
+  String get appearanceCombatUnknown;
+
+  /// No description provided for @activityFlying.
+  ///
+  /// In en, this message translates to:
+  /// **'Flying — last received state'**
+  String get activityFlying;
+
+  /// No description provided for @activityNotFlying.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight not indicated — last received state'**
+  String get activityNotFlying;
+
+  /// No description provided for @activityFlightUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown flight state — last received state'**
+  String get activityFlightUnknown;
+
+  /// No description provided for @activityInCombat.
+  ///
+  /// In en, this message translates to:
+  /// **'Combat flag — last received state'**
+  String get activityInCombat;
+
+  /// No description provided for @activityOutOfCombat.
+  ///
+  /// In en, this message translates to:
+  /// **'Out-of-combat flag — last received state'**
+  String get activityOutOfCombat;
+
+  /// No description provided for @activityCombatUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown combat state — last received state'**
+  String get activityCombatUnknown;
+
+  /// No description provided for @healthNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'HP — last received state'**
+  String get healthNotice;
+
+  /// No description provided for @healthPercentageNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage calculated from the last received HP and maximum HP.'**
+  String get healthPercentageNotice;
+
+  /// No description provided for @healthMaximumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Received maximum HP is unknown or zero: percentage unavailable.'**
+  String get healthMaximumUnavailable;
+
+  /// No description provided for @healthCurrentUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Received HP is unknown: percentage unavailable.'**
+  String get healthCurrentUnknown;
+
+  /// No description provided for @healthInconsistent.
+  ///
+  /// In en, this message translates to:
+  /// **'Received HP exceeds the last received maximum: percentage unavailable.'**
+  String get healthInconsistent;
+
+  /// No description provided for @appearanceNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Values received at appearance, not continuously updated.'**
+  String get appearanceNotice;
+
+  /// No description provided for @appearanceBuffs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 buffs} =1{1 buff} other{{count} buffs}}'**
+  String appearanceBuffs(int count);
+
+  /// No description provided for @appearanceBuffsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'— buffs'**
+  String get appearanceBuffsUnknown;
+
+  /// No description provided for @appearanceBuffsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buffs only at appearance, excluding debuffs and passives. — if the list or an effect type is unknown.'**
+  String get appearanceBuffsNotice;
+
+  /// No description provided for @appearanceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get appearanceUnknown;
+
+  /// No description provided for @appearanceCp.
+  ///
+  /// In en, this message translates to:
+  /// **'CP {value}'**
+  String appearanceCp(String value);
+
+  /// No description provided for @appearanceGs.
+  ///
+  /// In en, this message translates to:
+  /// **'GS {value}'**
+  String appearanceGs(String value);
+
+  /// No description provided for @appearanceHp.
+  ///
+  /// In en, this message translates to:
+  /// **'HP {value}'**
+  String appearanceHp(String value);
+
+  /// No description provided for @appearanceHpPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Received HP: {current} / {maximum}'**
+  String appearanceHpPair(String current, String maximum);
+
+  /// No description provided for @appearanceHpAboveMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Received HP exceeds the received maximum; raw ratio is not capped.'**
+  String get appearanceHpAboveMax;
+
+  /// No description provided for @appearanceRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank: {name}'**
+  String appearanceRank(String name);
+
+  /// No description provided for @appearanceLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level: {value}'**
+  String appearanceLevel(String value);
+
+  /// No description provided for @appearanceConquerorLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Conqueror level: {value}'**
+  String appearanceConquerorLevel(String value);
+
+  /// No description provided for @appearanceGuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Guild: {name}'**
+  String appearanceGuild(String name);
+
+  /// No description provided for @appearancePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Received position: X {x} · Y {y} · Z {z}'**
+  String appearancePosition(String x, String y, String z);
+
+  /// Exact grade names from the reviewed Aion2pedia catalogue; external labels, not packet strings.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, g1{Supreme Commander} g2{Commander} g3{Marshal} g4{General} g5{5-Star Officer} g6{4-Star Officer} g7{3-Star Officer} g8{2-Star Officer} g9{1-Star Officer} g10{First-Class Soldier} g11{Second-Class Soldier} g12{Third-Class Soldier} g13{Fourth-Class Soldier} g14{Fifth-Class Soldier} g15{Sixth-Class Soldier} g16{Seventh-Class Soldier} g17{Eighth-Class Soldier} g18{Ninth-Class Soldier} g19{Trainee} other{Unknown rank}}'**
+  String appearanceRankName(String grade);
+
+  /// No description provided for @viewMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Display mode'**
+  String get viewMode;
+
+  /// No description provided for @viewFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm'**
+  String get viewFarm;
+
+  /// No description provided for @viewRaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Raid'**
+  String get viewRaid;
+
+  /// No description provided for @viewWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get viewWatch;
+
+  /// No description provided for @viewExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show player cards'**
+  String get viewExpand;
+
+  /// No description provided for @viewModeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resize the window. Try again.'**
+  String get viewModeError;
+
+  /// No description provided for @displayedPlayersCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} displayed'**
+  String displayedPlayersCompact(int count);
+
+  /// No description provided for @trackedPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tracked'**
+  String trackedPlayers(int count);
+
+  /// No description provided for @compactObservationNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby contacts received, not a zone census. Newest detections first; an empty list does not mean the area is empty.'**
+  String get compactObservationNotice;
+
+  /// No description provided for @viewInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'About tracked contacts'**
+  String get viewInformation;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
