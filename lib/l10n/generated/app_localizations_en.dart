@@ -154,4 +154,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String groupCount(int count, int limit) {
     return '$count/$limit';
   }
+
+  @override
+  String muteFactionSound(String faction) {
+    return 'Mute $faction sound';
+  }
+
+  @override
+  String enableFactionSound(String faction) {
+    return 'Enable $faction sound';
+  }
+
+  @override
+  String factionSound(String faction) {
+    return '$faction sound';
+  }
+
+  @override
+  String get soundEnabled => 'Enabled';
+
+  @override
+  String get soundDisabled => 'Disabled';
 }

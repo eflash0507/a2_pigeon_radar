@@ -17,6 +17,182 @@ import 'radar_repository_test.dart' show TestRadarSource, testPlayer;
 void main() {
   group('RadarPage', () {
     for (final locale in ['fr', 'en']) {
+      for (final ownFaction in [1, 2]) {
+        testWidgets(
+          'should control faction sounds independently in $locale with own faction $ownFaction',
+          (tester) async {
+            tester.view.physicalSize = const Size(390, 600);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+            final semantics = tester.ensureSemantics();
+            try {
+              final source = TestRadarSource();
+              final repository = RadarRepository(source);
+              await tester.pumpWidget(
+                ProviderScope(
+                  overrides: [
+                    radarRepositoryProvider.overrideWithValue(repository),
+                    declaredOwnFactionProvider.overrideWithValue(ownFaction),
+                  ],
+                  child: RadarApp(locale: Locale(locale)),
+                ),
+              );
+              await tester.pumpAndSettle();
+              final ely = find.byKey(const ValueKey('faction-sound-1'));
+              final asmo = find.byKey(const ValueKey('faction-sound-2'));
+              for (final code in [1, 2]) {
+                final button = find.byKey(ValueKey('faction-sound-$code'));
+                final group = code == ownFaction ? 'own' : 'opposing';
+                final count = find.byKey(ValueKey('faction-count-$group'));
+                final marker = find.byKey(ValueKey('faction-title-$group'));
+                expect(tester.getSize(button), const Size.square(28));
+                expect(tester.getSize(marker), const Size.square(28));
+                expect(
+                  tester.getTopLeft(button).dy,
+                  tester.getTopLeft(marker).dy,
+                );
+                expect(
+                  tester.getTopRight(button).dx,
+                  tester.getTopLeft(count).dx,
+                );
+                final icon = tester.widget<Icon>(
+                  find.descendant(of: button, matching: find.byType(Icon)),
+                );
+                expect(icon.icon, Icons.volume_up);
+                expect(icon.size, 20);
+              }
+              final elySemantics = find.byKey(
+                const ValueKey('faction-sound-semantics-1'),
+              );
+              expect(
+                tester.getSemantics(elySemantics),
+                matchesSemantics(
+                  label: locale == 'fr' ? 'Son Ely' : 'Ely sound',
+                  value: locale == 'fr' ? 'Activé' : 'Enabled',
+                  isButton: true,
+                  hasEnabledState: true,
+                  isEnabled: true,
+                  hasToggledState: true,
+                  isToggled: true,
+                  hasTapAction: true,
+                ),
+              );
+              expect(
+                find.byTooltip(
+                  locale == 'fr' ? 'Couper le son Ely' : 'Mute Ely sound',
+                ),
+                findsOneWidget,
+              );
+              await tester.tap(ely);
+              await tester.pumpAndSettle();
+              expect(repository.current.elySoundEnabled, isFalse);
+              expect(repository.current.asmoSoundEnabled, isTrue);
+              expect(source.commands.last, {
+                'command': 'sound_settings',
+                'elyEnabled': false,
+                'asmoEnabled': true,
+              });
+              expect(
+                find.byTooltip(
+                  locale == 'fr' ? 'Activer le son Ely' : 'Enable Ely sound',
+                ),
+                findsOneWidget,
+              );
+              expect(
+                tester.getSemantics(elySemantics).value,
+                locale == 'fr' ? 'Désactivé' : 'Disabled',
+              );
+              expect(
+                tester
+                    .widget<Icon>(
+                      find.descendant(of: ely, matching: find.byType(Icon)),
+                    )
+                    .icon,
+                Icons.volume_off,
+              );
+              await tester.tap(asmo);
+              await tester.pumpAndSettle();
+              expect(repository.current.elySoundEnabled, isFalse);
+              expect(repository.current.asmoSoundEnabled, isFalse);
+              await tester.tap(ely);
+              await tester.pumpAndSettle();
+              expect(repository.current.elySoundEnabled, isTrue);
+              expect(repository.current.asmoSoundEnabled, isFalse);
+              expect(tester.takeException(), isNull);
+              await tester.pumpWidget(const SizedBox.shrink());
+              await tester.runAsync(repository.shutdown);
+            } finally {
+              semantics.dispose();
+            }
+          },
+        );
+      }
+    }
+
+    testWidgets(
+      'should wait for sound acknowledgement without changing contacts',
+      (tester) async {
+        final source = TestRadarSource()..acknowledgeSoundSettings = false;
+        final repository = RadarRepository(source);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [radarRepositoryProvider.overrideWithValue(repository)],
+            child: const RadarApp(locale: Locale('fr')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (final code in [1, 2]) {
+          expect(
+            tester
+                .widget<IconButton>(find.byKey(ValueKey('faction-sound-$code')))
+                .onPressed,
+            isNull,
+          );
+        }
+        source.emit({
+          'type': 'sound_settings',
+          'elyEnabled': true,
+          'asmoEnabled': true,
+        });
+        await tester.pumpAndSettle();
+        source.acknowledgeSoundSettings = true;
+        await repository.start();
+        source.snapshot(1, [testPlayer()]);
+        await tester.pumpAndSettle();
+        source.acknowledgeSoundSettings = false;
+        final ely = find.byKey(const ValueKey('faction-sound-1'));
+        final asmo = find.byKey(const ValueKey('faction-sound-2'));
+        final commandsBefore = source.commands.length;
+        await tester.tap(ely);
+        await tester.pump();
+        expect(repository.current.soundSettingsPending, isTrue);
+        expect(repository.current.elySoundEnabled, isTrue);
+        expect(tester.widget<IconButton>(ely).onPressed, isNull);
+        expect(tester.widget<IconButton>(asmo).onPressed, isNull);
+        expect(find.byTooltip('Couper le son Ely'), findsOneWidget);
+        await tester.tap(asmo);
+        await tester.pump();
+        expect(source.commands.length, commandsBefore + 1);
+        expect(find.text('Петоводка'), findsOneWidget);
+        source.emit({
+          'type': 'sound_settings',
+          'elyEnabled': false,
+          'asmoEnabled': true,
+        });
+        await tester.pumpAndSettle();
+        expect(repository.current.soundSettingsPending, isFalse);
+        expect(repository.current.elySoundEnabled, isFalse);
+        expect(tester.widget<IconButton>(ely).onPressed, isNotNull);
+        expect(tester.widget<IconButton>(asmo).onPressed, isNotNull);
+        expect(find.text('Петоводка'), findsOneWidget);
+        expect(find.text('1 joueur affiché'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.runAsync(repository.shutdown);
+      },
+    );
+
+    for (final locale in ['fr', 'en']) {
       testWidgets(
         'should show two localized groups and twenty ordered rows in $locale',
         (tester) async {
@@ -213,6 +389,14 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Петоводка'), findsNothing);
+        for (final code in [1, 2]) {
+          expect(
+            tester
+                .widget<IconButton>(find.byKey(ValueKey('faction-sound-$code')))
+                .onPressed,
+            isNull,
+          );
+        }
         await tester.tap(find.byKey(const ValueKey('retry')));
         await tester.pumpAndSettle();
         expect(find.text('Ready'), findsOneWidget);
@@ -398,8 +582,21 @@ void main() {
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,
             );
-            final preview = File('build/previews/branding_populated.png');
+            final preview = File('build/previews/sound_controls_populated.png');
             await preview.parent.create(recursive: true);
+            await preview.writeAsBytes(bytes!.buffer.asUint8List());
+            image.dispose();
+          });
+          await tester.tap(find.byKey(const ValueKey('faction-sound-1')));
+          await tester.pumpAndSettle();
+          expect(repository.current.elySoundEnabled, isFalse);
+          expect(repository.current.asmoSoundEnabled, isTrue);
+          await tester.runAsync(() async {
+            final image = await boundary.toImage();
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
+            final preview = File('build/previews/sound_controls_ely_muted.png');
             await preview.writeAsBytes(bytes!.buffer.asUint8List());
             image.dispose();
           });

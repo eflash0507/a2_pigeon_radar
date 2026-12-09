@@ -7,8 +7,19 @@ import '../atoms/faction_marker.dart';
 import '../molecules/player_row.dart';
 
 class PlayerList extends StatelessWidget {
-  const PlayerList({super.key, required this.groups});
+  const PlayerList({
+    super.key,
+    required this.groups,
+    required this.elySoundEnabled,
+    required this.asmoSoundEnabled,
+    required this.canChangeSound,
+    required this.onFactionSoundChanged,
+  });
   final RadarGroupedList groups;
+  final bool elySoundEnabled;
+  final bool asmoSoundEnabled;
+  final bool canChangeSound;
+  final void Function(int factionCode, bool enabled) onFactionSoundChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +73,7 @@ class PlayerList extends StatelessWidget {
                   label: title,
                 ),
                 const Spacer(),
+                _soundButton(context, factionCode),
                 Text(
                   l10n.groupCount(
                     players.length,
@@ -101,6 +113,52 @@ class PlayerList extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _soundButton(BuildContext context, int factionCode) {
+    final l10n = AppLocalizations.of(context);
+    final faction = factionCode == 1 ? l10n.factionElyos : l10n.factionAsmodian;
+    final enabled = factionCode == 1 ? elySoundEnabled : asmoSoundEnabled;
+    final VoidCallback? onPressed =
+        canChangeSound
+            ? () => onFactionSoundChanged(factionCode, !enabled)
+            : null;
+    return Tooltip(
+      message:
+          enabled
+              ? l10n.muteFactionSound(faction)
+              : l10n.enableFactionSound(faction),
+      excludeFromSemantics: true,
+      child: Semantics(
+        key: ValueKey('faction-sound-semantics-$factionCode'),
+        label: l10n.factionSound(faction),
+        value: enabled ? l10n.soundEnabled : l10n.soundDisabled,
+        button: true,
+        enabled: canChangeSound,
+        toggled: enabled,
+        onTap: onPressed,
+        child: ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: 28,
+            child: IconButton(
+              key: ValueKey('faction-sound-$factionCode'),
+              onPressed: onPressed,
+              icon: Icon(
+                enabled ? Icons.volume_up : Icons.volume_off,
+                size: 20,
+              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(28),
+                maximumSize: const Size.square(28),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

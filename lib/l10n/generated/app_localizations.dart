@@ -358,6 +358,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}/{limit}'**
   String groupCount(int count, int limit);
+
+  /// No description provided for @muteFactionSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute {faction} sound'**
+  String muteFactionSound(String faction);
+
+  /// No description provided for @enableFactionSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {faction} sound'**
+  String enableFactionSound(String faction);
+
+  /// No description provided for @factionSound.
+  ///
+  /// In en, this message translates to:
+  /// **'{faction} sound'**
+  String factionSound(String faction);
+
+  /// No description provided for @soundEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get soundEnabled;
+
+  /// No description provided for @soundDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get soundDisabled;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

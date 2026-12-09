@@ -19,8 +19,10 @@
 AppId={{7D760CFB-3C01-4C5B-BE2F-B0186403F507}
 AppName=A2 pigeon radar
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=Eflash Solution
 DefaultDirName={autopf}\A2 pigeon radar
+UsePreviousAppDir=yes
 DefaultGroupName=A2 pigeon radar
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin

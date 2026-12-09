@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.5.0",
+  "contract_version": "1.5.1",
   "contract_type": "descriptive_offline_decoder_contract_not_executable_schema",
-  "checked_on": "2026-12-08",
+  "checked_on": "2026-12-09",
   "language": "en",
   "personal_fixture_data_included": false,
   "scope": {
@@ -216,6 +216,36 @@
       "path": "references/A2Core.reference.json",
       "commit": "2b5f72c141da5f123fafa9734750bbab57a11929",
       "kind": "pinned_community_catalogue_not_current_game_rules"
+    },
+    "flow_own_identity_masks": {
+      "url": "https://github.com/cloris-chan/Aion2Flow/blob/4c86d54ea993a2f9cdee1b0a23cef2ca7f72c228/src/Aion2Flow.Protocol/Packets/Packet3336NicknameParser.cs",
+      "commit": "4c86d54ea993a2f9cdee1b0a23cef2ca7f72c228",
+      "source_date": "2026-12-02",
+      "checked_on": "2026-12-09",
+      "sha256": "fdad8ae70c26e65a797d3f67b46ca281664b76c618c0e13ae6072c78a231a4ef",
+      "relevant_lines": [
+        12,
+        13,
+        35,
+        43
+      ],
+      "kind": "community_parser_prefix_correlated_with_local_wire_samples",
+      "scope": "Only explicit reviewed description masks and sequential name/class/direct-race prefix. No preamble scanning, server-ID faction fallback or suffix semantics adopted. No universal client/region guarantee."
+    },
+    "flow_player_identity_masks": {
+      "url": "https://github.com/cloris-chan/Aion2Flow/blob/4c86d54ea993a2f9cdee1b0a23cef2ca7f72c228/src/Aion2Flow.Protocol/Packets/Packet4536PcMetadataParser.cs",
+      "commit": "4c86d54ea993a2f9cdee1b0a23cef2ca7f72c228",
+      "source_date": "2026-12-02",
+      "checked_on": "2026-12-09",
+      "sha256": "644639ed14a772d59d6385f2b8b6862d4d369523afb57eaad99098a33d80f5f3",
+      "relevant_lines": [
+        39,
+        46,
+        52,
+        60
+      ],
+      "kind": "community_parser_prefix_correlated_with_local_wire_samples",
+      "scope": "Only explicit reviewed description masks and sequential name/class/direct-race prefix. No preamble scanning, server-ID faction fallback or suffix semantics adopted. No universal client/region guarantee."
     }
   },
   "implementation_snapshot": [
@@ -257,7 +287,7 @@
     },
     {
       "module": "outils/aion_identity_extensions.py",
-      "sha256": "ec86ae8173d4b628b6474580049a4eb8bcaa99b338ebceb0e031007809a3269a"
+      "sha256": "e1be92c01f80d2c0ea0d9f6665cf18b362306d8f5c60effadbe1144c0a57ef34"
     },
     {
       "module": "outils/aion_action_variants.py",
@@ -2476,7 +2506,7 @@
       "variants": [
         {
           "opcode": "33 36",
-          "require": "mask2_raw == 0x37 and valid base prefix",
+          "require": "mask2_raw in {0x37,0x3F} and valid base prefix",
           "fields": [
             {
               "field": "faction_code_raw",
@@ -2484,11 +2514,16 @@
               "alias_of": "unknown_byte_after_class_raw",
               "consumes_additional_bytes": false
             }
-          ]
+          ],
+          "accepted_mask2_raw": [
+            55,
+            63
+          ],
+          "mask_source_ref": "flow_own_identity_masks"
         },
         {
           "opcode": "45 36",
-          "require": "mask2_raw == 0x07 and two bytes available after base class field",
+          "require": "mask2_raw in {0x07,0x17} and two bytes available after base class field",
           "sequential_fields": [
             {
               "field": "faction_code_raw",
@@ -2502,7 +2537,12 @@
               "offset": "cursor",
               "evidence_class": "decoded_raw"
             }
-          ]
+          ],
+          "accepted_mask2_raw": [
+            7,
+            23
+          ],
+          "mask_source_ref": "flow_player_identity_masks"
         }
       ],
       "derived_fields": {
@@ -2514,13 +2554,19 @@
         "Unknown masks or truncated extension retain the trusted legacy prefix without faction.",
         "Race is distinct from gender, guild emblem, team, hostility and relationship flags.",
         "Never infer a race from server number, actor skill, combat, group membership or another entity.",
-        "Remaining appearance tail remains partial; own gender is not part of this minimal extension."
+        "Remaining appearance tail remains partial; own gender is not part of this minimal extension.",
+        "Own0x3F and other0x17 preserve only the reviewed identity prefix. Additional mask bits are not interpreted as hostility or PVP mode.",
+        "All original input bytes and mask values are preserved. No rewriting an input mask to an older value.",
+        "Own suffix after level and other suffix after gender remain raw. In particular a new post-gender byte is not used to shift or decode position.",
+        "The exact0x37/0x07 output metadata and fields remain compatible with archived1.5.0; only the additional variants receive new Flow provenance."
       ],
       "sources": [
         "a2core_native_world",
         "a2core_native_player",
         "a2core_struct_names",
-        "flow_faction_mapper"
+        "flow_faction_mapper",
+        "flow_own_identity_masks",
+        "flow_player_identity_masks"
       ]
     },
     "resource_groups": {
@@ -4255,7 +4301,8 @@
         "a2core_native_world",
         "a2core_native_player",
         "a2core_struct_names",
-        "flow_faction_mapper"
+        "flow_faction_mapper",
+        "flow_own_identity_masks"
       ],
       "schema_scope": "community_documentation",
       "limitations": []
@@ -4464,7 +4511,8 @@
         "a2core_native_world",
         "a2core_native_player",
         "a2core_struct_names",
-        "flow_faction_mapper"
+        "flow_faction_mapper",
+        "flow_player_identity_masks"
       ],
       "schema_scope": "community_documentation",
       "limitations": []
@@ -4687,7 +4735,7 @@
       "user": "user_declared"
     },
     "zone_reset_limit": "LOC-01 confirms a server map context but does not reset or merge entity epochs. Within-stream ID reuse still requires an externally established session boundary; conflicting own identities quarantine binding.",
-    "faction_policy": "Project race u8 only from reviewed33 36/45 36 prefixes with exact spans; labels are community enums; unknown codes preserve raw value and null label. No automatic enemy classification, guild/parent propagation or cross-stream inheritance.",
+    "faction_policy": "Project race u8 only from reviewed33 36 masks0x37/0x3F and45 36 masks0x07/0x17 with exact spans; labels are community enums; unknown codes preserve raw value and null label. No automatic enemy classification, guild/parent propagation or cross-stream inheritance.",
     "relative_movement_policy": "1D37/2037 delta and velocity stay in raw_record.decoded.fields; never replace an absolute position. Repeated absolute fixes all retained.",
     "logic_revision_policy": "This changes normalized output. Start a new replay with new input/code/contract hashes; never resume an old checkpoint across logic changes.",
     "structured_domain_policy": "Inventory, achievements, ranking identities, pets, quests and skins remain typed connection-scoped records in the raw journal and domain map. No new automatic character/account assignment or combat-state projection is introduced. Location transition fields are additionally projected through the explicit LOC-01 rule; other domain ownership limits remain unchanged.",
@@ -4734,7 +4782,10 @@
     "Inventory/success/quest/ranking/pet identifiers cannot supply faction, CP, GS, position or self binding.",
     "Target21 alone, instance stage alone, mismatched maps, stale own appearance, missing binding and cross-stream evidence cannot confirm current map.",
     "Catalogue metadata has exact ID lookup, file hash and JSON pointer; no localized label guessed.",
-    "Target XYZ does not increase entity position occurrence counts; raw captures and historical archives remain unchanged."
+    "Target XYZ does not increase entity position occurrence counts; raw captures and historical archives remain unchanged.",
+    "Identity mask allowlists are exact:33 36 accepts0x37/0x3F;45 36 accepts0x07/0x17. Every other mask remains unvalidated.",
+    "New identity variants preserve source bytes, dynamic name/entity offsets and raw suffix; truncated or invalid UTF8 prefixes never expose a validated faction.",
+    "Old identity variant envelopes are exactly equal to archived1.5.0, including provenance metadata."
   ],
   "changelog": [
     {
@@ -4799,6 +4850,16 @@
         "Decode21 36,01 40,02 40 and00 61 with typed spans; quarantine unknown variable branches.",
         "LOC-01 separates target and server-confirmed current context with explicit evidence chain; instance state remains separate.",
         "Add pinned catalogue technical-name/base-map metadata and independent validation; preserve client/UI and epoch limits."
+      ]
+    },
+    {
+      "version": "1.5.1",
+      "date": "2026-12-09",
+      "changes": [
+        "Archive exact1.5.0 protocol, pipeline and identity reader before extending the reviewed identity masks.",
+        "Admit own0x3F and other0x17 only for the existing sequential identity prefix, corroborated by the pinned Flow parser and local wire evidence.",
+        "Preserve old identity envelopes, raw masks and suffixes; do not infer extra-bit semantics, hostility or new position offsets.",
+        "Validate exact allowlists, malformed/truncated prefixes, original-mask regression and the new capture evidence."
       ]
     }
   ],

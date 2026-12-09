@@ -90,6 +90,205 @@ class ServiceTests(unittest.TestCase):
         ])
         self.assertEqual(len(self.service.roster.snapshot()), 2)
 
+    def test_sound_settings_ack_is_idempotent_and_defaults_remain_enabled(self):
+        command = {'command': 'sound_settings', 'elyEnabled': True, 'asmoEnabled': True}
+        for _ in range(2):
+            self.service.command(command)
+            self.assertEqual(self.messages[-1], {
+                'type': 'sound_settings', 'elyEnabled': True, 'asmoEnabled': True,
+            })
+        self.assertEqual(self.sounds, [])
+        self.assertEqual(len([m for m in self.messages if m['type'] == 'sound_settings']), 2)
+        self.record_event(self.contact(1, 1))
+        self.record_event(self.contact(2, 2))
+        self.assertEqual(self.sounds, [
+            (ALERT_SOUNDS[1], ALERT_FLAGS), (ALERT_SOUNDS[2], ALERT_FLAGS),
+        ])
+
+    def test_sound_settings_four_modes_preserve_all_admissions(self):
+        for index, (ely, asmo) in enumerate(((True, True), (False, True), (True, False), (False, False))):
+            with self.subTest(ely=ely, asmo=asmo):
+                self.service.command({'command': 'sound_settings', 'elyEnabled': ely, 'asmoEnabled': asmo})
+                self.sounds.clear()  # A previous mode may have cancelled its last sound.
+                self.record_event(self.contact(index * 2 + 1, 1))
+                self.record_event(self.contact(index * 2 + 2, 2))
+                expected = [(ALERT_SOUNDS[faction], ALERT_FLAGS)
+                            for faction, enabled in ((1, ely), (2, asmo)) if enabled]
+                self.assertEqual(self.sounds, expected)
+                self.assertEqual(len(self.service.roster.snapshot()), (index + 1) * 2)
+
+    def test_direct_sound_helper_tracks_faction_and_obeys_muting(self):
+        self.assertTrue(self.service._sound(ALERT_SOUNDS[1], ALERT_FLAGS))
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.assertFalse(self.service._sound(ALERT_SOUNDS[1], ALERT_FLAGS))
+        self.assertTrue(self.service._sound(ALERT_SOUNDS[2], ALERT_FLAGS))
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.assertEqual(self.sounds, [
+            (ALERT_SOUNDS[1], ALERT_FLAGS), (None, 0), (ALERT_SOUNDS[2], ALERT_FLAGS),
+        ])
+
+    def test_mute_only_cancels_the_matching_last_successful_sound_before_ack(self):
+        order = []
+        self.service.play_sound = lambda sound, flags: order.append(('sound', sound, flags))
+        self.service.emit = lambda message: order.append(('message', message))
+        self.record_event(self.contact(1, 1))
+        order.clear()
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.assertEqual(order, [
+            ('sound', None, 0),
+            ('message', {'type': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True}),
+        ])
+        order.clear()
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.assertEqual(len(order), 1)  # Idempotent ack; no repeated cancellation.
+        self.record_event(self.contact(2, 2))
+        order.clear()
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.assertEqual(order, [
+            ('message', {'type': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True}),
+        ])
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': False})
+        self.assertEqual(order[-2:], [
+            ('sound', None, 0),
+            ('message', {'type': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': False}),
+        ])
+        self.assertEqual(len(self.service.roster.snapshot()), 2)
+
+    def test_unmute_has_no_catchup_and_only_a_new_admission_can_alert(self):
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.record_event(self.contact(1, 1))
+        self.service.command({'command': 'sound_settings', 'elyEnabled': True, 'asmoEnabled': True})
+        self.record_event(self.contact(1, 1))
+        self.assertEqual(self.sounds, [])
+        self.assertTrue(self.service.roster.contains('a', 1))
+        self.record_event({'type': 'remove', 'entityId': 1})
+        self.record_event(self.contact(1, 1))
+        self.assertEqual(self.sounds, [(ALERT_SOUNDS[1], ALERT_FLAGS)])
+
+    def test_invalid_sound_settings_never_apply_a_partial_change_or_ack(self):
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.messages.clear()
+        for values in (
+            {'elyEnabled': True}, {'asmoEnabled': False},
+            {'elyEnabled': True, 'asmoEnabled': 0},
+            {'elyEnabled': 1, 'asmoEnabled': False},
+            {'elyEnabled': 'false', 'asmoEnabled': False},
+            {'elyEnabled': None, 'asmoEnabled': False},
+            {'elyEnabled': [], 'asmoEnabled': False},
+        ):
+            self.service.command({'command': 'sound_settings', **values})
+        self.assertEqual(self.service._sound_enabled, {1: False, 2: True})
+        self.assertFalse(any(m['type'] == 'sound_settings' for m in self.messages))
+        self.assertTrue(any(m.get('code') == 'invalid_command' for m in self.messages))
+        self.record_event(self.contact(1, 1))
+        self.record_event(self.contact(2, 2))
+        self.assertEqual(self.sounds, [(ALERT_SOUNDS[2], ALERT_FLAGS)])
+
+    def test_sound_settings_survive_resets_stop_and_start(self):
+        self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.service._reset('missing', 'tcp_reset')
+        self.record_event({'type': 'self', 'entityId': 99})
+        self.service.stop()
+        self.service.start('test-device')
+        self.assertEqual(self.service._sound_enabled, {1: False, 2: True})
+        self.record_event(self.contact(1, 1))
+        self.record_event(self.contact(2, 2))
+        self.assertEqual([call for call in self.sounds if call[0] is not None], [
+            (ALERT_SOUNDS[2], ALERT_FLAGS),
+        ])
+
+    def test_failed_launch_does_not_replace_the_last_successful_faction(self):
+        calls = []
+
+        def selective_failure(sound, flags):
+            calls.append((sound, flags))
+            if sound == ALERT_SOUNDS[2]:
+                raise RuntimeError('simulated unavailable audio')
+
+        self.service.play_sound = selective_failure
+        with redirect_stderr(io.StringIO()) as diagnostic:
+            self.record_event(self.contact(1, 1))
+            self.record_event(self.contact(2, 2))
+            self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        self.assertEqual(calls, [
+            (ALERT_SOUNDS[1], ALERT_FLAGS), (ALERT_SOUNDS[2], ALERT_FLAGS), (None, 0),
+        ])
+        self.assertEqual(diagnostic.getvalue(), 'radar: audio output unavailable\n')
+        self.assertFalse(any(m.get('status') == 'error' for m in self.messages))
+        self.assertEqual(len(self.service.roster.snapshot()), 2)
+
+    def test_mute_waits_for_inflight_launch_then_cancels_before_ack(self):
+        entered = threading.Event()
+        release = threading.Event()
+        mute_started = threading.Event()
+        order = []
+        timeouts = []
+
+        def blocked_audio(sound, flags):
+            order.append(('sound', sound, flags))
+            if sound is not None:
+                entered.set()
+                if not release.wait(2):
+                    timeouts.append('audio release')
+
+        def emit(message):
+            if message['type'] == 'sound_settings':
+                order.append(('ack', message))
+
+        def mute():
+            mute_started.set()
+            self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+
+        self.service.play_sound = blocked_audio
+        self.service.emit = emit
+        arrival = threading.Thread(target=lambda: self.record_event(self.contact(1, 1)), daemon=True)
+        muting = threading.Thread(target=mute, daemon=True)
+        try:
+            arrival.start()
+            self.assertTrue(entered.wait(1))
+            muting.start()
+            self.assertTrue(mute_started.wait(1))
+            self.assertEqual(order, [('sound', ALERT_SOUNDS[1], ALERT_FLAGS)])
+        finally:
+            release.set()
+            arrival.join(2)
+            if muting.ident is not None:
+                muting.join(2)
+        self.assertFalse(arrival.is_alive())
+        self.assertFalse(muting.is_alive())
+        self.assertEqual(timeouts, [])
+        self.assertEqual(order, [
+            ('sound', ALERT_SOUNDS[1], ALERT_FLAGS), ('sound', None, 0),
+            ('ack', {'type': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True}),
+        ])
+
+    def test_mute_before_pending_alert_prevents_its_launch(self):
+        admitted = threading.Event()
+        release = threading.Event()
+        timeouts = []
+
+        def emit(message):
+            self.messages.append(message)
+            if message['type'] == 'snapshot' and message['players']:
+                admitted.set()
+                if not release.wait(2):
+                    timeouts.append('snapshot release')
+
+        self.service.emit = emit
+        arrival = threading.Thread(target=lambda: self.record_event(self.contact(1, 1)), daemon=True)
+        try:
+            arrival.start()
+            self.assertTrue(admitted.wait(1))
+            self.service.command({'command': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+            self.assertEqual(self.messages[-1]['type'], 'sound_settings')
+        finally:
+            release.set()
+            arrival.join(2)
+        self.assertFalse(arrival.is_alive())
+        self.assertEqual(timeouts, [])
+        self.assertEqual(self.sounds, [])
+        self.assertTrue(self.service.roster.contains('a', 1))
+
     def test_faction_paths_are_distinct_absolute_files_with_no_alias_fallback(self):
         directory = Path(__file__).resolve().parents[1] / 'sounds'
         self.assertEqual(ALERT_SOUNDS, {
@@ -245,6 +444,29 @@ class ServiceTests(unittest.TestCase):
         self.assertTrue(self.service.roster.contains('b', 2))
         self.assertEqual(self.messages[-1]['code'], 'protocol_error')
 
+    def test_reviewed_identity_variants_keep_self_excluded_and_capture_valid(self):
+        def body(entity, faction, own=False, name='Contact'):
+            encoded = name.encode('utf8')
+            prefix = bytes([entity]) + struct.pack('<I', 0)
+            prefix += bytes([0x3f if own else 0x17, len(encoded)]) + encoded
+            if own:
+                return prefix + struct.pack('<HIBI', 2312, 24, faction, 45)
+            return prefix + struct.pack('<IBB', 24, faction, 1) + b'\x02raw-tail'
+
+        self.service._record('a', '33 36', body(33, 2, own=True), 0)
+        self.service._record('a', '45 36', body(33, 2), 1)
+        self.service._record('a', '45 36', body(34, 1), 2)
+        self.service._record('a', '45 36', body(35, 2), 3)
+        self.service._record('a', '45 36', body(34, 1, name='Updated'), 4)
+        contacts = self.service.roster.snapshot()
+        self.assertEqual({p['entityId']: p['factionCode'] for p in contacts}, {34: 1, 35: 2})
+        self.assertEqual(self.sounds, [
+            (None, 0), (ALERT_SOUNDS[1], ALERT_FLAGS), (ALERT_SOUNDS[2], ALERT_FLAGS),
+        ])
+        self.assertFalse(any(m.get('status') == 'error' for m in self.messages))
+        self.service._record('a', '47 36', bytes([34, 1, 0]), 5)
+        self.assertEqual([p['entityId'] for p in self.service.roster.snapshot()], [35])
+
     def test_capture_failure_cancels_audio_and_preserves_error_reporting(self):
         class BrokenNpcap(FakeNpcap):
             def open_live(self, device):
@@ -264,6 +486,8 @@ class ServiceTests(unittest.TestCase):
 
         class CompletingWorker:
             def join(worker, timeout):
+                self.assertTrue(service._audio_lock.acquire(blocking=False))
+                service._audio_lock.release()
                 order.append(('join', timeout))
                 # Simulate the worker completing one final callback during join.
                 self.record_event(self.contact(2))
@@ -338,9 +562,18 @@ class ServiceTests(unittest.TestCase):
         with pump.condition:
             self.assertEqual(len(pump.pending), 1)
             self.assertEqual(pump.pending['snapshot']['revision'], 499)
+        pump.send({'type': 'interfaces', 'adapters': []})
+        pump.send({'type': 'status', 'status': 'capturing'})
+        pump.send({'type': 'sound_settings', 'elyEnabled': False, 'asmoEnabled': True})
+        pump.send({'type': 'sound_settings', 'elyEnabled': True, 'asmoEnabled': False})
+        with pump.condition:
+            self.assertEqual(len(pump.pending), 4)
+            self.assertEqual(pump.pending['sound_settings']['elyEnabled'], True)
+            self.assertEqual(pump.pending['sound_settings']['asmoEnabled'], False)
         gate.set()
         pump.close()
         self.assertIn('"revision":499', stream.getvalue())
+        self.assertIn('"type":"sound_settings","elyEnabled":true,"asmoEnabled":false', stream.getvalue())
         self.assertFalse(pump.thread.is_alive())
 
 

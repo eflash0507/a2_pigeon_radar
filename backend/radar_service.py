@@ -86,6 +86,9 @@ class RadarService:
         self.pipeline_factory = pipeline_factory
         self.play_sound = play_sound
         self._audio_error_reported = False
+        self._audio_lock = threading.Lock()
+        self._sound_enabled = {1: True, 2: True}
+        self._last_sound_faction = None
         self.roster = PlayerRoster()
         self.stop_event = threading.Event()
         self.worker = None
@@ -162,8 +165,21 @@ class RadarService:
         self.worker.start()
 
     def _sound(self, sound, flags):
+        # All Windows audio calls share this lock with preference changes.
+        with self._audio_lock:
+            faction = next((code for code, path in ALERT_SOUNDS.items() if sound == path), None)
+            if faction is not None and (self.stop_event.is_set() or not self._sound_enabled[faction]):
+                return False
+            return self._sound_locked(sound, flags, faction)
+
+    def _sound_locked(self, sound, flags, faction=None):
+        """Caller holds _audio_lock; failure never escapes into protocol handling."""
         try:
             self.play_sound(sound, flags)
+            # Last accepted launch only: no claim about physical audibility or
+            # a completion callback. A cancellation/unrelated sound clears it.
+            self._last_sound_faction = faction
+            return True
         except Exception:
             # Audio failure never escapes into protocol handling or clears players.
             if not self._audio_error_reported:
@@ -172,6 +188,22 @@ class RadarService:
                     print('radar: audio output unavailable', file=sys.stderr, flush=True)
                 except Exception:
                     pass
+            return False
+
+    def set_sound_settings(self, ely_enabled, asmo_enabled):
+        if type(ely_enabled) is not bool or type(asmo_enabled) is not bool:
+            self.status('error', 'invalid_command')
+            return False
+        with self._audio_lock:
+            self._sound_enabled = {1: ely_enabled, 2: asmo_enabled}
+            current = self._last_sound_faction
+            if current is not None and not self._sound_enabled[current]:
+                self._sound_locked(None, 0)
+            # Acknowledgement follows the complete update and any cancellation.
+            # Only future admissions consult these values; never replay a roster.
+            self.emit({'type': 'sound_settings', 'elyEnabled': ely_enabled,
+                       'asmoEnabled': asmo_enabled})
+        return True
 
     def _record(self, flow, opcode, body, timestamp):
         should_alert = False
@@ -204,7 +236,7 @@ class RadarService:
         # coalescence can erase a short-lived addition from the visible list.
         if invalidate_sound:
             self._sound(None, 0)
-        elif should_alert and not self.stop_event.is_set():
+        elif should_alert:
             self._sound(ALERT_SOUNDS[event['factionCode']], ALERT_FLAGS)
 
     def _reset(self, flow, reason):
@@ -276,6 +308,8 @@ class RadarService:
         command = value.get('command')
         if command == 'interfaces':
             self.interfaces()
+        elif command == 'sound_settings':
+            self.set_sound_settings(value.get('elyEnabled'), value.get('asmoEnabled'))
         elif command == 'start':
             self.start(value.get('device'))
         elif command == 'stop':

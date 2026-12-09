@@ -1,6 +1,6 @@
 """Small presence adapter over pinned, unmodified Aion2 readers.
 
-47 36 is a beta-local extension, not part of the source SSOT 1.5.0.
+47 36 is a beta-local extension, not part of the source SSOT 1.5.1.
 No position, hostility, item level or combat inference is performed here.
 """
 from __future__ import annotations
@@ -61,7 +61,7 @@ def verify_vendor(directory=None) -> dict:
         entries = manifest['files']
         if (
             manifest.get('schemaVersion') != 1
-            or manifest.get('upstreamContract') != '1.5.0'
+            or manifest.get('upstreamContract') != '1.5.1'
             or len(entries) != 6
             or {entry['file'] for entry in entries} != expected
         ):
@@ -72,7 +72,7 @@ def verify_vendor(directory=None) -> dict:
                 raise ProtocolError('vendor hash mismatch: ' + entry['file'])
         return {
             'filesVerified': 6,
-            'contract': '1.5.0',
+            'contract': '1.5.1',
             'manifestSha256': hashlib.sha256(manifest_bytes).hexdigest(),
         }
     except (OSError, ValueError, TypeError, KeyError) as exc:

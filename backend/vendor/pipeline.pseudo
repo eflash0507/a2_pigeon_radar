@@ -1,4 +1,4 @@
-CONTRACT AION2_OFFLINE_PIPELINE version 1.5.0 checked_on 2026-12-08
+CONTRACT AION2_OFFLINE_PIPELINE version 1.5.1 checked_on 2026-12-09
 
 PURPOSE
     Reproduce evidence from a local S2C capture without inventing fields.
@@ -352,6 +352,7 @@ REVIEWED EXTENSIONS (contract 1.3.0, checked 2026-12-08)
     IDENTITY:
         33 36 mask2=0x37: existing byte after class is race u8 (legacy alias preserved).
         45 36 mask2=0x07: class u32 -> race u8 -> gender u8, remaining tail raw.
+        These original masks were extended only by the exact variants in1.5.1 below.
         Race1=Elyos/Light,2=Asmodian/Dark is a pinned community enum mapping.
         Unknown code -> raw value and null label. No server, guild or combat fallback.
         Faction observation belongs only to its encoded entity and TCP stream.
@@ -428,3 +429,21 @@ LOCATION EXTENSION (contract 1.5.0, LOC-01)
     Changed logic requires fresh replay; archive1.4.0 before replacement.
 
 END CONTRACT
+
+
+IDENTITY PREFIX REVISION (contract1.5.1, checked2026-12-09)
+    Archive1.5.0 protocol/pipeline/identity reader and hashes before changing this rule.
+    Exact description-mask allowlists:
+        33 36 ->0x37 or0x3F; existing name -> server u16 -> class u32 -> race u8 -> level u32.
+        45 36 ->0x07 or0x17; existing name -> class u32 -> race u8 -> gender u8.
+    Source: Flow4c86d54 explicit0x37/0x3F and0x07/0x17 prefix acceptance, with local wire evidence.
+    Reuse the bounded sequential reader. Preserve entity/name-dependent offsets and original bytes.
+    Do not scan for a plausible name or substitute a different mask to force acceptance.
+    Old0x37/0x07 envelopes, including provenance, remain exactly compatible with archived1.5.0.
+    New0x3F/0x17 envelopes cite the reviewed Flow prefix; direct race remains separate from gender.
+    Unknown masks retain the earlier partial prefix without validated faction.
+    Truncated or invalid UTF8 prefixes do not become valid identities.
+    Keep the own suffix after level and the other suffix after gender raw.
+    Additional bits and the observed post-gender byte have no promoted meaning here.
+    Do not infer hostility, PVP mode, override race, server-derived race or new position offsets.
+    Capture/replay adapters retain their existing handling of unvalidated formats.

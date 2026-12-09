@@ -68,7 +68,15 @@ class _RadarPageState extends ConsumerState<RadarPage> {
               ],
             ),
           ),
-          PlayerList(groups: groups),
+          PlayerList(
+            groups: groups,
+            elySoundEnabled: state.elySoundEnabled,
+            asmoSoundEnabled: state.asmoSoundEnabled,
+            canChangeSound: state.canChangeSound,
+            onFactionSoundChanged:
+                (factionCode, enabled) =>
+                    unawaited(controller.setFactionSound(factionCode, enabled)),
+          ),
           SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(

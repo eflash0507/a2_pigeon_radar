@@ -50,6 +50,36 @@ void main() {
             container.read(radarControllerProvider).players.last.factionCode,
             isNull,
           );
+          await controller.setFactionSound(1, false);
+          expect(
+            container.read(radarControllerProvider).elySoundEnabled,
+            isFalse,
+          );
+          expect(
+            container.read(radarControllerProvider).asmoSoundEnabled,
+            isTrue,
+          );
+          expect(source.commands.last, {
+            'command': 'sound_settings',
+            'elyEnabled': false,
+            'asmoEnabled': true,
+          });
+          await controller.setFactionSound(2, false);
+          expect(
+            container.read(radarControllerProvider).asmoSoundEnabled,
+            isFalse,
+          );
+          await controller.setFactionSound(1, true);
+          expect(
+            container.read(radarControllerProvider).elySoundEnabled,
+            isTrue,
+          );
+          expect(
+            container.read(radarControllerProvider).asmoSoundEnabled,
+            isFalse,
+          );
+          expect(container.read(radarGroupedListProvider).displayedCount, 2);
+          expect(container.read(radarControllerProvider).count, 3);
           source.emit({'type': 'status', 'status': 'syncing'});
           expect(container.read(radarGroupedListProvider).displayedCount, 0);
           source.snapshot(2, [testPlayer()]);

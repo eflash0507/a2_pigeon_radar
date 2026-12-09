@@ -16,6 +16,7 @@ class TestRadarSource implements RadarSource {
   int disposeCount = 0;
   bool noAdapters = false;
   bool acknowledgeStop = true;
+  bool acknowledgeSoundSettings = true;
 
   @override
   Stream<Map<String, Object?>> get messages => controller.stream;
@@ -27,6 +28,13 @@ class TestRadarSource implements RadarSource {
   @override
   Future<void> send(Map<String, Object?> command) async {
     commands.add(command);
+    if (command['command'] == 'sound_settings' && acknowledgeSoundSettings) {
+      emit({
+        'type': 'sound_settings',
+        'elyEnabled': command['elyEnabled'],
+        'asmoEnabled': command['asmoEnabled'],
+      });
+    }
     if (command['command'] == 'stop' && acknowledgeStop) {
       emit({'type': 'status', 'status': 'stopped'});
     }
@@ -87,6 +95,212 @@ void main() {
     });
     tearDown(() async {
       await repository.shutdown();
+    });
+
+    test(
+      'should synchronize enabled defaults before allowing capture',
+      () async {
+        source.acknowledgeSoundSettings = false;
+        final initializing = repository.initialize();
+        await Future<void>.delayed(Duration.zero);
+        expect(repository.current.soundSettingsPending, isTrue);
+        expect(repository.current.canChangeSound, isFalse);
+        expect(repository.current.canStart, isFalse);
+        expect(source.commands, [
+          {
+            'command': 'sound_settings',
+            'elyEnabled': true,
+            'asmoEnabled': true,
+          },
+        ]);
+        await repository.start();
+        source.emit({
+          'type': 'sound_settings',
+          'elyEnabled': true,
+          'asmoEnabled': true,
+        });
+        await initializing;
+        expect(repository.current.canStart, isTrue);
+        expect(repository.current.canChangeSound, isTrue);
+        expect(source.commands.last['command'], 'interfaces');
+      },
+    );
+
+    test(
+      'should change factions independently without changing contacts',
+      () async {
+        await repository.initialize();
+        await repository.start();
+        source.snapshot(1, [testPlayer()]);
+        await repository.setFactionSound(1, false);
+        expect(repository.current.elySoundEnabled, isFalse);
+        expect(repository.current.asmoSoundEnabled, isTrue);
+        expect(repository.current.count, 1);
+        await repository.setFactionSound(2, false);
+        expect(repository.current.elySoundEnabled, isFalse);
+        expect(repository.current.asmoSoundEnabled, isFalse);
+        await repository.setFactionSound(1, true);
+        expect(repository.current.elySoundEnabled, isTrue);
+        expect(repository.current.asmoSoundEnabled, isFalse);
+        final count = source.commands.length;
+        await repository.setFactionSound(1, true);
+        await repository.setFactionSound(7, false);
+        expect(source.commands.length, count);
+        expect(repository.current.players.single.name, 'Петоводка');
+        await repository.stop();
+        await repository.start();
+        expect(repository.current.asmoSoundEnabled, isFalse);
+      },
+    );
+
+    test(
+      'should wait for acknowledgement and ignore duplicate clicks',
+      () async {
+        await repository.initialize();
+        source.acknowledgeSoundSettings = false;
+        final changing = repository.setFactionSound(1, false);
+        expect(repository.current.elySoundEnabled, isTrue);
+        expect(repository.current.soundSettingsPending, isTrue);
+        expect(repository.current.canChangeSound, isFalse);
+        expect(repository.current.canStart, isFalse);
+        final count = source.commands.length;
+        await repository.setFactionSound(2, false);
+        await repository.start();
+        expect(source.commands.length, count);
+        source.emit({
+          'type': 'sound_settings',
+          'elyEnabled': false,
+          'asmoEnabled': true,
+        });
+        await changing;
+        expect(repository.current.soundSettingsPending, isFalse);
+        expect(repository.current.elySoundEnabled, isFalse);
+        expect(repository.current.asmoSoundEnabled, isTrue);
+        expect(repository.current.canStart, isTrue);
+      },
+    );
+
+    test(
+      'should restore confirmed choices before restarting capture after retry',
+      () async {
+        await repository.initialize();
+        await repository.setFactionSound(2, false);
+        await repository.start();
+        source.controller.addError(
+          const RadarSourceException('service_exited'),
+        );
+        source.acknowledgeSoundSettings = false;
+        final retrying = repository.retry();
+        await Future<void>.delayed(Duration.zero);
+        expect(source.commands.last, {
+          'command': 'sound_settings',
+          'elyEnabled': true,
+          'asmoEnabled': false,
+        });
+        expect(repository.current.canStart, isFalse);
+        await repository.start();
+        expect(source.commands.where((c) => c['command'] == 'start').length, 1);
+        source.emit({
+          'type': 'sound_settings',
+          'elyEnabled': true,
+          'asmoEnabled': false,
+        });
+        await retrying;
+        expect(repository.current.asmoSoundEnabled, isFalse);
+        expect(repository.current.canStart, isTrue);
+        await repository.start();
+        expect(source.commands.where((c) => c['command'] == 'start').length, 2);
+      },
+    );
+
+    for (final invalid in <Map<String, Object?>>[
+      {'elyEnabled': 0, 'asmoEnabled': true},
+      {'elyEnabled': false, 'asmoEnabled': 'true'},
+      {'elyEnabled': false},
+      {'elyEnabled': true, 'asmoEnabled': true},
+    ]) {
+      test(
+        'should reject invalid or mismatched sound acknowledgement $invalid',
+        () async {
+          await repository.initialize();
+          source.acknowledgeSoundSettings = false;
+          final changing = repository.setFactionSound(1, false);
+          source.emit({'type': 'sound_settings', ...invalid});
+          await changing;
+          expect(repository.current.errorCode, 'protocol_error');
+          expect(repository.current.soundSettingsPending, isFalse);
+          expect(repository.current.elySoundEnabled, isTrue);
+          expect(repository.current.canStart, isFalse);
+        },
+      );
+    }
+
+    test(
+      'should time out a missing sound acknowledgement and ignore late data',
+      () async {
+        await repository.initialize();
+        source.acknowledgeSoundSettings = false;
+        await repository.setFactionSound(1, false);
+        expect(repository.current.errorCode, 'service_timeout');
+        expect(repository.current.elySoundEnabled, isTrue);
+        expect(repository.current.soundSettingsPending, isFalse);
+        source.emit({
+          'type': 'sound_settings',
+          'elyEnabled': false,
+          'asmoEnabled': true,
+        });
+        expect(repository.current.elySoundEnabled, isTrue);
+        expect(repository.current.canStart, isFalse);
+      },
+    );
+
+    test(
+      'should settle an audio wait on service error and keep confirmed choices',
+      () async {
+        await repository.initialize();
+        await repository.setFactionSound(2, false);
+        source.acknowledgeSoundSettings = false;
+        final changing = repository.setFactionSound(1, false);
+        source.controller.addError(
+          const RadarSourceException('service_exited'),
+        );
+        await changing;
+        expect(repository.current.soundSettingsPending, isFalse);
+        expect(repository.current.elySoundEnabled, isTrue);
+        expect(repository.current.asmoSoundEnabled, isFalse);
+      },
+    );
+
+    test(
+      'should settle pending audio on shutdown without confirming it',
+      () async {
+        await repository.initialize();
+        source.acknowledgeSoundSettings = false;
+        final changing = repository.setFactionSound(1, false);
+        await repository.shutdown();
+        await changing;
+        expect(repository.current.soundSettingsPending, isFalse);
+        expect(repository.current.elySoundEnabled, isTrue);
+        expect(source.disposeCount, 1);
+      },
+    );
+
+    test('should allow stop while awaiting sound settings', () async {
+      await repository.initialize();
+      await repository.start();
+      source.acknowledgeSoundSettings = false;
+      final changing = repository.setFactionSound(1, false);
+      await repository.stop();
+      expect(repository.current.status, RadarStatus.stopped);
+      expect(repository.current.canStart, isFalse);
+      source.emit({
+        'type': 'sound_settings',
+        'elyEnabled': false,
+        'asmoEnabled': true,
+      });
+      await changing;
+      expect(repository.current.canStart, isTrue);
+      expect(repository.current.elySoundEnabled, isFalse);
     });
 
     test(

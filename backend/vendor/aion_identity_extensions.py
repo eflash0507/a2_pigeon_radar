@@ -1,7 +1,7 @@
 """Conservative race/faction prefix extension; offline and stateless.
 
-Only CharDetail mask 0x37 (33 36) and CharDesc mask 0x07 (45 36)
-are admitted. Race and gender are separate u8 fields. No server-id fallback,
+Only CharDetail masks 0x37/0x3F (33 36) and CharDesc masks 0x07/0x17
+(45 36) are admitted. Race and gender are separate u8 fields. No server-id fallback,
 name search, class inference, hostility inference or entity propagation occurs.
 The original identity prefix and unknown-byte alias remain available.
 """
@@ -21,6 +21,7 @@ A2CORE_ROOT = f"https://github.com/Addiboii/A2Core/blob/{A2CORE_PIN}/"
 FLOW_ROOT = f"https://github.com/cloris-chan/Aion2Flow/blob/{FLOW_PIN}/"
 RACE_NAMES = {1: "Elyos", 2: "Asmodian"}
 RACE_ENUM_NAMES = {1: "Light", 2: "Dark"}
+REVIEWED_MASKS = {"33 36": (0x37, 0x3F), "45 36": (0x07, 0x17)}
 
 
 def decode_additional(opcode: str, body: bytes) -> dict[str, Any] | None:
@@ -43,7 +44,7 @@ def decode_additional(opcode: str, body: bytes) -> dict[str, Any] | None:
         return result
     data = bytes(body)
     fields = result["fields"]
-    expected_mask = 0x37 if op == "33 36" else 0x07
+    expected_mask = REVIEWED_MASKS[op][0]
     source = A2CORE_ROOT + (
         "server/Aion.Protocol/Native/GamePackets.cs#L325"
         if op == "33 36" else "server/Aion.Protocol/Native/PlayerPackets.cs#L141"
@@ -69,9 +70,35 @@ def decode_additional(opcode: str, body: bytes) -> dict[str, Any] | None:
             "Own gender is outside this minimal extension and remains in the raw tail.",
         ],
     }
-    if fields.get("mask2_raw") != expected_mask:
+    actual_mask = fields.get("mask2_raw")
+    if actual_mask not in REVIEWED_MASKS[op]:
         result["identity_extension_status"] = "unsupported_mask_preserved_prefix"
         return result
+    if actual_mask != expected_mask:
+        # Flow explicitly admits these two additional name/identity prefixes.
+        # Keep the sequential base reader: do not copy Flow's preamble scan or
+        # server-derived faction fallback. The additional bits remain uninterpreted.
+        variant_source = FLOW_ROOT + "src/Aion2Flow.Protocol/Packets/" + (
+            "Packet3336NicknameParser.cs#L12" if op == "33 36"
+            else "Packet4536PcMetadataParser.cs#L52"
+        )
+        documentation = result["identity_extension_documentation"]
+        documentation.update(
+            source=variant_source,
+            source_commit=FLOW_PIN,
+            source_date="2026-12-02",
+            checked_on="2026-12-09",
+            schema_status="community_parser_prefix_correlated_with_local_wire_prefix",
+            variant="CharDetail_mask_3F" if op == "33 36" else "CharDesc_mask_17",
+            required_mask2_raw=actual_mask,
+            validation_scope="Global capture on 2026-12-09; exact observed prefix only, no universal region/version guarantee",
+        )
+        documentation["sources"].append(variant_source)
+        documentation["limits"].extend([
+            "Additional mask bits are not interpreted as hostility, PVP mode or faction.",
+            "Only the identity prefix is admitted; later positions and optional suffix fields are not decoded.",
+            "Flow preamble scanning and server-ID faction fallback are not adopted.",
+        ])
     if op == "33 36":
         code = fields["unknown_byte_after_class_raw"]
         span = result["field_offsets"]["unknown_byte_after_class_raw"].copy()

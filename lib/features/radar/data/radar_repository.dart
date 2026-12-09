@@ -23,6 +23,8 @@ class RadarRepository {
   Future<void>? _initializing;
   Completer<void>? _interfacesReady;
   Completer<void>? _stopReady;
+  Completer<void>? _soundReady;
+  ({bool elyEnabled, bool asmoEnabled})? _requestedSoundSettings;
   Future<void>? _shutdown;
 
   RadarState get current => _state;
@@ -58,6 +60,11 @@ class RadarRepository {
       await _source.open();
       if (_disposed) return;
       _connected = true;
+      await _applySoundSettings(
+        _state.elySoundEnabled,
+        _state.asmoSoundEnabled,
+      );
+      if (_disposed || !_connected) return;
       await _source.send({'command': 'interfaces'});
       await ready.future.timeout(const Duration(seconds: 5));
     } on Object catch (error) {
@@ -73,6 +80,43 @@ class RadarRepository {
       return;
     }
     _emit(_state.copyWith(selectedAdapterId: id, players: []));
+  }
+
+  Future<void> setFactionSound(int factionCode, bool enabled) async {
+    if (_disposed || !_connected || !_state.canChangeSound) return;
+    if (factionCode != 1 && factionCode != 2) return;
+    final elyEnabled = factionCode == 1 ? enabled : _state.elySoundEnabled;
+    final asmoEnabled = factionCode == 2 ? enabled : _state.asmoSoundEnabled;
+    if (elyEnabled == _state.elySoundEnabled &&
+        asmoEnabled == _state.asmoSoundEnabled) {
+      return;
+    }
+    await _applySoundSettings(elyEnabled, asmoEnabled);
+  }
+
+  Future<void> _applySoundSettings(bool elyEnabled, bool asmoEnabled) async {
+    final ready = Completer<void>();
+    _soundReady = ready;
+    _requestedSoundSettings = (
+      elyEnabled: elyEnabled,
+      asmoEnabled: asmoEnabled,
+    );
+    _emit(_state.copyWith(soundSettingsPending: true));
+    try {
+      await _source.send({
+        'command': 'sound_settings',
+        'elyEnabled': elyEnabled,
+        'asmoEnabled': asmoEnabled,
+      });
+      await ready.future.timeout(const Duration(seconds: 5));
+    } on Object catch (error) {
+      _fail(_errorCode(error));
+    } finally {
+      if (identical(_soundReady, ready)) {
+        _soundReady = null;
+        _requestedSoundSettings = null;
+      }
+    }
   }
 
   Future<void> start() async {
@@ -145,12 +189,45 @@ class RadarRepository {
           _receiveSnapshot(message);
         case 'status':
           _receiveStatus(message);
+        case 'sound_settings':
+          _receiveSoundSettings(message);
         default:
           throw const FormatException('message_type');
       }
     } on FormatException {
       _fail('protocol_error');
     }
+  }
+
+  void _receiveSoundSettings(Map<String, Object?> message) {
+    final elyEnabled = message['elyEnabled'];
+    final asmoEnabled = message['asmoEnabled'];
+    final ready = _soundReady;
+    final requested = _requestedSoundSettings;
+    if (elyEnabled is! bool ||
+        asmoEnabled is! bool ||
+        ready == null ||
+        ready.isCompleted ||
+        requested == null ||
+        elyEnabled != requested.elyEnabled ||
+        asmoEnabled != requested.asmoEnabled) {
+      throw const FormatException('sound_settings');
+    }
+    _emit(
+      _state.copyWith(
+        elySoundEnabled: elyEnabled,
+        asmoSoundEnabled: asmoEnabled,
+        soundSettingsPending: false,
+      ),
+    );
+    ready.complete();
+  }
+
+  void _finishSoundWait() {
+    final ready = _soundReady;
+    _soundReady = null;
+    _requestedSoundSettings = null;
+    if (ready != null && !ready.isCompleted) ready.complete();
   }
 
   void _receiveAdapters(Object? raw) {
@@ -285,12 +362,14 @@ class RadarRepository {
         busy: false,
         captureRequested: false,
         errorCode: code,
+        soundSettingsPending: false,
       ),
     );
     final ready = _interfacesReady;
     if (ready != null && !ready.isCompleted) ready.complete();
     final stopped = _stopReady;
     if (stopped != null && !stopped.isCompleted) stopped.complete();
+    _finishSoundWait();
     unawaited(_source.close());
   }
 
@@ -304,9 +383,11 @@ class RadarRepository {
         players: [],
         captureRequested: false,
         busy: false,
+        soundSettingsPending: false,
       ),
     );
     _disposed = true;
+    _finishSoundWait();
     final ready = _interfacesReady;
     if (ready != null && !ready.isCompleted) ready.complete();
     final stopped = _stopReady;

@@ -18,6 +18,9 @@ class RadarState {
     this.errorCode,
     this.busy = false,
     this.captureRequested = false,
+    this.elySoundEnabled = true,
+    this.asmoSoundEnabled = true,
+    this.soundSettingsPending = false,
   }) : players = List.unmodifiable(players),
        adapters = List.unmodifiable(adapters);
 
@@ -29,10 +32,17 @@ class RadarState {
   final String? errorCode;
   final bool busy;
   final bool captureRequested;
+  final bool elySoundEnabled;
+  final bool asmoSoundEnabled;
+  final bool soundSettingsPending;
+
+  bool get canChangeSound =>
+      !busy && !soundSettingsPending && status != RadarStatus.error;
 
   int get count => players.length;
   bool get canStart =>
       !busy &&
+      !soundSettingsPending &&
       !captureRequested &&
       selectedAdapterId != null &&
       status != RadarStatus.error;
@@ -48,6 +58,9 @@ class RadarState {
     bool clearError = false,
     bool? busy,
     bool? captureRequested,
+    bool? elySoundEnabled,
+    bool? asmoSoundEnabled,
+    bool? soundSettingsPending,
   }) => RadarState(
     status: status ?? this.status,
     revision: revision ?? this.revision,
@@ -58,6 +71,9 @@ class RadarState {
     errorCode: clearError ? null : errorCode ?? this.errorCode,
     busy: busy ?? this.busy,
     captureRequested: captureRequested ?? this.captureRequested,
+    elySoundEnabled: elySoundEnabled ?? this.elySoundEnabled,
+    asmoSoundEnabled: asmoSoundEnabled ?? this.asmoSoundEnabled,
+    soundSettingsPending: soundSettingsPending ?? this.soundSettingsPending,
   );
 }
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-08",
-  "upstreamContract": "1.5.0",
+  "checkedOn": "2026-12-09",
+  "upstreamContract": "1.5.1",
   "sourceProject": "aion2",
   "files": [
     {
@@ -12,7 +12,7 @@
     {
       "file": "aion_identity_extensions.py",
       "source": "outils/aion_identity_extensions.py",
-      "sha256": "ec86ae8173d4b628b6474580049a4eb8bcaa99b338ebceb0e031007809a3269a"
+      "sha256": "e1be92c01f80d2c0ea0d9f6665cf18b362306d8f5c60effadbe1144c0a57ef34"
     },
     {
       "file": "aion_location_formats.py",
@@ -27,12 +27,12 @@
     {
       "file": "protocol_contract.json",
       "source": "socle_reseau/protocol_contract.json",
-      "sha256": "e28728981cd6f4efc3b44e0bdfb8bee3c0619a7d1d58738920e08972799d95da"
+      "sha256": "a63c2e3907c3f96177e8542569971b7a3577ff9435b93c77b88ae11732396a96"
     },
     {
       "file": "pipeline.pseudo",
       "source": "socle_reseau/pipeline.pseudo",
-      "sha256": "de1b37ea7d22247b4472ac5daa190df74a878f515e21ce74a1a541beab91536d"
+      "sha256": "38aff72241e17f2bfef1f4767b99f15591bc1210c0c189853bb83b4484909391"
     }
   ],
   "policy": "Unchanged copies; beta transport and player presence are separate extensions."

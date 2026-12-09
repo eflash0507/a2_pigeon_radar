@@ -42,6 +42,8 @@ class RadarController extends Notifier<RadarState> {
 
   Future<void> initialize() => _repository.initialize();
   void selectAdapter(String? id) => _repository.selectAdapter(id);
+  Future<void> setFactionSound(int factionCode, bool enabled) =>
+      _repository.setFactionSound(factionCode, enabled);
   Future<void> start() => _repository.start();
   Future<void> stop() => _repository.stop();
   Future<void> retry() => _repository.retry();

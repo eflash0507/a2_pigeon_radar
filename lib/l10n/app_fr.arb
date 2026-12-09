@@ -74,5 +74,31 @@
         "type": "int"
       }
     }
-  }
+  },
+  "muteFactionSound": "Couper le son {faction}",
+  "@muteFactionSound": {
+    "placeholders": {
+      "faction": {
+        "type": "String"
+      }
+    }
+  },
+  "enableFactionSound": "Activer le son {faction}",
+  "@enableFactionSound": {
+    "placeholders": {
+      "faction": {
+        "type": "String"
+      }
+    }
+  },
+  "factionSound": "Son {faction}",
+  "@factionSound": {
+    "placeholders": {
+      "faction": {
+        "type": "String"
+      }
+    }
+  },
+  "soundEnabled": "Activé",
+  "soundDisabled": "Désactivé"
 }
