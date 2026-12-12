@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/window_layout.dart';
 import '../../../features/radar/domain/models/radar_contact.dart';
 import '../../../features/radar/domain/models/radar_state.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -56,37 +57,25 @@ class PlayerList extends StatelessWidget {
   Widget _sideBySide(BuildContext context) => SliverToBoxAdapter(
     child: LayoutBuilder(
       builder: (context, constraints) {
-        const tileWidth = 366.0;
-        const columnGap = 6.0;
         final gap = watch ? 12.0 : 16.0;
-        final available = (constraints.maxWidth - gap) / 2;
+        final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final minimumGroup = watch ? 136 * textScale : radarMinimumCardWidth;
+        final sideBySide = constraints.maxWidth >= minimumGroup * 2 + gap;
         final groupWidth =
-            watch
-                ? available < 136
-                    ? 136.0
-                    : available
-                : available >= tileWidth * 2 + columnGap
-                ? tileWidth * 2 + columnGap
-                : tileWidth;
-        final contentWidth = groupWidth * 2 + gap;
-        final content = SizedBox(
-          width: contentWidth,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _compactGroup(context, factionCode: 1, width: groupWidth),
-              SizedBox(width: gap),
-              _compactGroup(context, factionCode: 2, width: groupWidth),
-            ],
-          ),
-        );
-        return contentWidth > constraints.maxWidth
-            ? SingleChildScrollView(
-              key: const ValueKey('faction-horizontal-scroll'),
-              scrollDirection: Axis.horizontal,
-              child: content,
+            sideBySide
+                ? (constraints.maxWidth - gap) / 2
+                : constraints.maxWidth;
+        final ely = _compactGroup(context, factionCode: 1, width: groupWidth);
+        final asmo = _compactGroup(context, factionCode: 2, width: groupWidth);
+        return sideBySide
+            ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [ely, SizedBox(width: gap), asmo],
             )
-            : Align(alignment: Alignment.topLeft, child: content);
+            : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [ely, SizedBox(height: gap), asmo],
+            );
       },
     ),
   );
@@ -96,6 +85,11 @@ class PlayerList extends StatelessWidget {
     required int factionCode,
     required double width,
   }) {
+    final columns = ((width + 6) / (radarReferenceCardWidth + 6)).floor().clamp(
+      1,
+      groups.visibleLimit,
+    );
+    final tileWidth = (width - 6 * (columns - 1)) / columns;
     final l10n = AppLocalizations.of(context);
     final own = factionCode == groups.ownFactionCode;
     final id = own ? 'own' : 'opposing';
@@ -136,7 +130,7 @@ class PlayerList extends StatelessWidget {
                   for (final contact in players)
                     SizedBox(
                       key: ValueKey('raid-cell-${contact.key}'),
-                      width: 366,
+                      width: tileWidth,
                       child: PlayerRow(
                         key: ValueKey(contact.key),
                         contact: contact,

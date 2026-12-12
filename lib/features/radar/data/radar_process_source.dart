@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../app/position_test_launcher.dart' show positionTestSnapshotPath;
+
 abstract interface class RadarSource {
   Stream<Map<String, Object?>> get messages;
   Future<void> open();
@@ -53,7 +55,14 @@ class LocalRadarProcessSource implements RadarSource {
     String? executableDirectory,
     String? workingDirectory,
     Map<String, String>? environment,
-  }) : _executableDirectory =
+    String positionTestLauncherPath = const String.fromEnvironment(
+      'A2_POSITION_TEST_LAUNCHER',
+    ),
+    String? positionTestOutputPath,
+  }) : _positionTestLauncherPath = positionTestLauncherPath,
+       _positionTestOutputPath =
+           positionTestOutputPath ?? positionTestSnapshotPath(),
+       _executableDirectory =
            Directory(
              executableDirectory ??
                  File(Platform.resolvedExecutable).parent.path,
@@ -64,6 +73,8 @@ class LocalRadarProcessSource implements RadarSource {
          environment ?? Platform.environment,
        );
 
+  final String _positionTestLauncherPath;
+  final String _positionTestOutputPath;
   final String _executableDirectory;
   final String _workingDirectory;
   final Map<String, String> _environment;
@@ -76,6 +87,7 @@ class LocalRadarProcessSource implements RadarSource {
   Future<void>? _opening;
   Future<void>? _closing;
   bool _disposed = false;
+  int _generation = 0;
 
   @override
   Stream<Map<String, Object?>> get messages => _messages.stream;
@@ -88,16 +100,25 @@ class LocalRadarProcessSource implements RadarSource {
 
   Future<void> _open() async {
     if (_disposed) throw const RadarSourceException('service_closed');
+    final generation = _generation;
     final closing = _closing;
     if (closing != null) await closing;
+    if (_disposed || generation != _generation) {
+      throw const RadarSourceException('service_closed');
+    }
     _closing = null;
     if (_process != null) return;
     final script = await _findService();
+    await _clearPositionTestSnapshot();
     final candidates = await _pythonCandidates();
     for (final (executable, prefix) in candidates) {
-      if (_disposed) throw const RadarSourceException('service_closed');
+      if (_disposed || generation != _generation) {
+        throw const RadarSourceException('service_closed');
+      }
       if (!await _isPython3(executable, prefix)) continue;
-      if (_disposed) throw const RadarSourceException('service_closed');
+      if (_disposed || generation != _generation) {
+        throw const RadarSourceException('service_closed');
+      }
       try {
         // Dart3.7 process_win.cc L510-522 applies CREATE_NO_WINDOW to normal
         // attached processes with piped stdio. Do not use inheritStdio/shell.
@@ -105,12 +126,16 @@ class LocalRadarProcessSource implements RadarSource {
           executable,
           [...prefix, '-B', '-u', '-X', 'utf8', script.path],
           workingDirectory: script.parent.path,
-          environment: _environment,
+          environment: {
+            ..._environment,
+            if (_positionTestLauncherPath.isNotEmpty)
+              'A2_POSITION_TEST_OUTPUT': _positionTestOutputPath,
+          },
           includeParentEnvironment: false,
           runInShell: false,
           mode: ProcessStartMode.normal,
         );
-        if (_disposed) {
+        if (_disposed || generation != _generation) {
           process.kill();
           await process.exitCode.timeout(const Duration(seconds: 1));
           throw const RadarSourceException('service_closed');
@@ -124,13 +149,14 @@ class LocalRadarProcessSource implements RadarSource {
                 if (!identical(_process, process)) return;
                 try {
                   for (final message in framer.add(chunk)) {
+                    if (!identical(_process, process)) break;
                     _messages.add(message);
                   }
                 } on FormatException {
-                  _fail('protocol_error', process);
+                  _fail('ipc_protocol_error', process);
                 }
               },
-              onError: (Object _) => _fail('protocol_error', process),
+              onError: (Object _) => _fail('ipc_protocol_error', process),
               onDone: () => _fail('service_exited', process),
             );
         // Drain diagnostics without retaining or exposing packet/user data.
@@ -182,6 +208,14 @@ class LocalRadarProcessSource implements RadarSource {
   }
 
   Future<File> _findService() async {
+    if (_positionTestLauncherPath.isNotEmpty) {
+      final launcher = File(_positionTestLauncherPath);
+      final shared = File(
+        '${launcher.parent.path}${Platform.pathSeparator}shared_service.py',
+      );
+      if (launcher.isAbsolute && await shared.exists()) return shared.absolute;
+      throw const RadarSourceException('backend_missing');
+    }
     final separator = Platform.pathSeparator;
     final candidates = [
       File(
@@ -193,6 +227,19 @@ class LocalRadarProcessSource implements RadarSource {
       if (await candidate.exists()) return candidate.absolute;
     }
     throw const RadarSourceException('backend_missing');
+  }
+
+  Future<void> _clearPositionTestSnapshot() async {
+    if (_positionTestLauncherPath.isEmpty) return;
+    try {
+      for (final suffix in ['', '.tmp']) {
+        final output = File('$_positionTestOutputPath$suffix');
+        if (await output.exists()) await output.delete();
+      }
+    } on FileSystemException {
+      // A diagnostic-file problem must not interrupt the primary capture.
+      // Readers independently reject old heartbeats.
+    }
   }
 
   Future<bool> _isPython3(String executable, List<String> prefix) async {
@@ -270,22 +317,28 @@ class LocalRadarProcessSource implements RadarSource {
   }
 
   @override
-  Future<void> close() => _closing ??= _closeProcess();
+  Future<void> close() {
+    ++_generation;
+    return _closing ??= _closeProcess();
+  }
 
   Future<void> _closeProcess() async {
     final process = _process;
     _process = null;
     if (process == null) return;
+    var exited = false;
     try {
       process.stdin.writeln(jsonEncode({'command': 'stop'}));
       process.stdin.writeln(jsonEncode({'command': 'quit'}));
       await process.stdin.flush().timeout(const Duration(seconds: 1));
       await process.stdin.close().timeout(const Duration(seconds: 1));
       await process.exitCode.timeout(const Duration(seconds: 3));
+      exited = true;
     } on Object {
       process.kill();
       try {
         await process.exitCode.timeout(const Duration(seconds: 1));
+        exited = true;
       } on Object {
         /* Child termination was requested; no unbounded wait. */
       }
@@ -294,6 +347,7 @@ class LocalRadarProcessSource implements RadarSource {
       await _stderr?.cancel();
       _stdout = null;
       _stderr = null;
+      if (exited) await _clearPositionTestSnapshot();
     }
   }
 

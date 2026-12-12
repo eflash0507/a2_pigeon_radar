@@ -378,4 +378,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewInformation => 'À propos des contacts suivis';
+
+  @override
+  String get networkAuto => 'Auto';
+
+  @override
+  String get networkAutoDetecting => 'Recherche de l’interface…';
+
+  @override
+  String get networkAutoNoMatch => 'Interface non trouvée. Choisissez-la dans le menu réseau.';
+
+  @override
+  String get networkAutoAmbiguous => 'Plusieurs interfaces correspondent. Choisissez-la dans le menu réseau.';
+
+  @override
+  String get statusReconnecting => 'Reconnexion…';
+
+  @override
+  String get errorAionFormat => 'Capture arrêtée : ce format de jeu nécessite une mise à jour.';
+
+  @override
+  String get positionTest => 'Test position';
+
+  @override
+  String get positionTestError => 'Impossible d’ouvrir le test position.';
+
+  @override
+  String distanceEstimate(String value) {
+    return '≈${value}m';
+  }
+
+  @override
+  String get distanceUnknown => '—m';
+
+  @override
+  String get distanceRecent => 'Points récents.';
+
+  @override
+  String get distanceOld => '* Points anciens.';
+
+  @override
+  String get distanceUnavailable => 'Distance indisponible.';
+
+  @override
+  String get distanceFeedExpired => 'Flux de positions non actualisé depuis plus de 3 s.';
+
+  @override
+  String distanceAges(String own, String contact) {
+    return 'Âge soi : $own s · contact : $contact s';
+  }
+
+  @override
+  String distanceSources(String own, String contact) {
+    return 'Source soi : $own · contact : $contact';
+  }
+
+  @override
+  String get distanceNotice => 'Distance entre les derniers points reçus. ≈ : conversion 100 unités/m non calibrée localement.';
 }

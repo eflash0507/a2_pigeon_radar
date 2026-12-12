@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from packet_stream import PacketPipeline, StreamError, CapacityError, _expand, _frame
+from packet_stream import PacketPipeline, StreamError, CapacityError, RecordError, _expand, _frame
 from npcap_capture import Capture, _Header, _Stats, _Timeval
 
 
@@ -242,6 +242,31 @@ class PacketPipelineTests(unittest.TestCase):
         self.feed(clocks(), seq=900, timestamp=3)
         self.assertEqual(self.resets[-1][1], "new_connection")
         self.assertNotEqual(self.records[0][0], self.records[-1][0])
+
+    def test_rejected_record_resynchronizes_without_emitting_later_records_of_that_epoch(self):
+        original = self.pipeline.on_record
+
+        def reject(flow, opcode, body, timestamp):
+            if opcode == '45 36':
+                raise RecordError('aion_protocol_error')
+            original(flow, opcode, body, timestamp)
+
+        self.pipeline.on_record = reject
+        self.feed(clocks() + frame('45 36', b'invalid') + frame('47 36', b'stale'))
+        self.assertEqual(len(self.records), 12)
+        old = self.records[0][0]
+        self.assertEqual(self.resets[-1], (old, 'aion_protocol_error'))
+        self.assertEqual(self.pipeline.stats['active_flows'], 0)
+        self.feed(clocks(), seq=999, timestamp=2)
+        self.assertEqual(len(self.records), 24)
+        self.assertNotEqual(self.records[-1][0], old)
+
+    def test_callback_programming_error_is_not_swallowed_as_game_protocol_recovery(self):
+        def broken(*_):
+            raise RuntimeError('callback failure')
+        self.pipeline.on_record = broken
+        with self.assertRaisesRegex(RuntimeError, 'callback failure'):
+            self.feed(clocks())
 
 
 class NpcapBoundaryTests(unittest.TestCase):

@@ -9,10 +9,11 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Callable
 
-from npcap_capture import Npcap
-from packet_stream import PacketPipeline
-from player_protocol import decode_player_record, verify_vendor
-from player_roster import PlayerRoster
+from npcap_capture import CaptureError, Npcap
+from packet_stream import PacketPipeline, RecordError
+from player_protocol import ProtocolError, decode_player_record, verify_vendor
+from player_roster import PlayerRoster, RosterLimitError
+from interface_selection import SelectionError, select_interface
 
 
 ALERT_SOUNDS = {
@@ -21,6 +22,12 @@ ALERT_SOUNDS = {
 }
 # Windows SND_FILENAME | SND_ASYNC | SND_NODEFAULT: no alias fallback or queue.
 ALERT_FLAGS = 0x00020003
+MAX_FORMAT_FAILURES = 3
+STABLE_CAPTURE_SECONDS = 30
+
+
+class IncompatibleProtocol(RuntimeError):
+    code = 'aion_protocol_incompatible'
 
 
 def play_windows_sound(sound, flags):
@@ -79,7 +86,7 @@ class OutputPump:
 class RadarService:
     def __init__(
         self, emit: Callable, capture_factory=Npcap, pipeline_factory=PacketPipeline,
-        play_sound=play_windows_sound,
+        play_sound=play_windows_sound, monotonic=time.monotonic, distance_observer_factory=None,
     ):
         self.emit = emit
         self.capture_factory = capture_factory
@@ -97,21 +104,59 @@ class RadarService:
         self.closed = False
         self.integrity_valid = None
         self.capture_library = None
+        self.device = None
+        self._monotonic = monotonic
+        self._stable_since = None
+        self._format_failures = 0
+        self._distance_enabled = distance_observer_factory is not None
+        self._distance_observer = None
+        if distance_observer_factory is not None:
+            try:
+                self._distance_observer = distance_observer_factory(self.roster)
+            except Exception:
+                pass  # Optional diagnostic initialization cannot stop detection.
 
-    def status(self, status, code=None):
-        value = (status, code)
+    def _distance(self, method, *args):
+        observer = self._distance_observer
+        if observer is None:
+            return None
+        try:
+            return getattr(observer, method)(*args)
+        except Exception:
+            self._distance_observer = None
+            try:
+                observer.fail()
+            except Exception:
+                pass
+            if method != 'enrich':
+                self.snapshot()  # Remove any previously published distances.
+            return None
+
+    def status(self, status, code=None, device=None):
+        value = (status, code, device)
         if value == self.last_status:
             return
         self.last_status = value
+        self._distance('state', status, code, device)
         message = {'type': 'status', 'status': status}
         if code:
             message['code'] = code
+        if device is not None:
+            message['device'] = device
         self.emit(message)
 
     def snapshot(self):
         self.revision += 1
+        players = self.roster.snapshot()
+        enriched = self._distance('enrich', players)
+        if enriched is None and self._distance_enabled:
+            unavailable = {'approximateMeters': None, 'ownAgeSeconds': None,
+                           'contactAgeSeconds': None, 'state': 'invalid',
+                           'observedAt': time.time(), 'ownSource': None,
+                           'contactSource': None}
+            enriched = [{**player, 'distance': dict(unavailable)} for player in players]
         self.emit({'type': 'snapshot', 'revision': self.revision,
-                   'players': self.roster.snapshot()})
+                   'players': players if enriched is None else enriched})
 
     def initialize(self):
         self.snapshot()
@@ -146,8 +191,12 @@ class RadarService:
             self.capture_library = self.capture_factory()
         return self.capture_library
 
-    def start(self, device):
-        if not isinstance(device, str) or not device or len(device) > 1024:
+    def start(self, device=None, *, auto=False):
+        if type(auto) is not bool or (
+            auto and device is not None
+        ) or (not auto and (
+            not isinstance(device, str) or not device or len(device) > 1024 or '\0' in device
+        )):
             self.status('error', 'invalid_command')
             return
         if not self.stop(report=False):
@@ -155,12 +204,15 @@ class RadarService:
         adapters = self.interfaces()
         if adapters is None:
             return
-        if device not in {item['id'] for item in adapters}:
+        if not auto and device not in {item['id'] for item in adapters}:
             self.status('error', 'device_unavailable')
             return
         self.stop_event.clear()
-        self.status('waiting')
-        self.worker = threading.Thread(target=self._capture, args=(device,),
+        self.device = device
+        self._stable_since = None
+        self._format_failures = 0
+        self.status('waiting', 'auto_detecting' if auto else None)
+        self.worker = threading.Thread(target=self._capture, args=(device, adapters if auto else None),
                                        name='radar-capture', daemon=True)
         self.worker.start()
 
@@ -206,15 +258,30 @@ class RadarService:
         return True
 
     def _record(self, flow, opcode, body, timestamp):
+        if self.stop_event.is_set():
+            return
         should_alert = False
         invalidate_sound = False
         try:
             event = decode_player_record(opcode, body)
+            # A bounded, framed record is proof of ongoing receipt; mere elapsed
+            # waiting without records never replenishes the format budget.
+            now = self._monotonic()
+            if self._stable_since is None:
+                # Another synchronized flow can remain healthy after one reset;
+                # it need not issue a second on_sync to begin a stable interval.
+                self._stable_since = now
+            elif now - self._stable_since >= STABLE_CAPTURE_SECONDS:
+                self._format_failures = 0
             if event is None:
+                own_changed = self.roster.observe_own_record(flow, opcode, body, timestamp)
+                self._distance('record', flow, opcode, body, timestamp, event, own_changed)
                 return
             is_upsert = event['type'] == 'upsert'
             was_present = is_upsert and self.roster.contains(flow, event['entityId'])
             changed = self.roster.apply(flow, event)
+            own_changed = self.roster.observe_own_record(flow, opcode, body, timestamp, event)
+            self._distance('record', flow, opcode, body, timestamp, event, own_changed)
             should_alert = (
                 is_upsert and changed and not was_present
                 and event['factionCode'] in (1, 2)
@@ -225,13 +292,13 @@ class RadarService:
             invalidate_sound = event['type'] in ('self', 'reset')
             if changed:
                 self.snapshot()
-        except Exception as error:
-            self.roster.reset(flow, 'protocol_error')
-            self.snapshot()
-            code = 'capacity_exceeded' if type(error).__name__ == 'RosterLimitError' else 'protocol_error'
-            self.status('error', code)
-            self._sound(None, 0)
-            return
+        except ProtocolError as error:
+            # PacketPipeline catches this only around the affected TCP receive,
+            # discards that generation and calls _reset. Do not mask an internal
+            # bug or a local JSONL error as an unknown game packet.
+            raise RecordError('aion_protocol_error') from error
+        except RosterLimitError as error:
+            raise CaptureError('roster capacity exceeded', 'capacity_exceeded') from error
         # Keep audio outside the protocol exception handler and before JSONL
         # coalescence can erase a short-lived addition from the visible list.
         if invalidate_sound:
@@ -240,21 +307,50 @@ class RadarService:
             self._sound(ALERT_SOUNDS[event['factionCode']], ALERT_FLAGS)
 
     def _reset(self, flow, reason):
-        if self.roster.reset(flow, reason):
+        changed = self.roster.reset(flow, reason)
+        self._distance('reset', flow)
+        if changed:
             self.snapshot()
         self._sound(None, 0)
+        self._stable_since = None
+        if reason == 'aion_protocol_error':
+            self._format_failures += 1
+            if self._format_failures >= MAX_FORMAT_FAILURES:
+                raise IncompatibleProtocol()
+            self.status('syncing', 'aion_protocol_error')
+            return
         if reason not in ('tcp_fin', 'tcp_reset', 'stop'):
             self.status('syncing')
 
-    def _capture(self, device):
+    def _sync(self, flow):
+        if self._stable_since is None:
+            self._stable_since = self._monotonic()
+        self.status('capturing', device=self.device)
+
+    def _capture(self, device, auto_adapters=None):
         capture = None
         last_stats = 0
         try:
-            capture = self.capture_api().open_live(device)
-            pipeline = self.pipeline_factory(
-                on_record=self._record, on_reset=self._reset,
-                on_sync=lambda flow: self.status('capturing'))
-            self.status('syncing')
+            if auto_adapters is not None:
+                selection = select_interface(
+                    self.capture_api(), auto_adapters, self.stop_event,
+                    pipeline_factory=self.pipeline_factory,
+                )
+                if selection is None:
+                    return
+                self.device = selection.device
+                capture, pipeline = selection.capture, selection.pipeline
+                self._distance('start', self.device)
+                # Keep the open handle, TCP state and original receipt times.
+                selection.activate(on_record=self._record, on_reset=self._reset,
+                                   on_sync=self._sync, stop_event=self.stop_event)
+            else:
+                capture = self.capture_api().open_live(device)
+                self.device = device
+                self._distance('start', self.device)
+                pipeline = self.pipeline_factory(
+                    on_record=self._record, on_reset=self._reset, on_sync=self._sync)
+                self.status('syncing')
             while not self.stop_event.is_set():
                 packet = capture.next_packet()
                 if packet is None:
@@ -263,6 +359,8 @@ class RadarService:
                 else:
                     timestamp, data = packet
                     pipeline.feed(data, capture.linktype, timestamp)
+                if self._distance('tick'):
+                    self.snapshot()
                 if hasattr(capture, 'stats'):
                     # Check once per interval, never once for every packet.
                     now = time.monotonic()
@@ -271,17 +369,32 @@ class RadarService:
                         stats = capture.stats()
                         dropped = stats.get('dropped', stats.get('ps_drop', 0))
                         if dropped or stats.get('interface_dropped', 0):
-                            raise RuntimeError('capture packets lost')
-        except Exception as error:
+                            raise CaptureError('capture packets lost', 'capture_failed')
+        except (SelectionError, IncompatibleProtocol) as error:
             self.roster.clear()
+            self._distance('clear')
             self.snapshot()
             self._sound(None, 0)
             if not self.stop_event.is_set():
-                code = getattr(error, 'code', 'capture_permission' if isinstance(error, PermissionError) else 'capture_error')
+                self.status('stopped', error.code)
+        except Exception as error:
+            self.roster.clear()
+            self._distance('clear')
+            self.snapshot()
+            self._sound(None, 0)
+            if not self.stop_event.is_set():
+                fallback = ('capture_permission' if isinstance(error, PermissionError)
+                            else 'capture_failed' if isinstance(error, OSError) else 'service_error')
+                code = getattr(error, 'code', fallback)
+                if code == 'capture_error':
+                    code = 'capture_failed'
                 self.status('error', code)
         finally:
-            if capture is not None:
-                capture.close()
+            try:
+                if capture is not None:
+                    capture.close()
+            finally:
+                self._distance('stop')
 
     def stop(self, report=True):
         self.stop_event.set()
@@ -289,13 +402,14 @@ class RadarService:
             self.worker.join(timeout=3)
             if self.worker.is_alive():
                 self._sound(None, 0)
-                self.status('error', 'capture_error')
+                self.status('error', 'capture_failed')
                 return False
             self.worker = None
         # A record already in flight cannot start audio after this cancellation:
         # the worker has joined, and any later callback sees stop_event set.
         self._sound(None, 0)
         self.roster.clear()
+        self._distance('clear')
         self.snapshot()
         if report:
             self.status('stopped')
@@ -311,7 +425,7 @@ class RadarService:
         elif command == 'sound_settings':
             self.set_sound_settings(value.get('elyEnabled'), value.get('asmoEnabled'))
         elif command == 'start':
-            self.start(value.get('device'))
+            self.start(value.get('device'), auto=value.get('auto', False))
         elif command == 'stop':
             self.stop()
         elif command == 'quit':
@@ -327,11 +441,11 @@ class RadarService:
             self.closed = True
 
 
-def main():
+def main(service_factory=RadarService):
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stdin.reconfigure(encoding='utf-8')
     pump = OutputPump(sys.stdout)
-    service = RadarService(pump.send)
+    service = service_factory(pump.send)
     try:
         service.initialize()
         while not service.closed and not pump.closed:

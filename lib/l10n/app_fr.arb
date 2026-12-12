@@ -268,5 +268,49 @@
     }
   },
   "compactObservationNotice": "Contacts reçus à proximité, pas un recensement de zone. Derniers détectés en premier ; une liste vide ne signifie pas que la zone est vide.",
-  "viewInformation": "À propos des contacts suivis"
+  "viewInformation": "À propos des contacts suivis",
+  "networkAuto": "Auto",
+  "networkAutoDetecting": "Recherche de l’interface…",
+  "networkAutoNoMatch": "Interface non trouvée. Choisissez-la dans le menu réseau.",
+  "networkAutoAmbiguous": "Plusieurs interfaces correspondent. Choisissez-la dans le menu réseau.",
+  "statusReconnecting": "Reconnexion…",
+  "errorAionFormat": "Capture arrêtée : ce format de jeu nécessite une mise à jour.",
+  "positionTest": "Test position",
+  "positionTestError": "Impossible d’ouvrir le test position.",
+  "distanceEstimate": "≈{value}m",
+  "@distanceEstimate": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceUnknown": "—m",
+  "distanceRecent": "Points récents.",
+  "distanceOld": "* Points anciens.",
+  "distanceUnavailable": "Distance indisponible.",
+  "distanceFeedExpired": "Flux de positions non actualisé depuis plus de 3 s.",
+  "distanceAges": "Âge soi : {own} s · contact : {contact} s",
+  "@distanceAges": {
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceSources": "Source soi : {own} · contact : {contact}",
+  "@distanceSources": {
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceNotice": "Distance entre les derniers points reçus. ≈ : conversion 100 unités/m non calibrée localement."
 }

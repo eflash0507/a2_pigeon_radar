@@ -81,7 +81,8 @@ void main() {
           expect(container.read(radarGroupedListProvider).displayedCount, 2);
           expect(container.read(radarControllerProvider).count, 3);
           source.emit({'type': 'status', 'status': 'syncing'});
-          expect(container.read(radarGroupedListProvider).displayedCount, 0);
+          // Only the backend snapshot removes contacts of the invalidated flow.
+          expect(container.read(radarGroupedListProvider).displayedCount, 2);
           source.snapshot(2, [testPlayer()]);
           expect(container.read(radarGroupedListProvider).displayedCount, 1);
           await controller.stop();

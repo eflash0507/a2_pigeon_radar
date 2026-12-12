@@ -107,7 +107,7 @@ void main() {
         expect(
           tester
               .widget<CheckedPopupMenuItem<String>>(
-                find.byKey(const ValueKey('network-adapter-nic-a')),
+                find.byKey(const ValueKey('network-adapter-auto')),
               )
               .checked,
           isTrue,
@@ -305,7 +305,7 @@ void main() {
         );
         await tester.tap(menu);
         await tester.pumpAndSettle();
-        expect(find.byType(CheckedPopupMenuItem<String>), findsNWidgets(2));
+        expect(find.byType(CheckedPopupMenuItem<String>), findsNWidgets(3));
         expect(calls, isNot(contains('startDragging')));
         await tester.tap(find.byKey(const ValueKey('network-adapter-nic-a')));
         await tester.pumpAndSettle();

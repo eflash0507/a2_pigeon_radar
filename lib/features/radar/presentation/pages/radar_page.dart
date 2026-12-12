@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/position_test_launcher.dart';
 import '../../../../app/window_opacity.dart';
 import '../../../../app/window_layout.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -23,6 +24,7 @@ class RadarPage extends ConsumerStatefulWidget {
 class _RadarPageState extends ConsumerState<RadarPage> {
   RadarViewMode _viewMode = RadarViewMode.farm;
   bool _changingView = false;
+  bool _openingPositionTest = false;
   @override
   void initState() {
     super.initState();
@@ -118,6 +120,43 @@ class _RadarPageState extends ConsumerState<RadarPage> {
       ),
     );
   }
+
+  Future<void> _openPositionTest() async {
+    if (_openingPositionTest) return;
+    final launcher = ref.read(positionTestLauncherProvider);
+    if (launcher == null) return;
+    setState(() => _openingPositionTest = true);
+    try {
+      await launcher.open();
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).positionTestError),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _openingPositionTest = false);
+    }
+  }
+
+  Widget _modeControls(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _modeMenu(context),
+      if (ref.watch(positionTestLauncherProvider) != null)
+        _smallButton(
+          key: const ValueKey('position-test-open'),
+          label: AppLocalizations.of(context).positionTest,
+          icon: Icons.my_location_outlined,
+          onPressed:
+              _openingPositionTest
+                  ? null
+                  : () => unawaited(_openPositionTest()),
+        ),
+    ],
+  );
 
   Widget _modeMenu(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -224,7 +263,7 @@ class _RadarPageState extends ConsumerState<RadarPage> {
           children: [
             Expanded(child: _status(context, state)),
             const SizedBox(width: 8),
-            _modeMenu(context),
+            _modeControls(context),
           ],
         ),
         const Divider(height: 24),
@@ -264,7 +303,7 @@ class _RadarPageState extends ConsumerState<RadarPage> {
           ),
         );
         final controls = <Widget>[
-          _modeMenu(context),
+          _modeControls(context),
           const _OpacitySlider(),
           _actions(context, state, controller, compact: true),
           if (_viewMode == RadarViewMode.watch)
@@ -291,7 +330,10 @@ class _RadarPageState extends ConsumerState<RadarPage> {
         ];
         return Column(
           children: [
-            if (constraints.maxWidth < 420) ...[
+            if (constraints.maxWidth <
+                300 +
+                    120 *
+                        (MediaQuery.textScalerOf(context).scale(12) / 12)) ...[
               summary,
               Wrap(alignment: WrapAlignment.end, children: controls),
             ] else
@@ -338,7 +380,10 @@ class _RadarPageState extends ConsumerState<RadarPage> {
             ? state.busy
                 ? null
                 : controller.stop
-            : state.canStart
+            : (state.canStart ||
+                (!state.busy &&
+                    (state.status == RadarStatus.error ||
+                        state.adapters.isEmpty)))
             ? controller.start
             : null;
     return Wrap(
@@ -359,22 +404,6 @@ class _RadarPageState extends ConsumerState<RadarPage> {
             icon: Icon(icon),
             label: Text(label),
           ),
-        if (state.status == RadarStatus.error ||
-            (!state.captureRequested && state.adapters.isEmpty))
-          if (compact)
-            _smallButton(
-              key: const ValueKey('retry'),
-              label: l10n.retry,
-              icon: Icons.refresh,
-              onPressed: state.busy ? null : controller.retry,
-            )
-          else
-            OutlinedButton.icon(
-              key: const ValueKey('retry'),
-              onPressed: state.busy ? null : controller.retry,
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.retry),
-            ),
       ],
     );
   }
@@ -388,18 +417,25 @@ class _RadarPageState extends ConsumerState<RadarPage> {
         'python_unavailable' => l10n.errorPython,
         'backend_missing' => l10n.errorBackend,
         'vendor_integrity_error' => l10n.errorDecoder,
-        'protocol_error' || 'invalid_command' => l10n.errorProtocol,
+        'ipc_protocol_error' || 'invalid_command' => l10n.errorProtocol,
         'stream_error' => l10n.errorStream,
         'capacity_exceeded' => l10n.errorCapacity,
         'service_timeout' => l10n.errorTimeout,
         _ => l10n.errorCapture,
       };
     }
+    if (state.errorCode == 'auto_no_match') return l10n.networkAutoNoMatch;
+    if (state.errorCode == 'auto_ambiguous') return l10n.networkAutoAmbiguous;
+    if (state.errorCode == 'aion_protocol_incompatible') {
+      return l10n.errorAionFormat;
+    }
+    if (state.errorCode == 'auto_detecting') return l10n.networkAutoDetecting;
     if (state.busy && !state.captureRequested) return l10n.statusInitializing;
     return switch (state.status) {
       RadarStatus.idle => l10n.statusIdle,
       RadarStatus.waiting => l10n.statusWaiting,
-      RadarStatus.syncing => l10n.statusSyncing,
+      RadarStatus.syncing ||
+      RadarStatus.reconnecting => l10n.statusReconnecting,
       RadarStatus.capturing => l10n.statusCapturing,
       RadarStatus.stopped => l10n.statusStopped,
       RadarStatus.error => l10n.errorCapture,

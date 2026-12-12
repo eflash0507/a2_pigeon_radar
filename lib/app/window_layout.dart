@@ -3,6 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:window_manager/window_manager.dart';
 
+// Logical pixels: two readable cards plus faction gap and page padding.
+const radarMinimumCardWidth = 296.0;
+const radarReferenceCardWidth = 366.0;
+const radarWideBreakpoint = radarMinimumCardWidth * 2 + 16 + 24;
+
 enum RadarViewMode {
   farm(Size(390, 560), Size(320, 340)),
   raid(Size(1560, 480), Size(800, 260)),

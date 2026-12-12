@@ -20,6 +20,7 @@ Future<void> configureRadarWindow() async {
       alwaysOnTop: true,
     ),
   );
+  await applyRadarViewMode(RadarViewMode.farm, previous: RadarViewMode.farm);
   await windowManager.setPreventClose(true);
   await radarWindowOpacity.initialize();
   await windowManager.show();

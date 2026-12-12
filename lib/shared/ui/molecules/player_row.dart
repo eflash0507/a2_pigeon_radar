@@ -2,15 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/window_layout.dart';
 import '../../../features/radar/domain/models/radar_contact.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'player_distance.dart';
 
 class PlayerRow extends StatelessWidget {
   const PlayerRow({super.key, required this.contact});
   final RadarContact contact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _buildRow(context, constraints.maxWidth),
+  );
+
+  Widget _buildRow(BuildContext context, double width) {
+    final adaptive =
+        width < radarMinimumCardWidth + (contact.distance == null ? 0 : 44) ||
+        MediaQuery.textScalerOf(context).scale(13) > 13 * 1.3;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final classLabel = switch (contact.characterClass) {
@@ -192,11 +201,22 @@ class PlayerRow extends StatelessWidget {
       return Row(
         children: [
           indicator,
+          if (contact.distance != null) ...[
+            SizedBox(
+              width: 40,
+              child:
+                  key == 'cp'
+                      ? PlayerDistance(distance: contact.distance!)
+                      : null,
+            ),
+            const SizedBox(width: 4),
+          ],
           Tooltip(
             message: label,
             excludeFromSemantics: true,
             child: Image.asset(
               'assets/icons/stats/$key.png',
+              key: ValueKey('appearance-$key-icon'),
               width: 14,
               height: 14,
               fit: BoxFit.contain,
@@ -272,25 +292,107 @@ class PlayerRow extends StatelessWidget {
               ),
             ),
           ],
-          if (appearance == null) ...[flightIndicator, combatIndicator],
+          if (appearance == null) ...[
+            if (contact.distance != null) ...[
+              const SizedBox(width: 4),
+              SizedBox(
+                width: 40,
+                child: PlayerDistance(distance: contact.distance!),
+              ),
+            ],
+            flightIndicator,
+            combatIndicator,
+          ],
         ],
       ),
     );
-    return Tooltip(
+    final buffs = Tooltip(
+      message: l10n.appearanceBuffsNotice,
+      excludeFromSemantics: true,
+      child: Text(
+        buffLabel,
+        key: const ValueKey('appearance-buff-count'),
+        maxLines: adaptive ? null : 1,
+        overflow: adaptive ? null : TextOverflow.ellipsis,
+        style: detailStyle.copyWith(fontWeight: FontWeight.w700),
+      ),
+    );
+    final snapshot = Text(
+      l10n.appearanceAt,
+      maxLines: adaptive ? null : 1,
+      overflow: adaptive ? null : TextOverflow.ellipsis,
+      style: detailStyle.copyWith(fontSize: 10),
+    );
+    final secondary =
+        adaptive
+            ? Wrap(spacing: 8, runSpacing: 2, children: [buffs, snapshot])
+            : Row(
+              children: [
+                Flexible(child: buffs),
+                const SizedBox(width: 8),
+                Flexible(child: snapshot),
+              ],
+            );
+    final stats = Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        stat(
+          'cp',
+          l10n.appearanceCp('').trim(),
+          cpValue,
+          cp == null
+              ? detailStyle
+              : detailStyle.copyWith(
+                color: radarCpValueForeground,
+                fontWeight: FontWeight.w700,
+              ),
+          flightIndicator,
+        ),
+        stat(
+          'gs',
+          l10n.appearanceGs('').trim(),
+          appearance?.gs?.toString() ?? l10n.appearanceUnknown,
+          appearance?.gs == null
+              ? detailStyle
+              : detailStyle.copyWith(fontWeight: FontWeight.w700),
+          combatIndicator,
+        ),
+      ],
+    );
+    final identityDetails = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [identity, const SizedBox(height: 2), secondary],
+    );
+    final loss = _healthLossFraction(contact);
+    final row = Tooltip(
       message: description,
       excludeFromSemantics: true,
       child: Semantics(
         container: true,
         label: description,
         child: ExcludeSemantics(
-          child: Container(
+          child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 28),
-            decoration: BoxDecoration(
-              gradient: radarClassGradient(background),
-              borderRadius: BorderRadius.circular(4),
-            ),
             child: Stack(
               children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ClipRect(
+                      key: const ValueKey('health-background-clip'),
+                      clipper: _HealthBackgroundClipper(loss ?? 0),
+                      child: Container(
+                        key: const ValueKey('health-background'),
+                        decoration: BoxDecoration(
+                          gradient: radarClassGradient(background),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Padding(
                   // Reserve full-height class and rank slots, even if unknown.
                   padding: EdgeInsets.fromLTRB(
@@ -302,90 +404,25 @@ class PlayerRow extends StatelessWidget {
                   child:
                       appearance == null
                           ? identity
+                          : adaptive
+                          ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              identityDetails,
+                              const SizedBox(height: 2),
+                              stats,
+                            ],
+                          )
                           : IntrinsicHeight(
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      identity,
-                                      const SizedBox(height: 2),
-                                      Row(
-                                        children: [
-                                          Flexible(
-                                            child: Tooltip(
-                                              message:
-                                                  l10n.appearanceBuffsNotice,
-                                              excludeFromSemantics: true,
-                                              child: Text(
-                                                buffLabel,
-                                                key: const ValueKey(
-                                                  'appearance-buff-count',
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: detailStyle.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Flexible(
-                                            child: Text(
-                                              l10n.appearanceAt,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: detailStyle.copyWith(
-                                                fontSize: 10,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                Expanded(flex: 3, child: identityDetails),
                                 const SizedBox(width: 8),
                                 SizedBox(
-                                  width: 84,
-                                  child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      stat(
-                                        'cp',
-                                        l10n.appearanceCp('').trim(),
-                                        cpValue,
-                                        cp == null
-                                            ? detailStyle
-                                            : detailStyle.copyWith(
-                                              color: radarCpValueForeground,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                        flightIndicator,
-                                      ),
-                                      stat(
-                                        'gs',
-                                        l10n.appearanceGs('').trim(),
-                                        appearance.gs?.toString() ??
-                                            l10n.appearanceUnknown,
-                                        appearance.gs == null
-                                            ? detailStyle
-                                            : detailStyle.copyWith(
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                        combatIndicator,
-                                      ),
-                                    ],
-                                  ),
+                                  width: contact.distance == null ? 84 : 128,
+                                  child: stats,
                                 ),
                               ],
                             ),
@@ -435,7 +472,53 @@ class PlayerRow extends StatelessWidget {
         ),
       ),
     );
+    return contact.distance == null
+        ? row
+        : PlayerDistanceSemantics(distance: contact.distance!, child: row);
   }
+}
+
+// Clip only the full-width background; content and gradient scale stay intact.
+class _HealthBackgroundClipper extends CustomClipper<Rect> {
+  const _HealthBackgroundClipper(this.loss);
+
+  final double loss;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width * (1 - loss), size.height);
+
+  @override
+  bool shouldReclip(_HealthBackgroundClipper oldClipper) =>
+      loss != oldClipper.loss;
+}
+
+// Only a coherent confirmed pair can paint lost health. A newer unknown
+// observation deliberately prevents falling back to an old appearance.
+double? _healthLossFraction(RadarContact contact) {
+  final health = contact.health;
+  final appearance = contact.appearance;
+  final hpText = health != null ? health.hp : appearance?.hp;
+  final maxText = health != null ? health.hpMax : appearance?.hpMax;
+  final percent = health != null ? health.hpPercent : appearance?.hpPercent;
+  if (hpText == null ||
+      maxText == null ||
+      percent == null ||
+      !percent.isFinite ||
+      percent < 0 ||
+      percent > 100) {
+    return null;
+  }
+  final hp = BigInt.tryParse(hpText);
+  final maximum = BigInt.tryParse(maxText);
+  if (hp == null ||
+      maximum == null ||
+      maximum <= BigInt.zero ||
+      hp < BigInt.zero ||
+      hp > maximum) {
+    return null;
+  }
+  return (maximum - hp).toDouble() / maximum.toDouble();
 }
 
 // Presentation only: one pulse for a known activation of the same observation.

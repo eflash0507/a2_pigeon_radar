@@ -1,5 +1,6 @@
 import 'radar_appearance.dart';
 import 'radar_health.dart';
+import 'radar_distance.dart';
 
 enum RadarClass {
   gladiator,
@@ -26,6 +27,7 @@ class RadarContact {
     this.appearance,
     this.activity,
     this.health,
+    this.distance,
   });
 
   final String key;
@@ -39,6 +41,8 @@ class RadarContact {
   final ({bool? inCombat, bool? isFlying})? activity;
   // Absent until a health notification; unknown received values never fall back.
   final RadarHealth? health;
+  // Optional shared diagnostic; malformed data cannot reject the player.
+  final RadarDistance? distance;
 
   // Local roster order; this is neither a packet field nor a game timestamp.
   final int lastAppearanceSequence;
@@ -97,6 +101,10 @@ class RadarContact {
               ? null
               : RadarAppearance.fromJson(json['appearance']),
       activity: activity,
+      distance:
+          json.containsKey('distance')
+              ? RadarDistance.fromJson(json['distance'])
+              : null,
       health:
           json.containsKey('health')
               ? RadarHealth.fromJson(json['health'])

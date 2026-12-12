@@ -1,6 +1,14 @@
 import 'radar_contact.dart';
 
-enum RadarStatus { idle, waiting, syncing, capturing, stopped, error }
+enum RadarStatus {
+  idle,
+  waiting,
+  syncing,
+  reconnecting,
+  capturing,
+  stopped,
+  error,
+}
 
 class NetworkAdapter {
   const NetworkAdapter({required this.id, required this.name});
@@ -37,14 +45,17 @@ class RadarState {
   final bool soundSettingsPending;
 
   bool get canChangeSound =>
-      !busy && !soundSettingsPending && status != RadarStatus.error;
+      !busy &&
+      !soundSettingsPending &&
+      status != RadarStatus.error &&
+      status != RadarStatus.reconnecting;
 
   int get count => players.length;
   bool get canStart =>
       !busy &&
       !soundSettingsPending &&
       !captureRequested &&
-      selectedAdapterId != null &&
+      adapters.isNotEmpty &&
       status != RadarStatus.error;
 
   RadarState copyWith({

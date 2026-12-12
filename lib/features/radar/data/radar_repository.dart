@@ -26,6 +26,21 @@ class RadarRepository {
   Completer<void>? _soundReady;
   ({bool elyEnabled, bool asmoEnabled})? _requestedSoundSettings;
   Future<void>? _shutdown;
+  Future<void>? _closing;
+  Timer? _retryTimer;
+  Timer? _stableTimer;
+  int _attempts = 0;
+  int _epoch = 0;
+  bool _acceptMessages = false;
+  static const _retryDelays = [1, 3, 10];
+  static const _recoverable = {
+    'service_exited',
+    'service_io_error',
+    'service_timeout',
+    'capture_failed',
+  };
+
+  bool _current(int epoch) => !_disposed && epoch == _epoch;
 
   RadarState get current => _state;
   Stream<RadarState> get changes => _changes.stream;
@@ -43,14 +58,19 @@ class RadarRepository {
     });
   }
 
-  Future<void> _initialize() async {
+  Future<void> _initialize({bool resume = false}) async {
+    final epoch = ++_epoch;
+    final closing = _closing;
+    if (closing != null) await closing;
+    if (!_current(epoch)) return;
+    _acceptMessages = true;
     _emit(
       _state.copyWith(
-        status: RadarStatus.waiting,
+        status: resume ? RadarStatus.reconnecting : RadarStatus.waiting,
         players: [],
         revision: -1,
-        busy: true,
-        captureRequested: false,
+        busy: !resume,
+        captureRequested: resume,
         clearError: true,
       ),
     );
@@ -58,28 +78,37 @@ class RadarRepository {
     _interfacesReady = ready;
     try {
       await _source.open();
-      if (_disposed) return;
+      if (!_current(epoch)) return;
       _connected = true;
       await _applySoundSettings(
         _state.elySoundEnabled,
         _state.asmoSoundEnabled,
       );
-      if (_disposed || !_connected) return;
+      if (!_current(epoch) || !_connected) return;
       await _source.send({'command': 'interfaces'});
       await ready.future.timeout(const Duration(seconds: 5));
+      if (resume && _current(epoch) && _connected && _state.captureRequested) {
+        await _sendStart(epoch);
+      }
     } on Object catch (error) {
-      _fail(_errorCode(error));
+      if (_current(epoch)) _fail(_errorCode(error));
     } finally {
-      _interfacesReady = null;
+      if (identical(_interfacesReady, ready)) _interfacesReady = null;
     }
   }
 
   void selectAdapter(String? id) {
     if (_disposed || _state.busy || _state.captureRequested) return;
-    if (id == null || !_state.adapters.any((adapter) => adapter.id == id)) {
+    if (id != null && !_state.adapters.any((adapter) => adapter.id == id)) {
       return;
     }
-    _emit(_state.copyWith(selectedAdapterId: id, players: []));
+    _emit(
+      _state.copyWith(
+        selectedAdapterId: id,
+        clearSelection: id == null,
+        players: [],
+      ),
+    );
   }
 
   Future<void> setFactionSound(int factionCode, bool enabled) async {
@@ -95,6 +124,7 @@ class RadarRepository {
   }
 
   Future<void> _applySoundSettings(bool elyEnabled, bool asmoEnabled) async {
+    final epoch = _epoch;
     final ready = Completer<void>();
     _soundReady = ready;
     _requestedSoundSettings = (
@@ -110,7 +140,7 @@ class RadarRepository {
       });
       await ready.future.timeout(const Duration(seconds: 5));
     } on Object catch (error) {
-      _fail(_errorCode(error));
+      if (_current(epoch)) _fail(_errorCode(error));
     } finally {
       if (identical(_soundReady, ready)) {
         _soundReady = null;
@@ -120,14 +150,25 @@ class RadarRepository {
   }
 
   Future<void> start() async {
-    if (_disposed || !_connected || _stopReady != null || !_state.canStart) {
+    if (_disposed ||
+        _state.busy ||
+        _state.captureRequested ||
+        _stopReady != null) {
       return;
     }
+    if (!_connected || _state.adapters.isEmpty) await retry();
+    if (_disposed || !_connected || !_state.canStart) return;
+    _attempts = 0; // A deliberate user start begins a new incident budget.
+    await _sendStart(_epoch);
+  }
+
+  Future<void> _sendStart(int epoch) async {
+    if (!_current(epoch) || !_connected) return;
     _emit(
       _state.copyWith(
         status: RadarStatus.waiting,
         players: [],
-        busy: true,
+        busy: false,
         captureRequested: true,
         clearError: true,
       ),
@@ -135,16 +176,43 @@ class RadarRepository {
     try {
       await _source.send({
         'command': 'start',
-        'device': _state.selectedAdapterId,
+        if (_state.selectedAdapterId == null)
+          'auto': true
+        else
+          'device': _state.selectedAdapterId,
       });
-      _emit(_state.copyWith(busy: _stopReady != null));
     } on Object catch (error) {
-      _fail(_errorCode(error));
+      if (_current(epoch)) _fail(_errorCode(error));
     }
   }
 
   Future<void> stop() async {
     if (_disposed || !_state.captureRequested || _state.busy) return;
+    _retryTimer?.cancel();
+    _stableTimer?.cancel();
+    if (!_connected || _state.status == RadarStatus.reconnecting) {
+      ++_epoch;
+      _acceptMessages = false;
+      _connected = false;
+      _settleWaits();
+      _emit(
+        _state.copyWith(
+          status: RadarStatus.stopped,
+          players: [],
+          captureRequested: false,
+          busy: true,
+          soundSettingsPending: false,
+          clearError: true,
+        ),
+      );
+      _closing = _source.close();
+      await _closing;
+      final initializing = _initializing;
+      if (initializing != null) await initializing;
+      _emit(_state.copyWith(busy: false));
+      return;
+    }
+    final epoch = _epoch;
     // Hide the previous roster immediately; ignore snapshots already in flight.
     _emit(
       _state.copyWith(
@@ -163,7 +231,7 @@ class RadarRepository {
       await stopped.future.timeout(const Duration(seconds: 5));
       _emit(_state.copyWith(busy: false));
     } on Object catch (error) {
-      _fail(_errorCode(error));
+      if (_current(epoch)) _fail(_errorCode(error));
     } finally {
       _stopReady = null;
     }
@@ -171,13 +239,21 @@ class RadarRepository {
 
   Future<void> retry() async {
     if (_disposed || _state.busy) return;
+    _retryTimer?.cancel();
+    _stableTimer?.cancel();
+    ++_epoch;
+    _acceptMessages = false;
     _connected = false;
-    await _source.close();
+    _settleWaits();
+    _closing = _source.close();
+    await _closing;
+    final initializing = _initializing;
+    if (initializing != null) await initializing;
     await initialize();
   }
 
   void _receive(Map<String, Object?> message) {
-    if (_disposed || _state.status == RadarStatus.error) return;
+    if (_disposed || !_acceptMessages) return;
     try {
       if (message['schemaVersion'] is! int || message['schemaVersion'] != 1) {
         throw const FormatException('schema_version');
@@ -195,7 +271,7 @@ class RadarRepository {
           throw const FormatException('message_type');
       }
     } on FormatException {
-      _fail('protocol_error');
+      _fail('ipc_protocol_error');
     }
   }
 
@@ -254,7 +330,7 @@ class RadarRepository {
     final selected =
         ids.contains(_state.selectedAdapterId)
             ? _state.selectedAdapterId
-            : adapters.firstOrNull?.id;
+            : null;
     _emit(
       _state.copyWith(
         adapters: adapters,
@@ -302,6 +378,11 @@ class RadarRepository {
   }
 
   void _receiveStatus(Map<String, Object?> message) {
+    final device = message['device'];
+    if (device != null &&
+        (device is! String || !_state.adapters.any((a) => a.id == device))) {
+      throw const FormatException('selected_device');
+    }
     final rawStatus = message['status'];
     final code = message['code'];
     if (rawStatus is! String || (code != null && code is! String)) {
@@ -312,6 +393,30 @@ class RadarRepository {
     );
     if (matches.isEmpty) throw const FormatException('status');
     final status = matches.first;
+    if (status == RadarStatus.reconnecting) {
+      throw const FormatException('status');
+    }
+    if (status == RadarStatus.capturing && _state.captureRequested) {
+      _stableTimer ??= Timer(const Duration(seconds: 30), () {
+        if (!_disposed &&
+            _connected &&
+            _state.status == RadarStatus.capturing) {
+          _attempts = 0;
+        }
+        _stableTimer = null;
+      });
+    } else {
+      _stableTimer?.cancel();
+      _stableTimer = null;
+    }
+    // A new child advertises readiness before sound/interface acknowledgements.
+    // It must not cancel the user's capture intent during automatic recovery.
+    if (status == RadarStatus.idle &&
+        _interfacesReady != null &&
+        _state.captureRequested &&
+        _stopReady == null) {
+      return;
+    }
     if (status == RadarStatus.error) {
       _fail(code as String? ?? 'capture_error');
       return;
@@ -321,12 +426,14 @@ class RadarRepository {
       _emit(
         _state.copyWith(
           status: status,
+          errorCode: code as String?,
           players: [],
           captureRequested: false,
           busy: _interfacesReady != null,
-          clearError: true,
+          clearError: code == null,
         ),
       );
+      _stableTimer?.cancel();
       final stopped = _stopReady;
       if (status == RadarStatus.stopped &&
           stopped != null &&
@@ -338,8 +445,8 @@ class RadarRepository {
         _state.copyWith(
           status: status,
           busy: false,
-          clearError: true,
-          players: status == RadarStatus.syncing ? [] : _state.players,
+          errorCode: code as String?,
+          clearError: code == null,
         ),
       );
     }
@@ -352,25 +459,51 @@ class RadarRepository {
           ? 'service_timeout'
           : 'service_io_error';
 
-  void _fail(String code) {
-    if (_disposed) return;
-    _connected = false;
-    _emit(
-      _state.copyWith(
-        status: RadarStatus.error,
-        players: [],
-        busy: false,
-        captureRequested: false,
-        errorCode: code,
-        soundSettingsPending: false,
-      ),
-    );
+  void _settleWaits() {
     final ready = _interfacesReady;
     if (ready != null && !ready.isCompleted) ready.complete();
     final stopped = _stopReady;
     if (stopped != null && !stopped.isCompleted) stopped.complete();
     _finishSoundWait();
-    unawaited(_source.close());
+  }
+
+  void _fail(String code) {
+    if (_disposed || !_acceptMessages) return;
+    final resume =
+        _state.captureRequested &&
+        _recoverable.contains(code) &&
+        _attempts < _retryDelays.length;
+    ++_epoch;
+    _acceptMessages = false;
+    _connected = false;
+    _retryTimer?.cancel();
+    _stableTimer?.cancel();
+    _stableTimer = null;
+    _settleWaits();
+    _emit(
+      _state.copyWith(
+        status: resume ? RadarStatus.reconnecting : RadarStatus.error,
+        players: [],
+        busy: false,
+        captureRequested: resume,
+        errorCode: code,
+        soundSettingsPending: false,
+      ),
+    );
+    _closing = _source.close();
+    if (resume) {
+      final epoch = _epoch;
+      final delay = _retryDelays[_attempts++];
+      _retryTimer = Timer(Duration(seconds: delay), () async {
+        final initializing = _initializing;
+        if (initializing != null) await initializing;
+        if (!_current(epoch) || !_state.captureRequested) return;
+        _initializing = _initialize(resume: true).whenComplete(() {
+          _initializing = null;
+        });
+        await _initializing;
+      });
+    }
   }
 
   Future<void> shutdown() => _shutdown ??= _dispose();
@@ -387,6 +520,10 @@ class RadarRepository {
       ),
     );
     _disposed = true;
+    ++_epoch;
+    _acceptMessages = false;
+    _retryTimer?.cancel();
+    _stableTimer?.cancel();
     _finishSoundWait();
     final ready = _interfacesReady;
     if (ready != null && !ready.isCompleted) ready.complete();

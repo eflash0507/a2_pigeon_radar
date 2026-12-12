@@ -11,7 +11,12 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from radar_service import ALERT_FLAGS, ALERT_SOUNDS, OutputPump, RadarService, play_windows_sound
+from radar_service import ALERT_FLAGS, ALERT_SOUNDS, IncompatibleProtocol, OutputPump, RadarService, play_windows_sound
+from player_protocol import ProtocolError
+from packet_stream import PacketPipeline, RecordError
+from interface_selection import SelectionError
+from npcap_capture import CaptureError
+from backend.tests.test_packet_stream import clocks, frame, ipv4
 
 
 class EmptyCapture:
@@ -437,12 +442,16 @@ class ServiceTests(unittest.TestCase):
     def test_protocol_failure_cancels_audio_and_only_resets_affected_flow(self):
         self.record_event(self.contact(1), flow='a')
         self.record_event(self.contact(2), flow='b')
-        with patch('radar_service.decode_player_record', side_effect=ValueError('malformed')):
-            self.service._record('a', '45 36', b'', 0)
+        with patch('radar_service.decode_player_record', side_effect=ProtocolError('malformed')):
+            with self.assertRaisesRegex(RecordError, 'aion_protocol_error'):
+                self.service._record('a', '45 36', b'', 0)
+        # PacketPipeline owns discarding the failed TCP generation.
+        self.service._reset('a', 'aion_protocol_error')
         self.assertEqual(self.sounds[-1], (None, 0))
         self.assertFalse(self.service.roster.contains('a', 1))
         self.assertTrue(self.service.roster.contains('b', 2))
-        self.assertEqual(self.messages[-1]['code'], 'protocol_error')
+        self.assertEqual(self.messages[-1]['code'], 'aion_protocol_error')
+        self.assertEqual(self.messages[-1]['status'], 'syncing')
 
     def test_reviewed_identity_variants_keep_self_excluded_and_capture_valid(self):
         def body(entity, faction, own=False, name='Contact'):
@@ -477,7 +486,171 @@ class ServiceTests(unittest.TestCase):
         self.service._capture('test-device')
         self.assertEqual(self.sounds[-1], (None, 0))
         self.assertEqual(self.service.roster.snapshot(), [])
-        self.assertEqual(self.messages[-1]['code'], 'capture_error')
+        self.assertEqual(self.messages[-1]['code'], 'capture_failed')
+
+    def test_auto_command_starts_only_after_request_and_has_no_implicit_device(self):
+        self.service.interfaces()
+        self.assertEqual(FakeNpcap.opened, [])
+        with patch('radar_service.select_interface', side_effect=SelectionError('auto_no_match')) as select:
+            self.service.command({'command': 'start', 'auto': True})
+            self.service.worker.join(1)
+            self.assertFalse(self.service.worker.is_alive())
+            self.assertEqual(select.call_count, 1)
+        self.assertIn({'type': 'status', 'status': 'waiting', 'code': 'auto_detecting'}, self.messages)
+        self.assertEqual(self.messages[-1], {'type': 'status', 'status': 'stopped', 'code': 'auto_no_match'})
+        self.assertEqual(FakeNpcap.opened, [])
+
+    def test_auto_and_explicit_device_are_not_accepted_together(self):
+        for value in (
+            {'auto': True, 'device': 'test-device'}, {'auto': 1},
+            {'auto': 'true'}, {'device': 'test-device\0'},
+        ):
+            self.service.command({'command': 'start', **value})
+            self.assertEqual(self.messages[-1]['code'], 'invalid_command')
+        self.assertIsNone(self.service.worker)
+
+    def test_selected_device_is_reported_only_after_aion_synchronization(self):
+        self.service.device = 'test-device'
+        self.service._sync('flow')
+        self.assertEqual(self.messages[-1], {
+            'type': 'status', 'status': 'capturing', 'device': 'test-device',
+        })
+
+    def test_format_failures_have_a_budget_and_silence_does_not_restore_it(self):
+        for i in range(2):
+            self.service._reset('flow', 'aion_protocol_error')
+            self.service._sync('flow')
+        self.assertEqual(self.service._format_failures, 2)
+        with self.assertRaises(IncompatibleProtocol):
+            self.service._reset('flow', 'aion_protocol_error')
+        self.assertEqual(self.service._format_failures, 3)
+
+    def test_received_valid_record_after_stable_interval_restores_format_budget(self):
+        now = [1.0]
+        self.service._monotonic = lambda: now[0]
+        self.service._reset('a', 'aion_protocol_error')
+        self.service._sync('a')
+        now[0] = 100.0  # Silence by itself performs no state change.
+        self.assertEqual(self.service._format_failures, 1)
+        self.record_event(None)
+        self.assertEqual(self.service._format_failures, 0)
+        self.service._reset('a', 'aion_protocol_error')
+        self.assertEqual(self.service._format_failures, 1)
+
+    def test_internal_decoder_bug_is_not_relabelled_as_an_unknown_aion_record(self):
+        with patch('radar_service.decode_player_record', side_effect=RuntimeError('bug')):
+            with self.assertRaisesRegex(RuntimeError, 'bug'):
+                self.service._record('a', '45 36', b'', 0)
+        self.assertEqual(self.service._format_failures, 0)
+
+    def test_remaining_healthy_flow_restores_budget_without_new_sync(self):
+        now = [1.0]
+        self.service._monotonic = lambda: now[0]
+        self.service._sync('a')
+        self.service._sync('b')
+        self.service._reset('a', 'aion_protocol_error')
+        now[0] = 100.0
+        self.record_event(None, flow='b')
+        self.assertEqual(self.service._format_failures, 1)
+        now[0] = 129.0
+        self.record_event(None, flow='b')
+        self.assertEqual(self.service._format_failures, 1)
+        now[0] = 130.0
+        self.record_event(None, flow='b')
+        self.assertEqual(self.service._format_failures, 0)
+
+    def test_capture_permission_is_not_relabelled_as_transient_failure(self):
+        class DeniedNpcap(FakeNpcap):
+            def open_live(self, device):
+                raise CaptureError('denied', 'capture_permission')
+        self.service.capture_factory = DeniedNpcap
+        self.service._capture('test-device')
+        self.assertEqual(self.messages[-1]['code'], 'capture_permission')
+
+    @staticmethod
+    def wire_contact(entity=34, name='Contact', faction=1):
+        encoded = name.encode('utf8')
+        return (bytes([entity]) + struct.pack('<I', 0)
+                + bytes([0x17, len(encoded)]) + encoded
+                + struct.pack('<IBBB', 24, faction, 1, faction) + b'raw-tail')
+
+    def test_real_transport_keeps_healthy_flow_and_recovers_rejected_identity(self):
+        pipeline = PacketPipeline(self.service._record, self.service._reset, self.service._sync)
+        a = clocks() + frame('45 36', self.wire_contact(name='A'))
+        b = clocks() + frame('45 36', self.wire_contact(name='B'))
+        pipeline.feed(ipv4(a), 101, 1)
+        packet_b = bytearray(ipv4(b))
+        struct.pack_into('!H', packet_b, 22, 50001)
+        pipeline.feed(packet_b, 101, 1)
+        self.assertEqual(len(self.service.roster.snapshot()), 2)
+        invalid = frame('45 36', b'')
+        pipeline.feed(ipv4(invalid, seq=100 + len(a)), 101, 2)
+        self.assertEqual([x['name'] for x in self.service.roster.snapshot()], ['B'])
+        self.assertEqual(self.messages[-1], {'type': 'status', 'status': 'syncing', 'code': 'aion_protocol_error'})
+        fresh = clocks(base=1_796_000_001_000) + frame('45 36', self.wire_contact(name='A2'))
+        pipeline.feed(ipv4(fresh, seq=100 + len(a) + len(invalid)), 101, 3)
+        self.assertEqual({x['name'] for x in self.service.roster.snapshot()}, {'B', 'A2'})
+        self.assertFalse(any(x.get('status') == 'error' for x in self.messages))
+        self.assertEqual(len([s for s, _ in self.sounds if s is not None]), 3)
+
+    def test_three_incompatible_records_stop_and_close_capture_without_restart(self):
+        packets = []
+        for i in range(3):
+            data = clocks(base=1_796_000_000_000 + i * 1000) + frame('45 36', b'')
+            packets.append((float(i + 1), ipv4(data, seq=100 + 10000 * i)))
+
+        class BadCapture(EmptyCapture):
+            def next_packet(self):
+                return packets.pop(0) if packets else None
+
+        handle = BadCapture()
+
+        class BadNpcap(FakeNpcap):
+            def open_live(self, device):
+                return handle
+
+        self.service.capture_factory = BadNpcap
+        self.service.pipeline_factory = PacketPipeline
+        self.service.start('test-device')
+        self.service.worker.join(1)
+        self.assertFalse(self.service.worker.is_alive())
+        self.assertTrue(handle.closed)
+        self.assertEqual(self.messages[-1], {'type': 'status', 'status': 'stopped', 'code': 'aion_protocol_incompatible'})
+        self.assertEqual(self.service.roster.snapshot(), [])
+
+    def test_auto_service_preserves_initial_appearance_and_reuses_winning_handle(self):
+        packets = [(time.time(), ipv4(frame('45 36', self.wire_contact()) + clocks()))]
+        seen = threading.Event()
+
+        def sound(value, flags):
+            self.sounds.append((value, flags))
+            if value is not None:
+                seen.set()
+
+        class AutoCapture(EmptyCapture):
+            def next_packet(self):
+                return packets.pop(0) if packets else None
+
+        opened = []
+
+        class AutoNpcap(FakeNpcap):
+            def open_live(self, device):
+                handle = AutoCapture()
+                opened.append(handle)
+                return handle
+
+        self.service.play_sound = sound
+        self.service.capture_factory = AutoNpcap
+        self.service.pipeline_factory = PacketPipeline
+        self.service.command({'command': 'start', 'auto': True})
+        self.assertTrue(seen.wait(1))
+        self.assertEqual(len(opened), 1)
+        self.assertEqual([x['name'] for x in self.service.roster.snapshot()], ['Contact'])
+        self.assertEqual([s for s, _ in self.sounds if s is not None], [ALERT_SOUNDS[1]])
+        self.assertIn({'type': 'status', 'status': 'capturing', 'device': 'test-device'}, self.messages)
+        self.service.stop()
+        self.assertTrue(opened[0].closed)
+        self.assertIsNone(self.service.worker)
 
     def test_stop_cancels_after_join_and_blocks_a_record_during_shutdown(self):
         order = []

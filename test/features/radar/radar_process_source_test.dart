@@ -7,6 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 const _fixtureService = r'''
 import json, os, struct, sys
 
+position_output = os.environ.get("A2_POSITION_TEST_OUTPUT")
+position_existed = bool(position_output and os.path.exists(position_output))
+if position_output:
+    with open(position_output, "w", encoding="utf-8") as position_file:
+        position_file.write("current diagnostic view")
+
 def emit(value):
     print(json.dumps(value, ensure_ascii=False), flush=True)
 
@@ -14,7 +20,8 @@ emit({"type": "ready", "pid": os.getpid(), "executable": sys.executable,
       "version": list(sys.version_info[:2]), "pointerBits": struct.calcsize("P") * 8,
       "noBytecode": sys.dont_write_bytecode, "utf8": sys.flags.utf8_mode,
       "isolated": sys.flags.isolated, "siteImported": "site" in sys.modules,
-      "script": os.path.abspath(__file__)})
+      "script": os.path.abspath(__file__), "positionOutput": position_output,
+      "positionExisted": position_existed})
 for line in sys.stdin:
     command = json.loads(line)
     with open(os.environ["RADAR_TEST_LOG"], "a", encoding="utf-8") as log:
@@ -38,11 +45,16 @@ void main() {
   late Map<String, String> environment;
   final sources = <LocalRadarProcessSource>[];
 
-  LocalRadarProcessSource makeSource() {
+  LocalRadarProcessSource makeSource({
+    String positionTestLauncherPath = '',
+    String? positionTestOutputPath,
+  }) {
     final source = LocalRadarProcessSource(
       executableDirectory: bundle.path,
       workingDirectory: bundle.path,
       environment: environment,
+      positionTestLauncherPath: positionTestLauncherPath,
+      positionTestOutputPath: positionTestOutputPath,
     );
     sources.add(source);
     return source;
@@ -95,6 +107,64 @@ void main() {
     sources.clear();
     await bundle.delete(recursive: true);
   });
+
+  test(
+    'configured local runner shares a fresh view and clears it after exit',
+    () async {
+      final diagnostic =
+          await Directory('${bundle.path}/test position ély').create();
+      final launcher = File('${diagnostic.path}/launch.ps1');
+      await launcher.writeAsString('# local test fixture');
+      final shared = File('${diagnostic.path}/shared_service.py');
+      await shared.writeAsString(_fixtureService);
+      final output = File('${bundle.path}/position partagée.json');
+      await output.writeAsString('obsolete view');
+      final unrelated = File('${bundle.path}/keep.txt');
+      await unrelated.writeAsString('keep');
+      final source = makeSource(
+        positionTestLauncherPath: launcher.path,
+        positionTestOutputPath: output.path,
+      );
+      final ready = await start(source);
+      expect(File(ready['script']! as String).uri, shared.absolute.uri);
+      expect(ready['positionOutput'], output.path);
+      expect(ready['positionExisted'], isFalse);
+      expect(await output.readAsString(), 'current diagnostic view');
+      await source.close();
+      expect(await output.exists(), isFalse);
+      expect(await unrelated.readAsString(), 'keep');
+      final second = await start(source);
+      expect(second['positionExisted'], isFalse);
+      await source.close();
+      expect(await output.exists(), isFalse);
+    },
+  );
+
+  test(
+    'missing configured diagnostic runner never silently uses normal service',
+    () async {
+      final source = makeSource(
+        positionTestLauncherPath: '${bundle.path}/diagnostic/launch.ps1',
+        positionTestOutputPath: '${bundle.path}/position.json',
+      );
+      await expectLater(source.open(), throwsA(sourceError('backend_missing')));
+      expect(await log.exists(), isFalse);
+    },
+  );
+
+  test(
+    'ordinary source keeps the normal service without a diagnostic output',
+    () async {
+      final source = makeSource();
+      final ready = await start(source);
+      expect(ready['positionOutput'], isNull);
+      expect(
+        File(ready['script']! as String).uri,
+        File('${bundle.path}/backend/radar_service.py').absolute.uri,
+      );
+      await source.close();
+    },
+  );
 
   test(
     'explicit override wins over a broken private runtime and supports UTF8',
@@ -291,6 +361,21 @@ void main() {
       await expectLater(opening, throwsA(sourceError('service_closed')));
       await closing;
       expect(await log.exists(), isFalse);
+    },
+  );
+
+  test(
+    'close during startup cancels that generation before reopening',
+    () async {
+      final source = makeSource();
+      final opening = source.open();
+      final closing = source.close();
+      await expectLater(opening, throwsA(sourceError('service_closed')));
+      await closing;
+      expect(await log.exists(), isFalse);
+      final current = await start(source);
+      await source.close();
+      expect(Process.killPid(current['pid']! as int), isFalse);
     },
   );
 

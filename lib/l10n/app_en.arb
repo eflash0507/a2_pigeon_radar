@@ -268,5 +268,49 @@
     }
   },
   "compactObservationNotice": "Nearby contacts received, not a zone census. Newest detections first; an empty list does not mean the area is empty.",
-  "viewInformation": "About tracked contacts"
+  "viewInformation": "About tracked contacts",
+  "networkAuto": "Auto",
+  "networkAutoDetecting": "Finding network interface…",
+  "networkAutoNoMatch": "No matching interface. Choose one in the network menu.",
+  "networkAutoAmbiguous": "Multiple interfaces match. Choose one in the network menu.",
+  "statusReconnecting": "Reconnecting…",
+  "errorAionFormat": "Capture stopped: this game format requires an update.",
+  "positionTest": "Position test",
+  "positionTestError": "Could not open the position test.",
+  "distanceEstimate": "≈{value}m",
+  "@distanceEstimate": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceUnknown": "—m",
+  "distanceRecent": "Recent points.",
+  "distanceOld": "* Old points.",
+  "distanceUnavailable": "Distance unavailable.",
+  "distanceFeedExpired": "Position feed has not updated for over 3 s.",
+  "distanceAges": "Own age: {own} s · contact: {contact} s",
+  "@distanceAges": {
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceSources": "Own source: {own} · contact: {contact}",
+  "@distanceSources": {
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceNotice": "Distance between the last received points. ≈: 100 units/m conversion not locally calibrated."
 }

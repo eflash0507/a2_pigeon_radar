@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:a2_ef_radar/app/bootstrap.dart';
 import 'package:a2_ef_radar/app/window_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:window_manager/window_manager.dart';
 
 const _windowChannel = MethodChannel('window_manager');
 const _screenChannel = MethodChannel(
@@ -16,6 +20,7 @@ void main() {
   late int setBoundsFailures;
   late bool movingMonitor;
   late int primaryQueries;
+  late double displayScale;
 
   Map<String, Object> display(Rect work) => {
     'id': 'test-display',
@@ -23,7 +28,7 @@ void main() {
     'size': {'width': work.width, 'height': work.height},
     'visiblePosition': {'dx': work.left, 'dy': work.top},
     'visibleSize': {'width': work.width, 'height': work.height},
-    'scaleFactor': 1.0,
+    'scaleFactor': displayScale,
   };
 
   setUp(() {
@@ -34,6 +39,7 @@ void main() {
     setBoundsFailures = 0;
     movingMonitor = false;
     primaryQueries = 0;
+    displayScale = 1;
     binding.defaultBinaryMessenger.setMockMethodCallHandler(_windowChannel, (
       call,
     ) async {
@@ -48,6 +54,9 @@ void main() {
           };
         case 'isMaximized':
           return maximized;
+        case 'isFullScreen':
+        case 'isMinimized':
+          return false;
         case 'setBounds':
           if (setBoundsFailures > 0) {
             setBoundsFailures--;
@@ -242,4 +251,64 @@ void main() {
     );
     expect(windowCalls.map((call) => call.method), ['getBounds']);
   });
+
+  test(
+    'startup clamps Farm before showing on a small work area',
+    () async {
+      workArea = const Rect.fromLTWH(-500, 30, 300, 200);
+      before = const Rect.fromLTWH(-500, 60, 390, 560);
+      await configureRadarWindow();
+      final bounds =
+          windowCalls.lastWhere((call) => call.method == 'setBounds').arguments
+              as Map;
+      expect(bounds['x'], workArea.left);
+      expect(bounds['y'], workArea.top);
+      expect(bounds['width'], workArea.width);
+      expect(bounds['height'], workArea.height);
+      final minimum =
+          windowCalls
+                  .lastWhere((call) => call.method == 'setMinimumSize')
+                  .arguments
+              as Map;
+      expect(minimum['width'], 300);
+      expect(minimum['height'], 200);
+      final methods = windowCalls.map((call) => call.method).toList();
+      expect(
+        methods.lastIndexOf('setBounds'),
+        lessThan(methods.indexOf('show')),
+      );
+      expect(
+        methods.lastIndexOf('setMinimumSize'),
+        lessThan(methods.indexOf('show')),
+      );
+      expect(methods, contains('setOpacity'));
+    },
+    skip: !Platform.isWindows,
+  );
+
+  for (final scale in [1.0, 1.25, 1.5, 2.0]) {
+    test(
+      'screen scale $scale does not scale logical work-area bounds twice',
+      () async {
+        displayScale = scale;
+        workArea = const Rect.fromLTWH(-1200, 40, 1000, 700);
+        before = const Rect.fromLTWH(-400, 600, 390, 560);
+        await applyRadarViewMode(
+          RadarViewMode.raid,
+          previous: RadarViewMode.farm,
+        );
+        expectBounds(const Rect.fromLTWH(-1200, 260, 1000, 480));
+        // The pinned plugin supplies its engine DPR separately to native code.
+        // WidgetTester's overridden view DPR is not the plugin's dart:ui.window.
+        expect(
+          arguments('setBounds')['devicePixelRatio'],
+          windowManager.getDevicePixelRatio(),
+        );
+        expect(
+          arguments('setMinimumSize')['devicePixelRatio'],
+          windowManager.getDevicePixelRatio(),
+        );
+      },
+    );
+  }
 }

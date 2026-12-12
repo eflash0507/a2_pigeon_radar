@@ -37,6 +37,10 @@ class CapacityError(StreamError):
     code = "capacity_exceeded"
 
 
+class RecordError(StreamError):
+    """A framed Aion record is unsupported; invalidate only its TCP flow."""
+
+
 def _unwrap(raw: int, reference: int) -> int:
     return reference + ((raw - reference + (1 << 31)) % (1 << 32)) - (1 << 31)
 
@@ -203,6 +207,14 @@ class PacketPipeline:
     def clear(self, reason: str = "stopped"):
         for key in list(self._flows):
             self._reset(key, reason)
+
+    def reset_flow(self, identifier: str, reason: str):
+        """Invalidate a buffered selection replay by exact generation ID."""
+        for key, flow in list(self._flows.items()):
+            if flow.identifier == identifier:
+                self._reset(key, reason)
+                return True
+        return False
 
     def tick(self, timestamp: float):
         if not math.isfinite(timestamp):

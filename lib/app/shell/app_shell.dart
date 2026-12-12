@@ -131,10 +131,19 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
         position: PopupMenuPosition.under,
         tooltip: l10n.networkAdapter,
         enabled: !state.busy && !state.captureRequested,
-        initialValue: state.selectedAdapterId,
-        onSelected: ref.read(radarControllerProvider.notifier).selectAdapter,
+        initialValue: state.selectedAdapterId ?? '__auto__',
+        onSelected:
+            (id) => ref
+                .read(radarControllerProvider.notifier)
+                .selectAdapter(id == '__auto__' ? null : id),
         itemBuilder:
             (context) => [
+              CheckedPopupMenuItem<String>(
+                key: const ValueKey('network-adapter-auto'),
+                value: '__auto__',
+                checked: state.selectedAdapterId == null,
+                child: Text(l10n.networkAuto),
+              ),
               if (state.adapters.isEmpty)
                 PopupMenuItem<String>(
                   enabled: false,

@@ -9,9 +9,11 @@ from copy import deepcopy
 try:
     from .player_appearance import copy_appearance
     from .player_health import MAX_HEALTH_VALUE
+    from .own_character import OwnCharacterObservations
 except ImportError:
     from player_appearance import copy_appearance
     from player_health import MAX_HEALTH_VALUE
+    from own_character import OwnCharacterObservations
 
 
 class RosterLimitError(ValueError):
@@ -30,6 +32,7 @@ class Roster:
         self._flows = {}
         self._next_epoch = 0
         self._last_appearance_sequence = 0
+        self._own_observations = OwnCharacterObservations(max_flows=max_flows)
 
     def _flow(self, flow_id):
         if not isinstance(flow_id, str) or not flow_id or len(flow_id) > 512:
@@ -163,13 +166,27 @@ class Roster:
         return flow is not None and entity_id in flow['players']
 
     def reset(self, flow_id: str, reason: str = 'reset') -> bool:
+        self._own_observations.reset(flow_id)
         flow = self._flows.pop(flow_id, None)
         return bool(flow and flow['players'])
 
     def clear(self) -> bool:
         changed = any(flow['players'] for flow in self._flows.values())
         self._flows.clear()
+        self._own_observations.clear()
         return changed
+
+    def observe_own_record(self, flow_id, opcode, body, timestamp, event=None):
+        """Optional enrichment after apply(); never alters contact authority."""
+        flow = self._flows.get(flow_id)
+        return self._own_observations.observe(
+            flow_id, opcode, body, timestamp, event=event,
+            bound_self=flow['self'] if flow is not None else None,
+        )
+
+    def own_snapshot(self) -> list[dict]:
+        """Last own observations, copied; not part of player JSONL snapshots."""
+        return self._own_observations.snapshot()
 
     def snapshot(self) -> list[dict]:
         return [

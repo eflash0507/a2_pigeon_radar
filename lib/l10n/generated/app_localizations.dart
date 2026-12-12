@@ -670,6 +670,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About tracked contacts'**
   String get viewInformation;
+
+  /// No description provided for @networkAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get networkAuto;
+
+  /// No description provided for @networkAutoDetecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding network interface…'**
+  String get networkAutoDetecting;
+
+  /// No description provided for @networkAutoNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching interface. Choose one in the network menu.'**
+  String get networkAutoNoMatch;
+
+  /// No description provided for @networkAutoAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple interfaces match. Choose one in the network menu.'**
+  String get networkAutoAmbiguous;
+
+  /// No description provided for @statusReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get statusReconnecting;
+
+  /// No description provided for @errorAionFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture stopped: this game format requires an update.'**
+  String get errorAionFormat;
+
+  /// No description provided for @positionTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Position test'**
+  String get positionTest;
+
+  /// No description provided for @positionTestError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the position test.'**
+  String get positionTestError;
+
+  /// No description provided for @distanceEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'≈{value}m'**
+  String distanceEstimate(String value);
+
+  /// No description provided for @distanceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'—m'**
+  String get distanceUnknown;
+
+  /// No description provided for @distanceRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent points.'**
+  String get distanceRecent;
+
+  /// No description provided for @distanceOld.
+  ///
+  /// In en, this message translates to:
+  /// **'* Old points.'**
+  String get distanceOld;
+
+  /// No description provided for @distanceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance unavailable.'**
+  String get distanceUnavailable;
+
+  /// No description provided for @distanceFeedExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Position feed has not updated for over 3 s.'**
+  String get distanceFeedExpired;
+
+  /// No description provided for @distanceAges.
+  ///
+  /// In en, this message translates to:
+  /// **'Own age: {own} s · contact: {contact} s'**
+  String distanceAges(String own, String contact);
+
+  /// No description provided for @distanceSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Own source: {own} · contact: {contact}'**
+  String distanceSources(String own, String contact);
+
+  /// No description provided for @distanceNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance between the last received points. ≈: 100 units/m conversion not locally calibrated.'**
+  String get distanceNotice;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

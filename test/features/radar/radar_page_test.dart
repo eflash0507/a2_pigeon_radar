@@ -736,7 +736,7 @@ void main() {
     });
 
     testWidgets(
-      'should localize errors and retry without restoring old contacts',
+      'should localize errors and start again without restoring old contacts',
       (tester) async {
         final source = TestRadarSource();
         final repository = RadarRepository(source);
@@ -769,9 +769,11 @@ void main() {
             isNull,
           );
         }
-        await tester.tap(find.byKey(const ValueKey('retry')));
+        expect(find.byKey(const ValueKey('retry')), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('capture-toggle')));
         await tester.pumpAndSettle();
-        expect(find.text('Ready'), findsOneWidget);
+        expect(repository.current.captureRequested, isTrue);
+        expect(source.commands.last, {'command': 'start', 'auto': true});
         expect(find.text('0 players displayed'), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.runAsync(repository.shutdown);

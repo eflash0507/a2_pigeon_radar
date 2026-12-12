@@ -17,12 +17,17 @@ class TestRadarSource implements RadarSource {
   bool noAdapters = false;
   bool acknowledgeStop = true;
   bool acknowledgeSoundSettings = true;
+  bool emitStartupIdle = false;
 
   @override
   Stream<Map<String, Object?>> get messages => controller.stream;
   @override
   Future<void> open() async {
     openCount++;
+    if (emitStartupIdle) {
+      snapshot(0, []);
+      emit({'type': 'status', 'status': 'idle'});
+    }
   }
 
   @override
@@ -95,6 +100,161 @@ void main() {
     });
     tearDown(() async {
       await repository.shutdown();
+    });
+
+    test(
+      'auto is explicit and manual selection is preserved until Auto',
+      () async {
+        await repository.initialize();
+        expect(repository.current.selectedAdapterId, isNull);
+        await repository.start();
+        expect(source.commands.last, {'command': 'start', 'auto': true});
+        await repository.stop();
+        repository.selectAdapter('nic-b');
+        await repository.start();
+        expect(source.commands.last, {'command': 'start', 'device': 'nic-b'});
+        await repository.stop();
+        repository.selectAdapter(null);
+        await repository.start();
+        expect(source.commands.last, {'command': 'start', 'auto': true});
+      },
+    );
+
+    testWidgets('reconnect uses 1/3/10 seconds and does not reset at ready', (
+      tester,
+    ) async {
+      final source = TestRadarSource();
+      final repository = RadarRepository(source);
+      source.emitStartupIdle = true;
+      await repository.initialize();
+      await repository.start();
+      for (final (index, seconds) in [1, 3, 10].indexed) {
+        source.controller.addError(
+          const RadarSourceException('service_exited'),
+        );
+        expect(repository.current.status, RadarStatus.reconnecting);
+        expect(repository.current.captureRequested, isTrue);
+        await tester.pump(Duration(milliseconds: seconds * 1000 - 1));
+        expect(source.openCount, index + 1);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(source.openCount, index + 2);
+        expect(source.commands.last, {'command': 'start', 'auto': true});
+        source.emit({'type': 'status', 'status': 'capturing'});
+        await tester.pump(const Duration(seconds: 15));
+      }
+      source.controller.addError(const RadarSourceException('service_exited'));
+      expect(repository.current.status, RadarStatus.error);
+      expect(repository.current.captureRequested, isFalse);
+      await tester.pump(const Duration(seconds: 60));
+      expect(source.openCount, 4);
+      // One explicit click starts a fresh incident and capture, not just initialization.
+      await repository.start();
+      expect(source.openCount, 5);
+      expect(source.commands.last['command'], 'start');
+      source.controller.addError(const RadarSourceException('service_exited'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(source.openCount, 6);
+      await tester.runAsync(repository.shutdown);
+    });
+
+    testWidgets(
+      'stable valid capture resets incident budget after 30 seconds',
+      (tester) async {
+        final source = TestRadarSource();
+        final repository = RadarRepository(source);
+        await repository.initialize();
+        await repository.start();
+        source.controller.addError(
+          const RadarSourceException('capture_failed'),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        source.emit({'type': 'status', 'status': 'capturing'});
+        await tester.pump(const Duration(seconds: 30));
+        source.controller.addError(
+          const RadarSourceException('capture_failed'),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(source.openCount, 3);
+        await tester.runAsync(repository.shutdown);
+      },
+    );
+
+    testWidgets('silence does not restart and stop cancels pending recovery', (
+      tester,
+    ) async {
+      final source = TestRadarSource();
+      final repository = RadarRepository(source);
+      await repository.initialize();
+      await repository.start();
+      await tester.pump(const Duration(minutes: 2));
+      expect(source.openCount, 1);
+      source.controller.addError(const RadarSourceException('capture_failed'));
+      await repository.stop();
+      await tester.pump(const Duration(minutes: 2));
+      expect(source.openCount, 1);
+      expect(repository.current.captureRequested, isFalse);
+      expect(repository.current.status, RadarStatus.stopped);
+      await tester.runAsync(repository.shutdown);
+    });
+
+    testWidgets(
+      'recovery restores acknowledged audio before capture and cancels during open',
+      (tester) async {
+        final source = TestRadarSource();
+        final repository = RadarRepository(source);
+        await repository.initialize();
+        await repository.setFactionSound(2, false);
+        await repository.start();
+        source.acknowledgeSoundSettings = false;
+        source.controller.addError(
+          const RadarSourceException('service_exited'),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(source.commands.last, {
+          'command': 'sound_settings',
+          'elyEnabled': true,
+          'asmoEnabled': false,
+        });
+        expect(source.commands.where((c) => c['command'] == 'start').length, 1);
+        await repository.stop();
+        source.emit({
+          'type': 'sound_settings',
+          'elyEnabled': true,
+          'asmoEnabled': false,
+        });
+        await tester.pump(const Duration(seconds: 60));
+        expect(source.commands.where((c) => c['command'] == 'start').length, 1);
+        expect(repository.current.captureRequested, isFalse);
+        await tester.runAsync(repository.shutdown);
+      },
+    );
+
+    testWidgets('auto fallback and permanent faults never restart themselves', (
+      tester,
+    ) async {
+      final source = TestRadarSource();
+      final repository = RadarRepository(source);
+      await repository.initialize();
+      await repository.start();
+      source.emit({
+        'type': 'status',
+        'status': 'stopped',
+        'code': 'auto_ambiguous',
+      });
+      expect(repository.current.errorCode, 'auto_ambiguous');
+      expect(repository.current.canStart, isTrue);
+      await tester.pump(const Duration(seconds: 60));
+      expect(source.openCount, 1);
+      await repository.start();
+      source.emit({
+        'type': 'status',
+        'status': 'error',
+        'code': 'capture_permission',
+      });
+      await tester.pump(const Duration(seconds: 60));
+      expect(source.openCount, 1);
+      expect(repository.current.status, RadarStatus.error);
+      await tester.runAsync(repository.shutdown);
     });
 
     test(
@@ -266,7 +426,7 @@ void main() {
           final changing = repository.setFactionSound(1, false);
           source.emit({'type': 'sound_settings', ...invalid});
           await changing;
-          expect(repository.current.errorCode, 'protocol_error');
+          expect(repository.current.errorCode, 'ipc_protocol_error');
           expect(repository.current.soundSettingsPending, isFalse);
           expect(repository.current.elySoundEnabled, isTrue);
           expect(repository.current.canStart, isFalse);
@@ -364,7 +524,7 @@ void main() {
         expect(repository.current.busy, isTrue);
         expect(repository.current.status, RadarStatus.stopped);
         repository.selectAdapter('nic-b');
-        expect(repository.current.selectedAdapterId, 'nic-a');
+        expect(repository.current.selectedAdapterId, isNull);
         await repository.start();
         expect(source.commands.where((c) => c['command'] == 'start').length, 1);
         source.emit({'type': 'status', 'status': 'stopped'});
@@ -421,7 +581,7 @@ void main() {
       () async {
         expect(repository.current.count, 0);
         await repository.initialize();
-        expect(repository.current.selectedAdapterId, 'nic-a');
+        expect(repository.current.selectedAdapterId, isNull);
         source.snapshot(0, [testPlayer()]);
         expect(repository.current.count, 0);
         repository.selectAdapter('nic-b');
@@ -467,7 +627,7 @@ void main() {
         source.snapshot(1, [testPlayer()]);
         source.snapshot(2, [testPlayer(), testPlayer()]);
         expect(repository.current.status, RadarStatus.error);
-        expect(repository.current.errorCode, 'protocol_error');
+        expect(repository.current.errorCode, 'ipc_protocol_error');
         expect(repository.current.count, 0);
         source.snapshot(3, [testPlayer()]);
         expect(repository.current.count, 0);
@@ -479,7 +639,7 @@ void main() {
       await repository.start();
       final missing = testPlayer()..remove('lastAppearanceSequence');
       source.snapshot(1, [missing]);
-      expect(repository.current.errorCode, 'protocol_error');
+      expect(repository.current.errorCode, 'ipc_protocol_error');
       expect(repository.current.count, 0);
       for (final value in <Object?>[null, 0, -1, 1.5, '2', true]) {
         expect(
@@ -511,13 +671,13 @@ void main() {
     });
 
     test(
-      'should invalidate syncing and stopped rosters without an inactivity timer',
+      'should preserve healthy contacts during syncing and clear on stop',
       () async {
         await repository.initialize();
         await repository.start();
         source.snapshot(1, [testPlayer()]);
         source.emit({'type': 'status', 'status': 'syncing'});
-        expect(repository.current.count, 0);
+        expect(repository.current.count, 1);
         source.snapshot(2, [testPlayer()]);
         await repository.stop();
         expect(repository.current.status, RadarStatus.stopped);
