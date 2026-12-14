@@ -15,6 +15,48 @@ Map<String, Object?> distanceFields({double at = 1000}) => {
 };
 
 void main() {
+  test('Z expires independently of visual XY without another message', () {
+    for (final direction in ['up', 'down']) {
+      final raw = {
+        ...distanceFields(),
+        'ownSource': 'XY minicarte',
+        'altitude': {'direction': direction, 'expiresAt': 1000.5},
+      };
+      final distance = RadarDistance.fromJson(raw);
+      expect(distance.viewAt(999).above, isNull);
+      expect(distance.viewAt(1000.49).above, direction == 'up');
+      expect(distance.viewAt(1000.5).above, isNull);
+      expect(distance.viewAt(1000.5).meters, 23.4);
+      expect(distance.viewAt(1000.5).old, isFalse);
+      final old = RadarDistance.fromJson({...raw, 'state': 'old'});
+      expect(old.viewAt(1000).above, isNull);
+    }
+  });
+
+  test('optional altitude cannot invalidate a usable distance', () {
+    expect(RadarDistance.fromJson(distanceFields()).viewAt(1000).above, isNull);
+    for (final height in <Object?>[
+      null,
+      false,
+      'up',
+      {},
+      {'direction': 'down'},
+      {'direction': 'unknown', 'expiresAt': 1001},
+      {'direction': 'up', 'expiresAt': '1001'},
+      {'direction': 'up', 'expiresAt': double.nan},
+      {'direction': 'up', 'expiresAt': 1000},
+      {'direction': 'down', 'expiresAt': 1002.01},
+      {'direction': 'up', 'expiresAt': 1001, 'unexpected': true},
+    ]) {
+      final view = RadarDistance.fromJson({
+        ...distanceFields(),
+        'altitude': height,
+      }).viewAt(1000);
+      expect(view.above, isNull);
+      expect(view.meters, 23.4);
+    }
+  });
+
   test(
     'distance is optional and cannot change player identity or ordering',
     () {

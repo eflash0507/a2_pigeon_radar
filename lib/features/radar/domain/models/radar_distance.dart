@@ -8,6 +8,7 @@ class RadarDistance {
     required this.observedAt,
     this.ownSource,
     this.contactSource,
+    this.altitude,
   });
 
   const RadarDistance.unavailable()
@@ -17,7 +18,8 @@ class RadarDistance {
       state = 'invalid',
       observedAt = 0,
       ownSource = null,
-      contactSource = null;
+      contactSource = null,
+      altitude = null;
 
   final double? approximateMeters;
   final double? ownAgeSeconds;
@@ -26,6 +28,7 @@ class RadarDistance {
   final double observedAt;
   final String? ownSource;
   final String? contactSource;
+  final ({bool above, double expiresAt})? altitude;
 
   static const _keys = {
     'approximateMeters',
@@ -40,8 +43,8 @@ class RadarDistance {
   // A diagnostic failure must never reject a valid player or stop capture.
   factory RadarDistance.fromJson(Object? raw) {
     if (raw is! Map ||
-        raw.length != _keys.length ||
-        !raw.keys.every(_keys.contains)) {
+        raw.length != _keys.length + (raw.containsKey('altitude') ? 1 : 0) ||
+        !_keys.every(raw.containsKey)) {
       return const RadarDistance.unavailable();
     }
     bool number(Object? value) => value is num && value.isFinite && value >= 0;
@@ -69,18 +72,41 @@ class RadarDistance {
         raw['approximateMeters'] != null) {
       return const RadarDistance.unavailable();
     }
+    final observedAt = (raw['observedAt'] as num).toDouble();
+    // A minimap fix can refresh XY without extending the two Z samples.
+    final height = raw['altitude'];
+    ({bool above, double expiresAt})? altitude;
+    if (height is Map && height.length == 2) {
+      final direction = height['direction'];
+      final expiry = height['expiresAt'];
+      if ((direction == 'up' || direction == 'down') &&
+          expiry is num &&
+          expiry.isFinite &&
+          expiry > observedAt &&
+          expiry <= observedAt + 2) {
+        altitude = (above: direction == 'up', expiresAt: expiry.toDouble());
+      }
+    }
     return RadarDistance(
       approximateMeters: (raw['approximateMeters'] as num?)?.toDouble(),
       ownAgeSeconds: (raw['ownAgeSeconds'] as num?)?.toDouble(),
       contactAgeSeconds: (raw['contactAgeSeconds'] as num?)?.toDouble(),
       state: state as String,
-      observedAt: (raw['observedAt'] as num).toDouble(),
+      observedAt: observedAt,
+      altitude: altitude,
       ownSource: raw['ownSource'] as String?,
       contactSource: raw['contactSource'] as String?,
     );
   }
 
-  ({double? meters, double? ownAge, double? contactAge, bool old, bool expired})
+  ({
+    double? meters,
+    double? ownAge,
+    double? contactAge,
+    bool old,
+    bool expired,
+    bool? above,
+  })
   viewAt(double now) {
     final elapsed = now - observedAt;
     final validTime = now.isFinite && elapsed.isFinite && elapsed >= 0;
@@ -104,11 +130,17 @@ class RadarDistance {
         contactAge != null &&
         contactAge.isFinite &&
         contactAge >= 0;
+    final old = available && (state == 'old' || ownAge >= 2 || contactAge >= 2);
+    final height = altitude;
     return (
+      above:
+          available && !old && height != null && now < height.expiresAt
+              ? height.above
+              : null,
       meters: available ? approximateMeters : null,
       ownAge: ownAge,
       contactAge: contactAge,
-      old: available && (state == 'old' || ownAge >= 2 || contactAge >= 2),
+      old: old,
       expired: expired,
     );
   }

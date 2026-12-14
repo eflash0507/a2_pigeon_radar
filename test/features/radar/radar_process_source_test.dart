@@ -48,6 +48,7 @@ void main() {
   LocalRadarProcessSource makeSource({
     String positionTestLauncherPath = '',
     String? positionTestOutputPath,
+    String positionTestPythonPath = '',
   }) {
     final source = LocalRadarProcessSource(
       executableDirectory: bundle.path,
@@ -55,6 +56,7 @@ void main() {
       environment: environment,
       positionTestLauncherPath: positionTestLauncherPath,
       positionTestOutputPath: positionTestOutputPath,
+      positionTestPythonPath: positionTestPythonPath,
     );
     sources.add(source);
     return source;
@@ -137,6 +139,28 @@ void main() {
       expect(second['positionExisted'], isFalse);
       await source.close();
       expect(await output.exists(), isFalse);
+    },
+  );
+
+  test(
+    'visual Python is available only in the local diagnostic build',
+    () async {
+      environment.remove('A2_RADAR_PYTHON');
+      await Directory('${bundle.path}/runtime/python').create(recursive: true);
+      await File(
+        '${bundle.path}/shared_service.py',
+      ).writeAsString(_fixtureService);
+      final source = makeSource(
+        positionTestLauncherPath: '${bundle.path}/launch.ps1',
+        positionTestOutputPath: '${bundle.path}/position.json',
+        positionTestPythonPath: pythonExecutable,
+      );
+      expect((await start(source))['executable'], pythonExecutable);
+      await source.close();
+      await expectLater(
+        makeSource(positionTestPythonPath: pythonExecutable).open(),
+        throwsA(sourceError('python_unavailable')),
+      );
     },
   );
 

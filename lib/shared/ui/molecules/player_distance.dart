@@ -32,7 +32,7 @@ class _DistanceClock extends ChangeNotifier {
 
 final _clock = _DistanceClock();
 
-({String label, String description, bool old}) _presentation(
+({String label, String description, bool old, bool? above}) _presentation(
   BuildContext context,
   RadarDistance distance,
 ) {
@@ -44,8 +44,13 @@ final _clock = _DistanceClock();
           ? l10n.distanceUnknown
           : '${l10n.distanceEstimate(view.meters!.round().toString())}${view.old ? '*' : ''}';
   String age(double? value) => value == null ? '—' : numbers.format(value);
+  final fr = l10n.localeName.startsWith('fr');
   final description = [
     label,
+    if (view.above case final bool above)
+      above
+          ? (fr ? 'Plus haut' : 'Above you')
+          : (fr ? 'Plus bas' : 'Below you'),
     view.expired
         ? l10n.distanceFeedExpired
         : view.meters == null
@@ -60,7 +65,12 @@ final _clock = _DistanceClock();
     ),
     l10n.distanceNotice,
   ].join('\n');
-  return (label: label, description: description, old: view.old);
+  return (
+    label: label,
+    description: description,
+    old: view.old,
+    above: view.above,
+  );
 }
 
 /// Kept outside the row's ExcludeSemantics so its ageing remains accessible.
@@ -96,23 +106,47 @@ class PlayerDistance extends StatelessWidget {
     listenable: _clock,
     builder: (context, _) {
       final value = _presentation(context, distance);
+      final above = value.above;
+      final label = Text(
+        value.label,
+        key: const ValueKey('player-distance-value'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.right,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 11,
+          height: 1.2,
+          fontWeight: FontWeight.w700,
+          color: value.old ? const Color(0xffffd27a) : Colors.white,
+        ),
+      );
       return Tooltip(
         key: const ValueKey('player-distance-tooltip'),
         message: value.description,
         excludeFromSemantics: true,
-        child: Text(
-          value.label,
-          key: const ValueKey('player-distance-value'),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.right,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            height: 1.2,
-            fontWeight: FontWeight.w700,
-            color: value.old ? const Color(0xffffd27a) : Colors.white,
-          ),
-        ),
+        child:
+            above == null
+                ? label
+                : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      label,
+                      Icon(
+                        above
+                            ? Icons.arrow_upward_rounded
+                            : Icons.arrow_downward_rounded,
+                        size: 11,
+                        color:
+                            above
+                                ? const Color(0xff53f5a1)
+                                : const Color(0xffff6262),
+                      ),
+                    ],
+                  ),
+                ),
       );
     },
   );

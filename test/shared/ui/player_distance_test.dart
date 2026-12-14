@@ -21,6 +21,92 @@ RadarContact _contact([Map<String, Object?>? distance]) =>
     });
 
 void main() {
+  testWidgets('height stays between distance and CP in compact rows', (
+    tester,
+  ) async {
+    final distance = find.byKey(const ValueKey('player-distance-value'));
+    final cp = find.byKey(const ValueKey('appearance-cp-icon'));
+    for (final (width, scale) in [
+      (350.0, 1.0),
+      (366.0, 1.0),
+      (366.0, 2.0),
+      (240.0, 1.0),
+    ]) {
+      Rect? baseline;
+      for (final direction in [null, 'up', 'down', null]) {
+        final now = _now;
+        await tester.pumpWidget(
+          harness(
+            PlayerRow(
+              contact: _contact({
+                ...distanceFields(at: now),
+                'approximateMeters': 123,
+                if (direction != null)
+                  'altitude': {'direction': direction, 'expiresAt': now + 2},
+              }),
+            ),
+            width: width,
+            scale: scale,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('≈123m'), findsOneWidget);
+        final cpRect = tester.getRect(cp);
+        baseline ??= cpRect;
+        expect(cpRect, baseline);
+        if (direction == null) {
+          expect(find.byIcon(Icons.arrow_upward_rounded), findsNothing);
+          expect(find.byIcon(Icons.arrow_downward_rounded), findsNothing);
+          continue;
+        }
+        final up = direction == 'up';
+        final arrow = find.byIcon(
+          up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+        );
+        final icon = tester.widget<Icon>(arrow);
+        expect(
+          icon.color,
+          up ? const Color(0xff53f5a1) : const Color(0xffff6262),
+        );
+        final iconRect = tester.getRect(arrow);
+        final label = tester.getRect(distance);
+        expect(iconRect.left, greaterThanOrEqualTo(label.right - .01));
+        expect(iconRect.right, lessThan(cpRect.left));
+        expect(iconRect.right - label.left, lessThanOrEqualTo(40.01));
+        final tooltip = tester.widget<Tooltip>(
+          find.byKey(const ValueKey('player-distance-tooltip')),
+        );
+        expect(tooltip.message, contains(up ? 'Plus haut' : 'Plus bas'));
+      }
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('minimap updates the badge for the same contact', (tester) async {
+    for (final meters in [4, 3]) {
+      await tester.pumpWidget(
+        harness(
+          PlayerRow(
+            contact: _contact({
+              ...distanceFields(at: _now),
+              'approximateMeters': meters,
+              'ownSource': 'XY minicarte',
+            }),
+          ),
+          width: 366,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('≈${meters}m'), findsOneWidget);
+      final tooltip = tester.widget<Tooltip>(
+        find.byKey(const ValueKey('player-distance-tooltip')),
+      );
+      expect(tooltip.message, contains('XY minicarte'));
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   for (final locale in ['fr', 'en']) {
     testWidgets('distance before CP is visible and accessible in $locale', (
       tester,

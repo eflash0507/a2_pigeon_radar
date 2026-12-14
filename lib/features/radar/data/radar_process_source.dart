@@ -58,8 +58,12 @@ class LocalRadarProcessSource implements RadarSource {
     String positionTestLauncherPath = const String.fromEnvironment(
       'A2_POSITION_TEST_LAUNCHER',
     ),
+    String positionTestPythonPath = const String.fromEnvironment(
+      'A2_POSITION_TEST_PYTHON',
+    ),
     String? positionTestOutputPath,
   }) : _positionTestLauncherPath = positionTestLauncherPath,
+       _positionTestPythonPath = positionTestPythonPath,
        _positionTestOutputPath =
            positionTestOutputPath ?? positionTestSnapshotPath(),
        _executableDirectory =
@@ -74,6 +78,7 @@ class LocalRadarProcessSource implements RadarSource {
        );
 
   final String _positionTestLauncherPath;
+  final String _positionTestPythonPath;
   final String _positionTestOutputPath;
   final String _executableDirectory;
   final String _workingDirectory;
@@ -183,6 +188,12 @@ class LocalRadarProcessSource implements RadarSource {
       // An explicit override is authoritative, including when it is invalid.
       return [(File(configured).absolute.path, <String>[])];
     }
+    // The local visual test needs OpenCV. Keep the usual runtime as fallback.
+    final visualPython = _positionTestPythonPath;
+    final visual =
+        _positionTestLauncherPath.isNotEmpty &&
+        visualPython.isNotEmpty &&
+        File(visualPython).isAbsolute;
     final separator = Platform.pathSeparator;
     final runtime = '$_executableDirectory${separator}runtime';
     final bundled =
@@ -198,10 +209,11 @@ class LocalRadarProcessSource implements RadarSource {
           File(
             '$runtime${separator}python${separator}python.exe',
           ).absolute.path;
-      return [(executable, <String>[])];
+      return [if (visual) (visualPython, <String>[]), (executable, <String>[])];
     }
     // A source checkout without a private runtime retains its developer setup.
     return [
+      if (visual) (visualPython, <String>[]),
       (Platform.isWindows ? 'python.exe' : 'python3', <String>[]),
       if (Platform.isWindows) ('py.exe', <String>['-3']),
     ];
