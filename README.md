@@ -8,17 +8,24 @@ L’idée est simple : surveiller les joueurs qui apparaissent dans le trafic re
 
 C’est un projet perso porté par **Eflash Solution**, encore en bêta, pensé pour le farm et les raids dans les Abysses.
 
-**Bêta 0.2.0 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
+**Bêta 0.3.0 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
 
 ## Télécharger et jouer
 
-**[Télécharger A2_pigeon_radar_Setup_0.2.0_x64.exe](A2_pigeon_radar_Setup_0.2.0_x64.exe?raw=1)**
+**[Télécharger A2_pigeon_radar_Setup_0.3.0_x64.exe](A2_pigeon_radar_Setup_0.3.0_x64.exe?raw=1)**
 
 Télécharge **uniquement cet installateur**, placé à la racine du dépôt, puis ouvre-le. Si GitHub affiche la page du fichier, clique sur **Download raw file**. Pas besoin de **Code → Download ZIP**, de compiler les sources, ni d’installer Python, Flutter ou Wireshark.
 
-**Tu as déjà la 0.1.2 ?** Ferme le radar, lance le nouveau setup et garde le dossier proposé pour mettre à niveau l’installation existante, sans désinstallation manuelle. Npcap et Visual C++ déjà compatibles restent en place.
+**Tu as déjà la 0.2.0 ?** Ferme le radar, lance le nouveau setup et garde le dossier proposé pour mettre à niveau l’installation existante, sans désinstallation manuelle. Npcap et Visual C++ déjà compatibles restent en place.
 
-## Ce qu’apporte la 0.2.0
+## Nouveautés de la 0.3.0
+
+- **Historique PvP** — Clique sur l’horloge à côté du sélecteur de vue en Farm, Raid ou Veille. Tu retrouves les **50 dernières rencontres de la session**. Chaque ligne conserve la fiche de l’Ély au premier échange direct avec ton personnage. Le survol de cette fiche n’ouvre aucune bulle de détails.
+- **Infobulle externe** — En Farm et Raid, survole une fiche de la liste pour lire les détails à gauche du radar. Si la place manque, la bulle peut passer à droite.
+
+Dans l’historique, **Entrant** ou **Sortant** indique le sens du premier échange observé. **Moi · 0 PV** ou **Adversaire · 0 PV** indique le premier passage à zéro observé pendant le suivi, sans attribuer le coup fatal. Après **3 minutes sans nouvel échange direct** ou si le suivi est interrompu, une rencontre encore en cours passe à **Inachevé**. Fermer le radar efface l’historique.
+
+## Fiches, vues et alertes
 
 - Des fiches avec nom et classe, icône du grade PVP, CP, GS, PV et compteur de buffs. Le survol donne les détails disponibles : niveaux, guilde, PV exacts et position reçue.
 - Les PV et les indicateurs de vol/combat suivent les notifications reçues. Une courte pulsation signale l’activation connue du vol ou du combat.
@@ -33,7 +40,7 @@ La configuration reste prévue pour un personnage **Asmo**, sans détection auto
 
 Il faut Windows **64 bits**, des droits administrateur pour le setup et Npcap pour capturer. Les essais ont été faits sous Windows 11 ; Windows 10 n’a pas été testé séparément.
 
-1. Lance `A2_pigeon_radar_Setup_0.2.0_x64.exe` et accepte la demande de droits Windows.
+1. Lance `A2_pigeon_radar_Setup_0.3.0_x64.exe` et accepte la demande de droits Windows.
 2. Garde le dossier proposé : `C:\Program Files\A2 pigeon radar` par défaut, ou celui de ton installation précédente pour la mettre à jour.
 3. Le setup copie l’application et son Python privé. Il installe Visual C++ automatiquement seulement si la version présente ne suffit pas.
 4. Si Npcap est utilisable, il est conservé. Sinon, ouvre le [site officiel proposé](https://npcap.com/#download), télécharge et installe Npcap, puis reviens au setup et clique sur **Revérifier**.
@@ -46,18 +53,18 @@ Le setup est **non signé** : Windows peut afficher « Éditeur inconnu ». Le n
 <details>
 <summary>Vérifier le fichier téléchargé</summary>
 
-Installateur **0.2.0**, taille : **44 800 106 octets**.
+Le fichier de la **0.3.0** pèse **44 935 754 octets**.
 
 SHA-256 :
 
 ```text
-5794eb8ef78d773e22e253ad101e9a5bdc147a99d446c0062b0e331f9b9a1075
+508e8b67504a153d541d581e2053546ad601fdbcd316192398e33d273dc88f48
 ```
 
 Depuis le dossier du fichier, dans PowerShell :
 
 ```powershell
-Get-FileHash .\A2_pigeon_radar_Setup_0.2.0_x64.exe -Algorithm SHA256
+Get-FileHash .\A2_pigeon_radar_Setup_0.3.0_x64.exe -Algorithm SHA256
 ```
 
 L’empreinte permet de comparer ton fichier avec celui publié ; ce n’est pas une signature d’éditeur.
@@ -66,7 +73,7 @@ L’empreinte permet de comparer ton fichier avec celui publié ; ce n’est pas
 
 ## Choisir la bonne carte réseau et démarrer
 
-Le radar s’ouvre en Farm avec une liste vide. Son menu réseau montre la **description du matériel**, qui peut être différente du nom « Ethernet » ou « Wi-Fi » affiché par Windows. **La première ligne cochée n’est pas une sélection automatique fiable.**
+Le radar s’ouvre en Farm avec une liste vide. Pour choisir ta carte manuellement, repère la **description du matériel** dans le menu réseau. Elle peut différer du nom « Ethernet » ou « Wi-Fi » affiché par Windows.
 
 1. Appuie sur **Win + R**, saisis `ncpa.cpl` et valide.
 2. Repère la connexion utilisée pour jouer : Wi-Fi sans câble, Ethernet avec un câble. Écarte les connexions déconnectées.
@@ -96,7 +103,7 @@ Si le radar reste en attente ou en synchronisation, clique sur **Arrêter**, att
 | **Raid** | Voir davantage de monde d’un coup d’œil | Ely à gauche, Asmo à droite, jusqu’à **16 joueurs par faction** ; huit lignes de deux lorsque la largeur le permet |
 | **Veille** | Garder les alertes et les compteurs avec peu de place | Bandeau avec totaux suivis et sons, sans fiches ; dépliage vers Farm |
 
-Changer de vue garde la capture en cours, les contacts, les sons et l’opacité. Les fiches conservent leur taille ; sur un petit écran ou avec du texte agrandi, le défilement permet d’accéder au reste. Raid peut alors passer à une colonne par faction.
+Changer de vue garde la capture en cours, les contacts, les sons et l’opacité. Sur un petit écran ou avec du texte agrandi, le défilement permet d’accéder au reste. Raid peut alors passer à une colonne par faction.
 
 Les derniers détectés arrivent en premier. Au-delà du plafond visuel, les autres contacts restent suivis : une place libérée peut donc faire revenir une fiche déjà connue. `10/24` en Farm ou `16/24` en Raid signifie **24 contacts suivis**, dont 10 ou 16 affichés. Veille montre directement les totaux. La couleur reste habituelle jusqu’à 10 suivis, verte de 11 à 30, rouge au-delà.
 
@@ -124,12 +131,14 @@ Fais glisser la barre du titre pour déplacer la fenêtre. **Arrêter** ferme la
 
 ## Réglages du jeu et portée observée
 
-Dans les options graphiques d’Aion 2, les deux réglages essayés sont :
+Pour voir plus loin, règle ces deux options dans les paramètres graphiques d’Aion 2.
 
-- **Qualité de la distance d’affichage** : au maximum.
-- **Qualité du combat à grande échelle** : au maximum.
+- Mets **Qualité de la distance d’affichage** au maximum.
+- Mets **Qualité du combat à grande échelle** au maximum.
 
-Après ce changement, un test utilisateur a mesuré environ **30 m → 60 m**, soit +30 m et une portée doublée dans ce contexte. C’est une observation terrain liée à ces réglages, pas un nouveau rayon codé dans le radar. Passer à la 0.2.0 seul ne garantit pas ce résultat, ni une détection avant la minimap. Le radar dépend toujours des messages envoyés au client et compris par le décodeur.
+Lors du test en jeu, la portée observée est passée d’environ **30 m à 60 m** en changeant ces deux réglages. La mise à jour du radar seule ne garantit ni ce gain ni une détection avant la minicarte. Le radar dépend toujours des messages envoyés au client et compris par le décodeur.
+
+**Retour sur PC de bureau (Core i5-10500, RTX 3070, 32 Go de RAM)** — Avec les deux options au maximum, cette configuration a montré ses limites uniquement en **raid PvP ou en siège**.
 
 ## Ce qui arrive sur ton PC
 
@@ -143,7 +152,7 @@ Après ce changement, un test utilisateur a mesuré environ **30 m → 60 m**, s
 
 Le radar n’ajoute ni démarrage automatique, ni tâche planifiée, ni service Windows permanent propre à l’application, ni règle de pare-feu. Npcap reste un pilote distinct : fermer le radar arrête notre capture, sans désinstaller le pilote. Inno Setup sert à fabriquer le setup ; son compilateur n’est pas installé chez toi. Versions, sources et empreintes : [manifeste des dépendances](installer/dependencies.lock.json).
 
-Le traitement des contacts et de leurs attributs reste **local**, entre Python et la fenêtre Flutter. Aucun compte, télémétrie, serveur de collecte ou envoi de la liste à Eflash Solution. La capture en direct n’écrit ni PCAP ni historique de joueurs.
+Le traitement des contacts et de leurs attributs reste **local**, entre Python et la fenêtre Flutter. Aucun compte, télémétrie, serveur de collecte ou envoi de la liste à Eflash Solution. L’historique PvP reste en mémoire. La capture en direct n’enregistre ni fichier PCAP ni historique sur disque.
 
 Le moteur démarre à l’ouverture pour vérifier les dépendances et lister les interfaces. **La capture commence seulement après Démarrer**, sur l’interface choisie, avec le filtre `tcp port 13328`. Ce filtre vise un port ; ce n’est pas une identification exclusive du processus Aion 2.
 
@@ -169,9 +178,9 @@ Pour mettre à jour, ferme le radar puis lance le nouveau setup en gardant le do
 
 Pour le retirer : **Paramètres Windows → Applications → A2 pigeon radar → Désinstaller**. Le désinstalleur retire les fichiers gérés par le setup, le Python privé et le raccourci. Il conserve **Npcap, Visual C++ et les Python externes**, ainsi que d’éventuels journaux temporaires d’installation.
 
-La **0.2.0** a passé l’analyse Flutter, **150 tests Flutter**, **115 tests backend** et le rejeu de **neuf captures** avec son Python embarqué, dont les cas Abysses. Les alertes des rejeux sont simulées. L’upgrade réel **0.1.2 → 0.2.0** a été vérifié sur le poste de développement : même dossier et raccourci, une seule entrée Windows, 106 fichiers conformes et prérequis Npcap/Visual C++ contrôlés inchangés. Une installation sur PC vierge, l’installation de prérequis absents et une désinstallation complète n’ont pas été retestées pour cette version.
+La **0.3.0** a passé l’analyse Flutter, **225 tests Flutter** et **192 tests Python**. Le Python embarqué a rejoué **six captures de référence** sans écart sur les présences et **16 journaux** pour vérifier l’historique PvP. Les alertes ont été simulées. Une simulation de mise à niveau depuis la 0.2.0 a vérifié les 110 fichiers dans un dossier isolé. L’installation sur PC vierge, la mise à niveau réelle et la désinstallation complète n’ont pas été exécutées pour cette version.
 
-Pas de carte avec des points, de mesure de distance fiable dans les fiches, de stats PVP détaillées ni de journal des potions et compétences dans la fenêtre. Une mise à jour du jeu peut demander une adaptation du décodeur. Le radar ne garantit ni une liste exhaustive, ni une avance sur la minimap, ni d’éviter un gank.
+Une mise à jour du jeu peut demander une adaptation du décodeur. Le radar ne garantit ni une liste exhaustive, ni une avance sur la minimap, ni d’éviter un gank.
 
 ## Pour mettre les mains dedans
 
@@ -187,7 +196,7 @@ python -B -X utf8 -m unittest discover -s backend/tests
 flutter build windows --release
 ```
 
-Les tests UI réutilisent six états anonymisés dans `test/fixtures`, sans rejouer les paquets. Les tests d’intégration demandent `A2_RADAR_TEST_RUNTIME` pour le Python privé et `AION_TEST_PCAP` pour la capture de référence ; sans ces entrées, ils sont ignorés. Les captures réseau et journaux bruts ne sont pas distribués.
+Les tests UI réutilisent six états anonymisés dans `test/fixtures`. Les tests d’intégration locaux utilisent `A2_RADAR_TEST_RUNTIME` pour le Python privé, `AION_TEST_PCAP` pour la capture de référence et `A2_RADAR_TEST_WORKSPACE` pour les données de test externes. Les tests qui nécessitent des entrées absentes sont ignorés. Les captures réseau et journaux bruts ne sont pas distribués.
 
 Le setup se fabrique avec PowerShell 7 et `tools/build_installer.ps1`, `-ISCCPath` vers le compilateur Inno épinglé, puis `-FlutterPath` si nécessaire. `-DownloadMissing` autorise le téléchargement des dépendances du manifeste ; les empreintes sont vérifiées. Les sorties restent sous `build/installer`.
 
