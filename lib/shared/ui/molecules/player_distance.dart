@@ -32,12 +32,24 @@ class _DistanceClock extends ChangeNotifier {
 
 final _clock = _DistanceClock();
 
+// History keeps the same labels, tooltip and semantics without a live listener.
+Widget _withClock(
+  BuildContext context,
+  double? frozenAt, {
+  required TransitionBuilder builder,
+  Widget? child,
+}) =>
+    frozenAt == null
+        ? ListenableBuilder(listenable: _clock, builder: builder, child: child)
+        : builder(context, child);
+
 ({String label, String description, bool old, bool? above}) _presentation(
   BuildContext context,
   RadarDistance distance,
+  double? frozenAt,
 ) {
   final l10n = AppLocalizations.of(context);
-  final view = distance.viewAt(_clock.now);
+  final view = distance.viewAt(frozenAt ?? _clock.now);
   final numbers = NumberFormat('0.#', l10n.localeName);
   final label =
       view.meters == null
@@ -79,18 +91,21 @@ class PlayerDistanceSemantics extends StatelessWidget {
     super.key,
     required this.distance,
     required this.child,
+    this.frozenAt,
   });
   final RadarDistance distance;
   final Widget child;
+  final double? frozenAt;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _clock,
+  Widget build(BuildContext context) => _withClock(
+    context,
+    frozenAt,
     child: child,
     builder:
         (context, child) => MergeSemantics(
           child: Semantics(
-            label: _presentation(context, distance).description,
+            label: _presentation(context, distance, frozenAt).description,
             child: child,
           ),
         ),
@@ -98,14 +113,16 @@ class PlayerDistanceSemantics extends StatelessWidget {
 }
 
 class PlayerDistance extends StatelessWidget {
-  const PlayerDistance({super.key, required this.distance});
+  const PlayerDistance({super.key, required this.distance, this.frozenAt});
   final RadarDistance distance;
+  final double? frozenAt;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _clock,
+  Widget build(BuildContext context) => _withClock(
+    context,
+    frozenAt,
     builder: (context, _) {
-      final value = _presentation(context, distance);
+      final value = _presentation(context, distance, frozenAt);
       final above = value.above;
       final label = Text(
         value.label,

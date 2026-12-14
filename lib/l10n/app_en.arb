@@ -312,5 +312,21 @@
       }
     }
   },
-  "distanceNotice": "Distance between the last received points. ≈: 100 units/m conversion not locally calibrated."
+  "distanceNotice": "Distance between the last received points. ≈: 100 units/m conversion not locally calibrated.",
+  "pvpHistory": "PvP history",
+  "pvpEmpty": "No PvP encounters observed.",
+  "pvpIncoming": "Incoming",
+  "pvpOutgoing": "Outgoing",
+  "pvpVersus": "VS Me · {name}",
+  "pvpOngoing": "Ongoing",
+  "pvpOwnZero": "☠ Me · 0 HP",
+  "pvpOpponentZero": "☠ Opponent · 0 HP",
+  "pvpUnfinished": "Unfinished",
+  "@pvpVersus": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

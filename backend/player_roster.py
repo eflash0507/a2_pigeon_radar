@@ -155,6 +155,14 @@ class Roster:
         flow['players'][entity] = contact
         return True
 
+    def ely_key(self, flow_id, own_id, entity_id):
+        """Resolve an active Ely only in the bound character's current context."""
+        flow = self._flows.get(flow_id)
+        if flow is None or flow['self'] != own_id:
+            return None
+        contact = flow['players'].get(entity_id)
+        return contact['key'] if contact and contact['factionCode'] == 1 else None
+
     def contains(self, flow_id: str, entity_id: int) -> bool:
         """Query current presence without creating a flow or exposing its state."""
         if (

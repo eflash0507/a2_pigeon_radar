@@ -9,6 +9,7 @@ import '../../../../app/window_opacity.dart';
 import '../../../../app/window_layout.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/ui/organisms/player_list.dart';
+import '../../../../shared/ui/organisms/pvp_history_dialog.dart';
 import '../../../../shared/ui/organisms/responsive_content_frame.dart';
 import '../../domain/models/radar_state.dart';
 import '../controllers/radar_controller.dart';
@@ -155,6 +156,16 @@ class _RadarPageState extends ConsumerState<RadarPage> {
                   ? null
                   : () => unawaited(_openPositionTest()),
         ),
+      _smallButton(
+        key: const ValueKey('pvp-history-open'),
+        label: AppLocalizations.of(context).pvpHistory,
+        icon: Icons.history,
+        onPressed:
+            () => showDialog<void>(
+              context: context,
+              builder: (_) => const PvpHistoryDialog(),
+            ),
+      ),
     ],
   );
 

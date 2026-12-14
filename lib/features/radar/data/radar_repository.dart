@@ -13,6 +13,7 @@ class RadarRepository {
   }
 
   static const maxPlayers = 4096;
+  static const maxPvpHistory = 50;
   static const maxAdapters = 256;
   final RadarSource _source;
   final _changes = StreamController<RadarState>.broadcast(sync: true);
@@ -69,6 +70,7 @@ class RadarRepository {
         status: resume ? RadarStatus.reconnecting : RadarStatus.waiting,
         players: [],
         revision: -1,
+        pvpHistory: _closedHistory(),
         busy: !resume,
         captureRequested: resume,
         clearError: true,
@@ -259,6 +261,10 @@ class RadarRepository {
         throw const FormatException('schema_version');
       }
       switch (message['type']) {
+        case 'pvp_history':
+          if (_state.captureRequested || _stopReady != null) {
+            _receivePvpHistory(message['entries']);
+          }
         case 'interfaces':
           _receiveAdapters(message['adapters']);
         case 'snapshot':
@@ -271,8 +277,35 @@ class RadarRepository {
           throw const FormatException('message_type');
       }
     } on FormatException {
+      // Optional history must never interrupt the live roster.
+      if (message['type'] == 'pvp_history') return;
       _fail('ipc_protocol_error');
     }
+  }
+
+  List<PvpEncounter> _closedHistory() => [
+    for (final entry in _state.pvpHistory) entry.finish(PvpOutcome.unfinished),
+  ];
+
+  void _receivePvpHistory(Object? raw) {
+    if (raw is! List || raw.isEmpty || raw.length > maxPvpHistory) return;
+    final received = <String, PvpEncounter>{};
+    for (final item in raw) {
+      final entry = PvpEncounter.fromJson(item);
+      if (received.containsKey(entry.id)) return;
+      received[entry.id] = entry;
+    }
+    // A replacement service starts with an empty history. Keep older sessions
+    // and only accept the outcome of an already known encounter.
+    final previous = _state.pvpHistory;
+    final ids = previous.map((entry) => entry.id).toSet();
+    final merged = [
+      for (final entry in received.values)
+        if (!ids.contains(entry.id)) entry,
+      for (final entry in previous)
+        entry.finish(received[entry.id]?.outcome ?? entry.outcome),
+    ];
+    _emit(_state.copyWith(pvpHistory: merged.take(maxPvpHistory).toList()));
   }
 
   void _receiveSoundSettings(Map<String, Object?> message) {
@@ -428,6 +461,7 @@ class RadarRepository {
           status: status,
           errorCode: code as String?,
           players: [],
+          pvpHistory: _closedHistory(),
           captureRequested: false,
           busy: _interfacesReady != null,
           clearError: code == null,
@@ -483,6 +517,7 @@ class RadarRepository {
     _emit(
       _state.copyWith(
         status: resume ? RadarStatus.reconnecting : RadarStatus.error,
+        pvpHistory: _closedHistory(),
         players: [],
         busy: false,
         captureRequested: resume,
@@ -514,6 +549,7 @@ class RadarRepository {
       _state.copyWith(
         status: RadarStatus.stopped,
         players: [],
+        pvpHistory: const [],
         captureRequested: false,
         busy: false,
         soundSettingsPending: false,

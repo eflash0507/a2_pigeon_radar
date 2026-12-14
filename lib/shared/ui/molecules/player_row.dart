@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -8,8 +13,23 @@ import '../../../l10n/generated/app_localizations.dart';
 import 'player_distance.dart';
 
 class PlayerRow extends StatelessWidget {
-  const PlayerRow({super.key, required this.contact});
+  const PlayerRow({super.key, required this.contact, this.frozenAt});
   final RadarContact contact;
+  final double? frozenAt;
+
+  static String classLabel(RadarClass value, AppLocalizations l10n) =>
+      switch (value) {
+        RadarClass.gladiator => l10n.classGladiator,
+        RadarClass.templar => l10n.classTemplar,
+        RadarClass.ranger => l10n.classRanger,
+        RadarClass.assassin => l10n.classAssassin,
+        RadarClass.elementalist => l10n.classElementalist,
+        RadarClass.sorcerer => l10n.classSorcerer,
+        RadarClass.cleric => l10n.classCleric,
+        RadarClass.chanter => l10n.classChanter,
+        RadarClass.fighter => l10n.classFighter,
+        RadarClass.unknown => l10n.classUnknown,
+      };
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -22,18 +42,7 @@ class PlayerRow extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(13) > 13 * 1.3;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final classLabel = switch (contact.characterClass) {
-      RadarClass.gladiator => l10n.classGladiator,
-      RadarClass.templar => l10n.classTemplar,
-      RadarClass.ranger => l10n.classRanger,
-      RadarClass.assassin => l10n.classAssassin,
-      RadarClass.elementalist => l10n.classElementalist,
-      RadarClass.sorcerer => l10n.classSorcerer,
-      RadarClass.cleric => l10n.classCleric,
-      RadarClass.chanter => l10n.classChanter,
-      RadarClass.fighter => l10n.classFighter,
-      RadarClass.unknown => l10n.classUnknown,
-    };
+    final classLabel = PlayerRow.classLabel(contact.characterClass, l10n);
     final knownClass = contact.characterClass != RadarClass.unknown;
     final background = radarClassBackground(
       contact.characterClass.name,
@@ -159,11 +168,14 @@ class PlayerRow extends StatelessWidget {
       width: appearance != null || child != null ? 16 : 0,
       child: Center(
         heightFactor: 1,
-        child: _ActivityPulse(
-          observation: (contact.key, contact.lastAppearanceSequence),
-          active: active,
-          child: child ?? const SizedBox.shrink(),
-        ),
+        child:
+            frozenAt != null
+                ? child
+                : _ActivityPulse(
+                  observation: (contact.key, contact.lastAppearanceSequence),
+                  active: active,
+                  child: child ?? const SizedBox.shrink(),
+                ),
       ),
     );
     final flightIndicator = activitySlot(
@@ -206,7 +218,10 @@ class PlayerRow extends StatelessWidget {
               width: 40,
               child:
                   key == 'cp'
-                      ? PlayerDistance(distance: contact.distance!)
+                      ? PlayerDistance(
+                        distance: contact.distance!,
+                        frozenAt: frozenAt,
+                      )
                       : null,
             ),
             const SizedBox(width: 4),
@@ -297,7 +312,10 @@ class PlayerRow extends StatelessWidget {
               const SizedBox(width: 4),
               SizedBox(
                 width: 40,
-                child: PlayerDistance(distance: contact.distance!),
+                child: PlayerDistance(
+                  distance: contact.distance!,
+                  frozenAt: frozenAt,
+                ),
               ),
             ],
             flightIndicator,
@@ -367,9 +385,9 @@ class PlayerRow extends StatelessWidget {
       children: [identity, const SizedBox(height: 2), secondary],
     );
     final loss = _healthLossFraction(contact);
-    final row = Tooltip(
+    final row = _PlayerDetails(
       message: description,
-      excludeFromSemantics: true,
+      live: frozenAt == null,
       child: Semantics(
         container: true,
         label: description,
@@ -474,7 +492,148 @@ class PlayerRow extends StatelessWidget {
     );
     return contact.distance == null
         ? row
-        : PlayerDistanceSemantics(distance: contact.distance!, child: row);
+        : PlayerDistanceSemantics(
+          distance: contact.distance!,
+          frozenAt: frozenAt,
+          child: row,
+        );
+  }
+}
+
+// The existing Flutter tooltip remains available when the window has no
+// space on either side. Its text also supplies the accessible row description.
+class _PlayerDetails extends StatefulWidget {
+  const _PlayerDetails({
+    required this.message,
+    required this.live,
+    required this.child,
+  });
+
+  final String message;
+  final bool live;
+  final Widget child;
+
+  @override
+  State<_PlayerDetails> createState() => _PlayerDetailsState();
+}
+
+class _PlayerDetailsState extends State<_PlayerDetails> {
+  static const _channel = MethodChannel('a2_pigeon_radar/player_tooltip');
+  static int _sequence = 0;
+  final _fallback = GlobalKey<TooltipState>();
+  int? _active;
+  bool _internal = false;
+
+  Future<void> _show() async {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final id = _active = ++_sequence;
+    final center = box.localToGlobal(box.size.center(Offset.zero));
+    try {
+      final shown = await _channel.invokeMethod<bool>('show', {
+        'id': id,
+        'text': widget.message,
+        'centerY': center.dy * View.of(context).devicePixelRatio,
+      });
+      if (shown == true) return;
+    } on PlatformException {
+      // The detail text is still available in Flutter.
+    } on MissingPluginException {
+      // Older Windows host.
+    }
+    if (mounted && _active == id) {
+      _internal = _fallback.currentState?.ensureTooltipVisible() ?? false;
+    }
+  }
+
+  void _hide() {
+    final id = _active;
+    _active = null;
+    if (id == null) return;
+    if (_internal) {
+      Tooltip.dismissAllToolTips();
+      _internal = false;
+    }
+    unawaited(
+      _channel.invokeMethod<void>('hide', id).catchError((Object _) {}),
+    );
+  }
+
+  @override
+  void didUpdateWidget(_PlayerDetails oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.live) {
+      _hide();
+    } else if (_active != null &&
+        !_internal &&
+        widget.message != oldWidget.message) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _active != null) unawaited(_show());
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _hide();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.live) return widget.child;
+    if (!Platform.isWindows) {
+      return Tooltip(
+        message: widget.message,
+        excludeFromSemantics: true,
+        child: widget.child,
+      );
+    }
+    return _DetailRegion(
+      onEnter: (_) => unawaited(_show()),
+      onExit: (_) => _hide(),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Tooltip(
+                key: _fallback,
+                message: widget.message,
+                excludeFromSemantics: true,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+          widget.child,
+        ],
+      ),
+    );
+  }
+}
+
+// Let a nested hover target (rank, distance, CP, etc.) handle its own tooltip.
+class _DetailRegion extends MouseRegion {
+  const _DetailRegion({super.onEnter, super.onExit, super.child});
+
+  @override
+  RenderMouseRegion createRenderObject(BuildContext context) =>
+      _RenderDetailRegion(onEnter: onEnter, onExit: onExit);
+}
+
+class _RenderDetailRegion extends RenderMouseRegion {
+  _RenderDetailRegion({super.onEnter, super.onExit});
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!size.contains(position)) return false;
+    final count = result.path.length;
+    hitTestChildren(result, position: position);
+    if (!result.path
+        .skip(count)
+        .any((entry) => entry.target is RenderMouseRegion)) {
+      result.add(BoxHitTestEntry(this, position));
+    }
+    return true;
   }
 }
 

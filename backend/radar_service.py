@@ -37,7 +37,7 @@ def play_windows_sound(sound, flags):
 
 
 class OutputPump:
-    """Coalesce snapshots/status while a pipe is slow; at most 4 pending messages."""
+    """Coalesce snapshots/status while a pipe is slow; at most 5 pending messages."""
 
     def __init__(self, stream):
         self.stream = stream
@@ -87,6 +87,7 @@ class RadarService:
     def __init__(
         self, emit: Callable, capture_factory=Npcap, pipeline_factory=PacketPipeline,
         play_sound=play_windows_sound, monotonic=time.monotonic, distance_observer_factory=None,
+        pvp_decoder=None,
     ):
         self.emit = emit
         self.capture_factory = capture_factory
@@ -108,6 +109,10 @@ class RadarService:
         self._monotonic = monotonic
         self._stable_since = None
         self._format_failures = 0
+        self._pvp = None
+        if pvp_decoder is not None:
+            from pvp_history import PvpHistory
+            self._pvp = PvpHistory(self.roster, emit, pvp_decoder)
         self._distance_enabled = distance_observer_factory is not None
         self._distance_observer = None
         if distance_observer_factory is not None:
@@ -115,6 +120,14 @@ class RadarService:
                 self._distance_observer = distance_observer_factory(self.roster)
             except Exception:
                 pass  # Optional diagnostic initialization cannot stop detection.
+
+    def _history(self, method, *args):
+        if self._pvp is not None:
+            try:
+                getattr(self._pvp, method)(*args)
+            except Exception:
+                # An optional observation must never reset the capture or contacts.
+                pass
 
     def _distance(self, method, *args):
         observer = self._distance_observer
@@ -155,8 +168,10 @@ class RadarService:
                            'observedAt': time.time(), 'ownSource': None,
                            'contactSource': None}
             enriched = [{**player, 'distance': dict(unavailable)} for player in players]
-        self.emit({'type': 'snapshot', 'revision': self.revision,
-                   'players': players if enriched is None else enriched})
+        rows = players if enriched is None else enriched
+        if self._pvp is not None:
+            self._pvp.players = rows
+        self.emit({'type': 'snapshot', 'revision': self.revision, 'players': rows})
 
     def initialize(self):
         self.snapshot()
@@ -276,12 +291,16 @@ class RadarService:
             if event is None:
                 own_changed = self.roster.observe_own_record(flow, opcode, body, timestamp)
                 self._distance('record', flow, opcode, body, timestamp, event, own_changed)
+                if opcode == '04 38':
+                    self._history('effects', flow, opcode, body, timestamp, now)
                 return
             is_upsert = event['type'] == 'upsert'
             was_present = is_upsert and self.roster.contains(flow, event['entityId'])
             changed = self.roster.apply(flow, event)
             own_changed = self.roster.observe_own_record(flow, opcode, body, timestamp, event)
             self._distance('record', flow, opcode, body, timestamp, event, own_changed)
+            if self._pvp is not None and event['type'] != 'activity':
+                self._history('event', flow, event, now)
             should_alert = (
                 is_upsert and changed and not was_present
                 and event['factionCode'] in (1, 2)
@@ -309,6 +328,7 @@ class RadarService:
     def _reset(self, flow, reason):
         changed = self.roster.reset(flow, reason)
         self._distance('reset', flow)
+        self._history('reset', flow)
         if changed:
             self.snapshot()
         self._sound(None, 0)
@@ -359,6 +379,8 @@ class RadarService:
                 else:
                     timestamp, data = packet
                     pipeline.feed(data, capture.linktype, timestamp)
+                if self._pvp is not None:
+                    self._history('tick', self._monotonic())
                 if self._distance('tick'):
                     self.snapshot()
                 if hasattr(capture, 'stats'):
@@ -371,6 +393,7 @@ class RadarService:
                         if dropped or stats.get('interface_dropped', 0):
                             raise CaptureError('capture packets lost', 'capture_failed')
         except (SelectionError, IncompatibleProtocol) as error:
+            self._history('reset')
             self.roster.clear()
             self._distance('clear')
             self.snapshot()
@@ -378,6 +401,7 @@ class RadarService:
             if not self.stop_event.is_set():
                 self.status('stopped', error.code)
         except Exception as error:
+            self._history('reset')
             self.roster.clear()
             self._distance('clear')
             self.snapshot()
@@ -408,6 +432,7 @@ class RadarService:
         # A record already in flight cannot start audio after this cancellation:
         # the worker has joined, and any later callback sees stop_event set.
         self._sound(None, 0)
+        self._history('reset')
         self.roster.clear()
         self._distance('clear')
         self.snapshot()
@@ -466,5 +491,10 @@ def main(service_factory=RadarService):
         pump.close()
 
 
+def packaged_service(emit):
+    from pvp_effects import decode_additional
+    return RadarService(emit, pvp_decoder=decode_additional)
+
+
 if __name__ == '__main__':
-    main()
+    main(packaged_service)

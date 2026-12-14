@@ -772,6 +772,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Distance between the last received points. ≈: 100 units/m conversion not locally calibrated.'**
   String get distanceNotice;
+
+  /// No description provided for @pvpHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'PvP history'**
+  String get pvpHistory;
+
+  /// No description provided for @pvpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No PvP encounters observed.'**
+  String get pvpEmpty;
+
+  /// No description provided for @pvpIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming'**
+  String get pvpIncoming;
+
+  /// No description provided for @pvpOutgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing'**
+  String get pvpOutgoing;
+
+  /// No description provided for @pvpVersus.
+  ///
+  /// In en, this message translates to:
+  /// **'VS Me · {name}'**
+  String pvpVersus(String name);
+
+  /// No description provided for @pvpOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get pvpOngoing;
+
+  /// No description provided for @pvpOwnZero.
+  ///
+  /// In en, this message translates to:
+  /// **'☠ Me · 0 HP'**
+  String get pvpOwnZero;
+
+  /// No description provided for @pvpOpponentZero.
+  ///
+  /// In en, this message translates to:
+  /// **'☠ Opponent · 0 HP'**
+  String get pvpOpponentZero;
+
+  /// No description provided for @pvpUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished'**
+  String get pvpUnfinished;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

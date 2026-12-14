@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'radar_contact.dart';
 
 enum RadarStatus {
@@ -8,6 +10,86 @@ enum RadarStatus {
   capturing,
   stopped,
   error,
+}
+
+enum PvpOutcome { ongoing, ownZero, opponentZero, unfinished }
+
+/// First direct exchange, frozen except for a single outcome transition.
+class PvpEncounter {
+  const PvpEncounter({
+    required this.id,
+    required this.startedAt,
+    required this.incoming,
+    required this.ownName,
+    required this.ownClass,
+    required this.ownLevel,
+    required this.opponent,
+    required this.outcome,
+  });
+
+  final String id;
+  final double startedAt;
+  final bool incoming;
+  final String ownName;
+  final RadarClass ownClass;
+  final int? ownLevel;
+  final RadarContact opponent;
+  final PvpOutcome outcome;
+
+  factory PvpEncounter.fromJson(Object? raw) {
+    if (raw is! Map) throw const FormatException('pvp_entry');
+    final id = raw['id'];
+    final startedAt = raw['startedAt'];
+    final incoming = raw['incoming'];
+    final ownName = raw['ownName'];
+    final ownClass = RadarClass.values.asNameMap()[raw['ownClass']];
+    final ownLevel = raw['ownLevel'];
+    final opponent = raw['opponent'];
+    final outcome = PvpOutcome.values.asNameMap()[raw['outcome']];
+    if (id is! String ||
+        id.isEmpty ||
+        id.length > 512 ||
+        startedAt is! num ||
+        !startedAt.isFinite ||
+        startedAt < 0 ||
+        startedAt > 8640000000000 ||
+        incoming is! bool ||
+        ownName is! String ||
+        ownName.isEmpty ||
+        ownName.length > 256 ||
+        ownClass == null ||
+        (ownLevel != null &&
+            (ownLevel is! int || ownLevel < 0 || ownLevel > 0x7fffffff)) ||
+        opponent is! Map<String, Object?> ||
+        opponent['factionCode'] != 1 ||
+        outcome == null) {
+      throw const FormatException('pvp_entry');
+    }
+    return PvpEncounter(
+      id: id,
+      startedAt: startedAt.toDouble(),
+      incoming: incoming,
+      ownName: ownName,
+      ownClass: ownClass,
+      ownLevel: ownLevel as int?,
+      opponent: RadarContact.fromJson(opponent),
+      outcome: outcome,
+    );
+  }
+
+  PvpEncounter finish(PvpOutcome result) {
+    if (outcome != PvpOutcome.ongoing || result == outcome) return this;
+    return PvpEncounter(
+      id: id,
+      startedAt: startedAt,
+      incoming: incoming,
+      ownName: ownName,
+      ownClass: ownClass,
+      ownLevel: ownLevel,
+      opponent: opponent,
+      outcome: result,
+    );
+  }
 }
 
 class NetworkAdapter {
@@ -21,6 +103,7 @@ class RadarState {
     this.status = RadarStatus.idle,
     this.revision = -1,
     List<RadarContact> players = const [],
+    List<PvpEncounter> pvpHistory = const [],
     List<NetworkAdapter> adapters = const [],
     this.selectedAdapterId,
     this.errorCode,
@@ -30,11 +113,17 @@ class RadarState {
     this.asmoSoundEnabled = true,
     this.soundSettingsPending = false,
   }) : players = List.unmodifiable(players),
+       // Preserve identity across unrelated roster snapshots.
+       pvpHistory =
+           pvpHistory is UnmodifiableListView<PvpEncounter>
+               ? pvpHistory
+               : UnmodifiableListView(List.of(pvpHistory)),
        adapters = List.unmodifiable(adapters);
 
   final RadarStatus status;
   final int revision;
   final List<RadarContact> players;
+  final List<PvpEncounter> pvpHistory;
   final List<NetworkAdapter> adapters;
   final String? selectedAdapterId;
   final String? errorCode;
@@ -62,6 +151,7 @@ class RadarState {
     RadarStatus? status,
     int? revision,
     List<RadarContact>? players,
+    List<PvpEncounter>? pvpHistory,
     List<NetworkAdapter>? adapters,
     String? selectedAdapterId,
     bool clearSelection = false,
@@ -76,6 +166,7 @@ class RadarState {
     status: status ?? this.status,
     revision: revision ?? this.revision,
     players: players ?? this.players,
+    pvpHistory: pvpHistory ?? this.pvpHistory,
     adapters: adapters ?? this.adapters,
     selectedAdapterId:
         clearSelection ? null : selectedAdapterId ?? this.selectedAdapterId,

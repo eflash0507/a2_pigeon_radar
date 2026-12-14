@@ -435,4 +435,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get distanceNotice => 'Distance entre les derniers points reçus. ≈ : conversion 100 unités/m non calibrée localement.';
+
+  @override
+  String get pvpHistory => 'Historique PvP';
+
+  @override
+  String get pvpEmpty => 'Aucun échange PvP observé.';
+
+  @override
+  String get pvpIncoming => 'Entrant';
+
+  @override
+  String get pvpOutgoing => 'Sortant';
+
+  @override
+  String pvpVersus(String name) {
+    return 'VS Moi · $name';
+  }
+
+  @override
+  String get pvpOngoing => 'En cours';
+
+  @override
+  String get pvpOwnZero => '☠ Moi · 0 PV';
+
+  @override
+  String get pvpOpponentZero => '☠ Adversaire · 0 PV';
+
+  @override
+  String get pvpUnfinished => 'Inachevé';
 }
