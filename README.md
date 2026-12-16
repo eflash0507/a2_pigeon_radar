@@ -8,17 +8,34 @@ L’idée est simple : surveiller les joueurs qui apparaissent dans le trafic re
 
 C’est un projet perso porté par **Eflash Solution**, encore en bêta, pensé pour le farm et les raids dans les Abysses.
 
-**Bêta 0.3.0 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
+**Bêta 0.3.2 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
 
 ## Télécharger et jouer
 
-**[Télécharger A2_pigeon_radar_Setup_0.3.0_x64.exe](A2_pigeon_radar_Setup_0.3.0_x64.exe?raw=1)**
+**[Télécharger A2_pigeon_radar_Setup_0.3.2_x64.exe](A2_pigeon_radar_Setup_0.3.2_x64.exe?raw=1)**
 
 Télécharge **uniquement cet installateur**, placé à la racine du dépôt, puis ouvre-le. Si GitHub affiche la page du fichier, clique sur **Download raw file**. Pas besoin de **Code → Download ZIP**, de compiler les sources, ni d’installer Python, Flutter ou Wireshark.
 
-**Tu as déjà la 0.2.0 ?** Ferme le radar, lance le nouveau setup et garde le dossier proposé pour mettre à niveau l’installation existante, sans désinstallation manuelle. Npcap et Visual C++ déjà compatibles restent en place.
+**Tu utilises la 0.3.1, la 0.3.0 ou la 0.2.0 ?** Ferme le radar, lance le nouveau setup et garde le dossier proposé pour mettre à niveau l’installation existante, sans désinstallation manuelle. Npcap et Visual C++ déjà compatibles restent en place.
 
-## Nouveautés de la 0.3.0
+## Correctifs de la 0.3.2
+
+- **CP et GS en saison 2** — Les fiches affichent de nouveau les valeurs reçues à l’apparition du joueur. Le format de la saison 1 reste pris en charge.
+- **Distances en Farm et Raid** — La fiche reprend la mesure du même joueur dans **Test distance**, même si les deux lecteurs ont reçu son apparition avec un léger décalage. Par exemple, 58,9 m dans le tableau s’affiche `≈59m` sur la fiche.
+
+## Suivi de position
+
+La distance 3D utilise les derniers points connus. Pour suivre tes déplacements horizontaux à partir de la minicarte, active le suivi XY facultatif.
+
+1. Clique sur **Démarrer**, puis sur la cible à droite du mode pour ouvrir **Test distance**.
+2. Clique sur **Minicarte…** et encadre le disque visible du jeu. Laisse la minicarte dégagée.
+3. Déplace-toi en changeant de direction jusqu’à **XY 3/3**. Les trois repères se prennent automatiquement. Tu peux ensuite fermer **Test distance** sans interrompre le suivi.
+
+Si tu changes de zone, de zoom ou de position de fenêtre, encadre à nouveau la minicarte. **Arrêter XY** revient au calcul 3D. Si l’image est inutilisable, le radar revient aux points 3D disponibles.
+
+Les mètres sont approximatifs. Une étoile signale des points anciens. Un tiret indique qu’une position manque ou que la mesure ne peut pas être reliée à la fiche avec certitude. Les flèches indiquent un écart de hauteur estimé supérieur à 2 m lorsque les deux altitudes sont récentes.
+
+## Historique et détails
 
 - **Historique PvP** — Clique sur l’horloge à côté du sélecteur de vue en Farm, Raid ou Veille. Tu retrouves les **50 dernières rencontres de la session**. Chaque ligne conserve la fiche de l’Ély au premier échange direct avec ton personnage. Le survol de cette fiche n’ouvre aucune bulle de détails.
 - **Infobulle externe** — En Farm et Raid, survole une fiche de la liste pour lire les détails à gauche du radar. Si la place manque, la bulle peut passer à droite.
@@ -40,7 +57,7 @@ La configuration reste prévue pour un personnage **Asmo**, sans détection auto
 
 Il faut Windows **64 bits**, des droits administrateur pour le setup et Npcap pour capturer. Les essais ont été faits sous Windows 11 ; Windows 10 n’a pas été testé séparément.
 
-1. Lance `A2_pigeon_radar_Setup_0.3.0_x64.exe` et accepte la demande de droits Windows.
+1. Lance `A2_pigeon_radar_Setup_0.3.2_x64.exe` et accepte la demande de droits Windows.
 2. Garde le dossier proposé : `C:\Program Files\A2 pigeon radar` par défaut, ou celui de ton installation précédente pour la mettre à jour.
 3. Le setup copie l’application et son Python privé. Il installe Visual C++ automatiquement seulement si la version présente ne suffit pas.
 4. Si Npcap est utilisable, il est conservé. Sinon, ouvre le [site officiel proposé](https://npcap.com/#download), télécharge et installe Npcap, puis reviens au setup et clique sur **Revérifier**.
@@ -53,18 +70,18 @@ Le setup est **non signé** : Windows peut afficher « Éditeur inconnu ». Le n
 <details>
 <summary>Vérifier le fichier téléchargé</summary>
 
-Le fichier de la **0.3.0** pèse **44 935 754 octets**.
+Le fichier de la **0.3.2** pèse **83 653 116 octets**.
 
 SHA-256 :
 
 ```text
-508e8b67504a153d541d581e2053546ad601fdbcd316192398e33d273dc88f48
+5e5af18d8852a1301c34ae9b556445d67017f83b7da6e2c97425f9a8ed402b4a
 ```
 
 Depuis le dossier du fichier, dans PowerShell :
 
 ```powershell
-Get-FileHash .\A2_pigeon_radar_Setup_0.3.0_x64.exe -Algorithm SHA256
+Get-FileHash .\A2_pigeon_radar_Setup_0.3.2_x64.exe -Algorithm SHA256
 ```
 
 L’empreinte permet de comparer ton fichier avec celui publié ; ce n’est pas une signature d’éditeur.
@@ -113,7 +130,7 @@ Les derniers détectés arrivent en premier. Au-delà du plafond visuel, les aut
 
 Le nom est accompagné des PV, en rouge gras lorsqu’ils sont connus. Les épées cyan représentent le **CP**, arrondi en milliers ; le casque représente le **GS**. L’icône de classe est à gauche, celle du grade PVP à droite. Les valeurs exactes et les autres détails disponibles se lisent au survol.
 
-**CP/GS, grade, buffs et coordonnées restent ceux reçus à l’apparition.** « X buffs » exclut les débuffs et les passifs selon le catalogue communautaire embarqué. Si la liste est incomplète ou un type non résolu, `— buffs` remplace le total. Cette classification n’est pas encore vérifiée directement dans le client Global.
+**Le CP, le GS, le grade, les buffs et les coordonnées de l’infobulle correspondent à l’apparition.** La distance sur la fiche peut évoluer ensuite. « X buffs » exclut les débuffs et les passifs selon le catalogue communautaire embarqué. Si la liste est incomplète ou un type non résolu, `— buffs` remplace le total. Cette classification n’est pas encore vérifiée directement dans le client Global.
 
 Les **PV et leur maximum** suivent les dernières notifications reçues. Si le maximum manque ou devient incohérent, la fiche montre les PV bruts connus ; une inconnue reste « — ». Il n’y a pas de cadence d’actualisation garantie.
 
@@ -146,13 +163,14 @@ Lors du test en jeu, la portée observée est passée d’environ **30 m à 60 m
 |---|---|
 | **A2 pigeon radar** | Application, moteur Flutter, bibliothèques, images, sons et désinstalleur dans le dossier choisi ; raccourci du menu Démarrer et entrée de désinstallation Windows |
 | **Python 3.13.17 x64** | Runtime privé sous `runtime\python`, avec les scripts locaux dans `backend`. Ne remplace pas ton Python, ne change pas le PATH global et n’installe pas pip |
+| **Position** | Tcl/Tk, NumPy, OpenCV, MSS et Pillow sont fournis avec le moteur de position |
 | **Visual C++ x64 14.44.35211.0** | Redistributable officiel inclus et installé si nécessaire ; une version compatible plus récente est conservée. Composant partagé avec d’autres applications |
 | **Npcap** | Pilote système installé séparément avec son installateur officiel. Ni inclus ni téléchargé automatiquement ; une installation utilisable est réemployée sans changer ses réglages |
 | **Journaux d’installation** | Journaux techniques du setup dans le dossier temporaire Windows ; les prérequis peuvent laisser les leurs. Ils peuvent contenir des chemins locaux et des informations sur les composants |
 
 Le radar n’ajoute ni démarrage automatique, ni tâche planifiée, ni service Windows permanent propre à l’application, ni règle de pare-feu. Npcap reste un pilote distinct : fermer le radar arrête notre capture, sans désinstaller le pilote. Inno Setup sert à fabriquer le setup ; son compilateur n’est pas installé chez toi. Versions, sources et empreintes : [manifeste des dépendances](installer/dependencies.lock.json).
 
-Le traitement des contacts et de leurs attributs reste **local**, entre Python et la fenêtre Flutter. Aucun compte, télémétrie, serveur de collecte ou envoi de la liste à Eflash Solution. L’historique PvP reste en mémoire. La capture en direct n’enregistre ni fichier PCAP ni historique sur disque.
+Le traitement des contacts et de leurs attributs reste **local**, entre Python et la fenêtre Flutter. Aucun compte, télémétrie, serveur de collecte ou envoi de la liste à Eflash Solution. L’historique PvP reste en mémoire. Le radar ne sauvegarde ni les paquets bruts ni les images de la minicarte. Le suivi de position utilise un fichier temporaire local contenant les noms et les dernières mesures. Le radar le supprime à la fermeture normale. Il peut rester sur disque après une interruption brutale.
 
 Le moteur démarre à l’ouverture pour vérifier les dépendances et lister les interfaces. **La capture commence seulement après Démarrer**, sur l’interface choisie, avec le filtre `tcp port 13328`. Ce filtre vise un port ; ce n’est pas une identification exclusive du processus Aion 2.
 
@@ -178,7 +196,7 @@ Pour mettre à jour, ferme le radar puis lance le nouveau setup en gardant le do
 
 Pour le retirer : **Paramètres Windows → Applications → A2 pigeon radar → Désinstaller**. Le désinstalleur retire les fichiers gérés par le setup, le Python privé et le raccourci. Il conserve **Npcap, Visual C++ et les Python externes**, ainsi que d’éventuels journaux temporaires d’installation.
 
-La **0.3.0** a passé l’analyse Flutter, **225 tests Flutter** et **192 tests Python**. Le Python embarqué a rejoué **six captures de référence** sans écart sur les présences et **16 journaux** pour vérifier l’historique PvP. Les alertes ont été simulées. Une simulation de mise à niveau depuis la 0.2.0 a vérifié les 110 fichiers dans un dossier isolé. L’installation sur PC vierge, la mise à niveau réelle et la désinstallation complète n’ont pas été exécutées pour cette version.
+La **0.3.2** a passé l’analyse Flutter, **228 tests Flutter**, **200 tests Python** et **58 tests de position**. Les relectures hors ligne ont retrouvé le CP et le GS sur 177 apparitions S1 et 193 apparitions S2. Les mises à niveau depuis la 0.3.0 et la 0.3.1 ont été simulées sur des copies isolées. L’installation réelle, la désinstallation et le parcours sur PC vierge restent à vérifier pour ce setup.
 
 Une mise à jour du jeu peut demander une adaptation du décodeur. Le radar ne garantit ni une liste exhaustive, ni une avance sur la minimap, ni d’éviter un gank.
 
@@ -193,11 +211,11 @@ flutter pub get
 flutter analyze
 flutter test
 python -B -X utf8 -m unittest discover -s backend/tests
-flutter build windows --release
+flutter build windows --release --no-pub --dart-define=A2_BUNDLED_POSITION=true
 ```
 
 Les tests UI réutilisent six états anonymisés dans `test/fixtures`. Les tests d’intégration locaux utilisent `A2_RADAR_TEST_RUNTIME` pour le Python privé, `AION_TEST_PCAP` pour la capture de référence et `A2_RADAR_TEST_WORKSPACE` pour les données de test externes. Les tests qui nécessitent des entrées absentes sont ignorés. Les captures réseau et journaux bruts ne sont pas distribués.
 
-Le setup se fabrique avec PowerShell 7 et `tools/build_installer.ps1`, `-ISCCPath` vers le compilateur Inno épinglé, puis `-FlutterPath` si nécessaire. `-DownloadMissing` autorise le téléchargement des dépendances du manifeste ; les empreintes sont vérifiées. Les sorties restent sous `build/installer`.
+Pour fabriquer le setup, utilise PowerShell 7 et `tools/build_installer.ps1` avec `-ISCCPath` vers le compilateur Inno épinglé. Prépare dans `build/installer/downloads` les archives de `installer/dependencies.lock.json`, les quatre fichiers `.whl` et le contenu du MSI Tcl/Tk extrait sous `tcltk/`. Le script vérifie les empreintes. Les sorties restent sous `build/installer`.
 
 Merci aux projets et outils qui rendent cette expérimentation possible. Les illustrations viennent de **NCSOFT** ; leurs sources figurent dans les manifestes des [classes et factions](assets/icons/manifest.json), des [grades](assets/icons/ranks/manifest.json) et des autres ressources embarquées. Les composants tiers conservent leurs licences respectives. A2 pigeon radar est indépendant, sans affiliation ni validation annoncée de NCSOFT.

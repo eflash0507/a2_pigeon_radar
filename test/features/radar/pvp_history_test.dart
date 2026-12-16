@@ -150,10 +150,11 @@ void main() {
               overrides: [
                 radarRepositoryProvider.overrideWithValue(repository),
                 declaredOwnFactionProvider.overrideWithValue(2),
-                if (withLauncher)
-                  positionTestLauncherProvider.overrideWithValue(
-                    const LocalPositionTestLauncher('unused'),
-                  ),
+                positionTestLauncherProvider.overrideWithValue(
+                  withLauncher
+                      ? const LocalPositionTestLauncher('unused')
+                      : null,
+                ),
               ],
               child: RadarApp(locale: Locale(locale)),
             ),

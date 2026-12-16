@@ -1,6 +1,21 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-08",
+  "checkedOn": "2026-12-14",
+  "position": {
+    "tcltk": {
+      "url": "https://www.python.org/ftp/python/3.13.17/amd64/tcltk.msi",
+      "fileName": "tcltk-3.13.17.msi",
+      "treeSha256": "7e3988365e6ab19fe5b1c7d9c5ea8024a78d27a673aacf80cd02780d6f529bef",
+      "sha256": "ae3e5f9dd998b36d14655cd3444d0af906c1849c60aee40994eeb1e460a3cabf",
+      "expectedSigner": "Python Software Foundation"
+    },
+    "wheels": {
+      "numpy-2.2.6-cp313-cp313-win_amd64.whl": "b0544343a702fa80c95ad5d3d608ea3599dd54d4632df855e4c8d24eb6ecfa1c",
+      "opencv_python_headless-4.12.0.88-cp37-abi3-win_amd64.whl": "86b413bdd6c6bf497832e346cd5371995de148e579b9774f8eba686dee3f5528",
+      "mss-10.1.0-py3-none-any.whl": "9179c110cadfef5dc6dc4a041a0cd161c74c379218648e6640b48c6b5cfe8918",
+      "pillow-11.3.0-cp313-cp313-win_amd64.whl": "0bce5c4fd0921f99d2e858dc4d4d64193407e1b99478bc5cacecba2311abde51"
+    }
+  },
   "python": {
     "version": "3.13.17",
     "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip",

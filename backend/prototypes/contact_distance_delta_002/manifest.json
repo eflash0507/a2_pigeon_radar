@@ -1,0 +1,30 @@
+{
+  "version": "0.3.2",
+  "source": "delta_002 / VISUAL-XY-03 / DISTANCE-SHARED-01",
+  "files": {
+    "own_character.py": "41004b40cba84111f8655a114726c7c74109c3460060a4e97156068a51d98965",
+    "player_activity.py": "02796be0182286241beef40db3d00ccc96b54d48615e553954aec9158f8f5394",
+    "prototypes/contact_distance_delta_002/aion_movement_extensions.py": "814ed13e857ddca703929da7a87f331211346059d8bc48cf6f0a07925104b700",
+    "prototypes/contact_distance_delta_002/aion_secondary_formats.py": "19ae820b1b58c9c1e65d93c4321c71e5f5dafba48609b966daeb9ca98484b528",
+    "prototypes/contact_distance_delta_002/aion_world_formats.py": "14f04373459e827bafb8b1484ac50c6cdbd2e1bcff1ea625db7e4914328f6537",
+    "prototypes/contact_distance_delta_002/app.py": "eb1eb97b1c4c1c0e408cf8bb68e7657b61851f23be3a56a60da43a26ae2ecf15",
+    "prototypes/contact_distance_delta_002/assets/app_icon.ico": "c0082cfc03ed0980324685ea3056cf5679dc22c88057eab0e7a207c4f8563483",
+    "prototypes/contact_distance_delta_002/autonomous_acquisition.py": "df5261bcac4bc04d56af7b87482536ae50f73647d880974a25be8965968bdd4f",
+    "prototypes/contact_distance_delta_002/bindings.py": "6a6270e9f7850cd20f90e8841e2f1717390e7d9de79d0b47435f7f146ee32a08",
+    "prototypes/contact_distance_delta_002/flight_reader.py": "bd8d2b8dace42aaee97ae35827b78d5485e08b2022b35c20dee8ef5efb76da6b",
+    "prototypes/contact_distance_delta_002/installed_window.py": "20d30feac4adfd93ca30b630914e4ecf8c3bed12260d8fdb5db7f5eb301de6b8",
+    "prototypes/contact_distance_delta_002/minimap_control.py": "142db01f5df599cd5346207454d060dc9734f5fe7b4efb394761fb4a4bf74da5",
+    "prototypes/contact_distance_delta_002/model.py": "3fef83814f0f31cc5f52a2e78fa90c8d2bbe69b54f98f24444cfe9869e220ff9",
+    "prototypes/contact_distance_delta_002/position_sources.py": "eca627a20d81a9bc48109ba25e26b29d49a4b2f01ccc5327925f96acb35f92b4",
+    "prototypes/contact_distance_delta_002/runtime.py": "cff54d46c512f1dd70ebe14f3121ae88281c30c8de8991e69cea10ee8a844822",
+    "prototypes/contact_distance_delta_002/shared_service.py": "021b15b4346f11f6d610f94185d4660a2b5b8784b945ab2fcb414ddce48a821b",
+    "prototypes/contact_distance_delta_002/shared_view.py": "fc5d2c5a6a3d58620a8287300941d1cb856fb8c5f5c18cd689f15d891a6dc1ca",
+    "prototypes/contact_distance_delta_002/tracker.py": "0c04412d7c6105ce9f07d5f816c305227fb54c0eeb7185eba1458f4a0fd57bff",
+    "prototypes/contact_distance_delta_002/visual_xy.py": "95fe8e8b6b05b810daecd9a5b61d7ae7d60c6dfdce8c11bce3b022f9efca3796",
+    "prototypes/visual_position/alignment.py": "d9e4061e9bb3844307073a33413ec2c7275df4bd3a17412791c57d71dcb75e7e",
+    "prototypes/visual_position/flight.py": "ca63398e54af99f1d5c50acfed1799c27b48a5b2e901c4f7b833f7e1af5d8066",
+    "prototypes/visual_position/screen.py": "41d1535d5ff01604a3e853112aea3069c96188542c5f785a0c64e1f9783b52b9",
+    "prototypes/visual_position/selection_ui.py": "a3f801e8ef8d81dac53328673df1191c4b6af0f4b458671223cdc87e106adc33",
+    "prototypes/visual_position/tracking.py": "079663605adb754fc42889e0be31108fc73083a38833137bb0fe9f1402db0046"
+  }
+}

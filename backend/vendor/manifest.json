@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-09",
+  "checkedOn": "2026-12-16",
   "upstreamContract": "1.6.2",
   "sourceProject": "aion2",
   "files": [
@@ -37,8 +37,10 @@
     {
       "file": "aion_player_appearance.py",
       "source": "outils/aion_player_appearance.py",
-      "sha256": "c7031b7b930097783e9ca8c37f39b0a4f9d0d17a6ccb9a464e3e262b970b9f6b"
+      "upstreamSha256": "c7031b7b930097783e9ca8c37f39b0a4f9d0d17a6ccb9a464e3e262b970b9f6b",
+      "localExtension": "PLAYER-CARD-01/S2",
+      "sha256": "b22e4efd2e4b4d7d71ca78e0489378c52d4afad31e7e36387d8c3981af64a895"
     }
   ],
-  "policy": "Unchanged selected upstream readers; local transport, presence and appearance view remain separate extensions. Decoder/contract/pipeline sources are pinned together."
+  "policy": "Pinned upstream 1.6.2 with one local appearance reader extension for Global S2. Both the base and the shipped reader are identified above."
 }

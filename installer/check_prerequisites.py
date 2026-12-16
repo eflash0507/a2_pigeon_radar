@@ -54,6 +54,21 @@ def check_runtime(app_dir: Path) -> None:
     protocol = importlib.import_module("player_protocol")
     protocol.verify_vendor()
     importlib.import_module("radar_service")  # Does not construct a service/worker.
+    # Check the shipped XY, 3D, history and UI imports before offering launch.
+    from prototypes.contact_distance_delta_002 import bindings, installed_window
+    from prototypes.contact_distance_delta_002 import visual_xy, shared_service, app
+    importlib.import_module("pvp_effects")
+    bindings.load()
+    importlib.import_module("_contact_distance_sources")._readers()
+    for module in (visual_xy, shared_service, app, installed_window):
+        if not Path(module.__file__).resolve().is_relative_to(backend):
+            raise RuntimeError("position component outside bundle")
+    tk = installed_window.private_tk()
+    interp = tk.Tcl()
+    if not Path(interp.eval("info library")).resolve().is_relative_to(expected.parent):
+        raise RuntimeError("external Tcl library")
+    if not (expected.parent / "tcl/tk8.6/tk.tcl").is_file():
+        raise RuntimeError("missing private Tk library")
 
 
 def probe(app_dir: Path, *, runtime_check=check_runtime, adapter_loader=None) -> dict:

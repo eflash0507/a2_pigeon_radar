@@ -128,6 +128,7 @@ try {
     if ($lock.schemaVersion -ne 1 -or $lock.python.archiveRoot -ne '') { throw 'Unsupported dependency lock layout.' }
     foreach ($spec in @($lock.python, $lock.vc, $lock.inno)) { if ($spec.sha256 -notmatch '^[a-fA-F0-9]{64}$') { throw 'Missing pinned SHA-256.' } }
     $pythonZip = Dependency $lock.python
+    $tcltk = Dependency $lock.position.tcltk -Signed
     $vcInstaller = Dependency $lock.vc -Signed
     $innoInstaller = Dependency $lock.inno -Signed
     $ISCCPath = (Resolve-Path -LiteralPath $ISCCPath).Path
@@ -140,6 +141,7 @@ try {
     $report.appVersion = $appVersion
     $report.dependencies = [ordered]@{
         python = @{ path = $pythonZip; sha256 = Hash $pythonZip }
+        position = @{ tcltk = Hash $tcltk; wheels = $lock.position.wheels }
         vc = @{ path = $vcInstaller; sha256 = Hash $vcInstaller; signature = Assert-Signature $vcInstaller $lock.vc.expectedSigner }
         inno = @{ path = $innoInstaller; sha256 = Hash $innoInstaller; signature = Assert-Signature $innoInstaller $lock.inno.expectedSigner }
         compiler = @{ path = $ISCCPath; sha256 = Hash $ISCCPath; fileVersion = (Get-Item -LiteralPath $ISCCPath).VersionInfo.FileVersion; signature = $compilerSignature }
@@ -156,11 +158,14 @@ try {
         $report.sourceSnapshot = Inventory $sourceDir
         Write-Host "Building isolated source: $sourceDir"
         Flutter @('pub', 'get', '--offline', '--enforce-lockfile') 'flutter_pub_get'
-        Flutter @('build', 'windows', '--release', '--no-pub') 'flutter_build'
+        Flutter @('build', 'windows', '--release', '--no-pub', '--dart-define=A2_BUNDLED_POSITION=true') 'flutter_build'
         $ReleaseDir = Join-Path $sourceDir 'build/windows/x64/runner/Release'
     }
     $ReleaseDir = (Resolve-Path -LiteralPath $ReleaseDir).Path
-    foreach ($name in @('a2_pigeon_radar.exe', 'flutter_windows.dll', 'data/app.so', 'backend/radar_service.py')) {
+    foreach ($name in @('a2_pigeon_radar.exe', 'flutter_windows.dll', 'data/app.so', 'backend/radar_service.py',
+            'backend/prototypes/contact_distance_delta_002/shared_service.py',
+            'backend/prototypes/contact_distance_delta_002/installed_window.py',
+            'backend/prototypes/visual_position/tracking.py')) {
         if (-not (Test-Path -LiteralPath (Join-Path $ReleaseDir $name) -PathType Leaf)) { throw "Incomplete Release: $name" }
     }
     if (Test-Path -LiteralPath (Join-Path $ReleaseDir 'a2_ef_radar.exe')) { throw 'Release still contains the obsolete executable.' }
@@ -191,11 +196,16 @@ try {
     $report.pythonExecutableSignature = Assert-Signature (Join-Path $runtime 'python.exe') $lock.python.expectedSigner
     $pth = "$($lock.python.stdlibZip)`n.`n../../backend`n"
     [IO.File]::WriteAllText((Join-Path $runtime $lock.python.pthFile), $pth, $utf8)
+    Run (Join-Path $runtime 'python.exe') @('-I','-B','-X','utf8',
+        (Join-Path $projectRoot 'tools/stage_position.py'), $cacheDir, $runtime, $LockPath
+    ) $stageDir 180 'stage_position'
     $installerDir = Join-Path $stageDir 'installer'
     [IO.Directory]::CreateDirectory($installerDir) | Out-Null
     [IO.File]::Copy((Join-Path $projectRoot 'installer/check_prerequisites.py'), (Join-Path $installerDir 'check_prerequisites.py'), $false)
     [IO.File]::Copy((Join-Path $projectRoot 'windows/runner/resources/app_icon.ico'), (Join-Path $installerDir 'app_icon.ico'), $false)
     [IO.File]::Copy($LockPath, (Join-Path $installerDir 'dependencies.lock.json'), $false)
+    $probePosition = "import sys; sys.path.insert(0,sys.argv[1]); from check_prerequisites import check_runtime; from pathlib import Path; check_runtime(Path(sys.argv[2]))"
+    Run (Join-Path $runtime 'python.exe') @('-I','-B','-X','utf8','-c',$probePosition,$installerDir,$stageDir) $stageDir 40 'position_imports'
     $stageManifest = [ordered]@{
         schemaVersion = 1; runId = $runId; appVersion = $appVersion; lockSha256 = Hash $LockPath
         pythonVersion = $lock.python.version; pthFile = $lock.python.pthFile; pthLines = @($lock.python.stdlibZip, '.', '../../backend')

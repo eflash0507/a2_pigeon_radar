@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import '../../../app/position_test_launcher.dart' show positionTestSnapshotPath;
+import '../../../app/position_test_launcher.dart'
+    show bundledWindow, configuredPositionWindow, positionTestSnapshotPath;
 
 abstract interface class RadarSource {
   Stream<Map<String, Object?>> get messages;
@@ -55,14 +56,17 @@ class LocalRadarProcessSource implements RadarSource {
     String? executableDirectory,
     String? workingDirectory,
     Map<String, String>? environment,
-    String positionTestLauncherPath = const String.fromEnvironment(
-      'A2_POSITION_TEST_LAUNCHER',
-    ),
+    String? positionTestLauncherPath,
     String positionTestPythonPath = const String.fromEnvironment(
       'A2_POSITION_TEST_PYTHON',
     ),
     String? positionTestOutputPath,
-  }) : _positionTestLauncherPath = positionTestLauncherPath,
+  }) : _positionTestLauncherPath =
+           positionTestLauncherPath ??
+           configuredPositionWindow(
+             executableDirectory ??
+                 File(Platform.resolvedExecutable).parent.path,
+           ),
        _positionTestPythonPath = positionTestPythonPath,
        _positionTestOutputPath =
            positionTestOutputPath ?? positionTestSnapshotPath(),
@@ -183,6 +187,9 @@ class LocalRadarProcessSource implements RadarSource {
   }
 
   Future<List<(String, List<String>)>> _pythonCandidates() async {
+    if (_positionTestLauncherPath == bundledWindow(_executableDirectory)) {
+      return [('$_executableDirectory/runtime/python/python.exe', <String>[])];
+    }
     final configured = _environment['A2_RADAR_PYTHON']?.trim();
     if (configured != null && configured.isNotEmpty) {
       // An explicit override is authoritative, including when it is invalid.

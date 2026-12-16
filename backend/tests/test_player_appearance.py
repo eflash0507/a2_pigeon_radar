@@ -23,7 +23,8 @@ def varint(value):
 
 
 def fixture(hp=75, maximum=100, effects=2, guild='Test guild', rank=3,
-            cp=141105, gs=2319, side=None, effect_ids=None, combat=None, movement=None):
+            cp=141105, gs=2319, side=None, effect_ids=None, combat=None, movement=None,
+            equip_layout=None, social=None):
     """Independent small native-layout writer with packet-wide packed bools."""
     out = bytearray()
     bool_offset, bool_bit = None, 8
@@ -39,6 +40,8 @@ def fixture(hp=75, maximum=100, effects=2, guild='Test guild', rank=3,
     outer = (2 if guild is not None else 0) | (1 << 24 if rank is not None else 0)
     if movement is not None:
         outer |= 1 << 2
+    if social is not None:
+        outer |= 1 << 20
     out.extend(b'!' + struct.pack('<I', outer) + bytes([0x17 if side is not None else 7]))
     out.extend(b'\x04Test' + struct.pack('<I', 22) + bytes([2, 1]))
     if side is not None:
@@ -62,11 +65,27 @@ def fixture(hp=75, maximum=100, effects=2, guild='Test guild', rank=3,
         out.extend(b'\x10' + varint(index + 1) + struct.pack('<iqqB', effect_id, 1000, 99999, 1))
         boolean(False)
         out.extend(struct.pack('<fff', 1.5, -2.25, 30.0))
-    out.extend(b'\x00')  # Empty equipment list.
+    count = 6 if equip_layout else 0
+    out.extend(varint(count))
+    for slot in range(1, count + 1):
+        out.extend(struct.pack('<iBBq', 1000000 + slot, 15, slot, 0))
+        boolean(False)
+        out.extend(struct.pack('<iBB', 0, 0, 0))  # No skin, decorations or godstones.
+        for value in (True, True, False):
+            boolean(value)
+        if equip_layout == 's2':
+            boolean(False)
+        out.extend(varint(14))
     if movement is not None:
         out.append(movement)
     out.extend(struct.pack('<q', 987654) + b'\x00')  # Character database ID, empty stats.
     out.extend(struct.pack('<iii', 45, 7, gs) + b'\x00')  # Levels, GS, empty customization.
+    if social is not None:
+        out.extend(struct.pack('<BBiBB', social, 1, 202, 1, 1))
+        boolean(False)
+        out.extend(struct.pack('<iqiq', 7, 1000, 10, 1001))
+        if social & 8:
+            out.extend(struct.pack('<i', 99))
     if rank is not None:
         out.extend(struct.pack('<i', rank))
     out.extend(struct.pack('<qB', cp, 0))
@@ -75,6 +94,37 @@ def fixture(hp=75, maximum=100, effects=2, guild='Test guild', rank=3,
 
 
 class AppearanceTests(unittest.TestCase):
+    def test_equipment_layouts_preserve_card_and_shared_booleans(self):
+        for layout in ('s1', 's2'):
+            for effects in (0, 1, 5, 8, 11):
+                with self.subTest(layout=layout, effects=effects):
+                    body, _ = fixture(equip_layout=layout, effects=effects,
+                                      cp=178232, gs=2890, movement=7)
+                    result = decode_additional('45 36', body)
+                    self.assertEqual(result['appearance_tail_status'], 'complete')
+                    self.assertEqual(result['bytes_read'], len(body))
+                    view = appearance_from_body(body)
+                    self.assertEqual((view['cp'], view['gs'], view['pvpRankCode'],
+                                      view['level'], view['movementCode']), (178232, 2890, 3, 45, 7))
+
+    def test_s2_social_with_and_without_grade(self):
+        for flags, rank in ((7, 17), (15, 19), (15, None)):
+            with self.subTest(flags=flags, rank=rank):
+                body, _ = fixture(equip_layout='s2', social=flags, rank=rank, side=1)
+                row = decode_player_record('45 36', body)
+                self.assertEqual(row['factionCode'], 1)
+                view = row['appearance']
+                self.assertEqual((view['cp'], view['gs'], view['pvpRankCode']), (141105, 2319, rank))
+
+    def test_invalid_s2_keeps_presence_and_never_promotes_a_partial_tail(self):
+        complete, _ = fixture(equip_layout='s2', social=15)
+        unknown, _ = fixture(equip_layout='s2', social=31)
+        for body in [unknown, complete + b'\xff', *(complete[:-n] for n in range(1, 56))]:
+            row = decode_player_record('45 36', body)
+            self.assertEqual((row['name'], row['appearance']['hp']), ('Test', '75'))
+            for field in ('cp', 'gs', 'level', 'pvpRankCode'):
+                self.assertIsNone(row['appearance'][field], (len(body), field))
+
     def test_only_exact_buff_types_count_and_unknown_withholds_total(self):
         types = {'1000': 'B', '1001': 'D', '1002': 'P', '1003': 'I'}
         with patch('backend.player_appearance._buff_types', return_value=types):

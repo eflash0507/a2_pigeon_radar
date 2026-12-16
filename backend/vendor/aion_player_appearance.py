@@ -151,7 +151,7 @@ def _abnormal(r, path):
     return a
 
 
-def _equip(r, path):
+def _equip(r, path, *, s2):
     e = {}
     for name, kind in (('item_id_raw', 'i32'), ('enchant_level_raw', 'u8'),
                        ('visual_slot_raw', 'u8'), ('period_expire_time_raw', 'i64'),
@@ -178,11 +178,50 @@ def _equip(r, path):
                           for i in range(e['godstone_count_raw'])]
     for name in ('display_raw', 'default_mesh_raw', 'override_raw'):
         e[name] = r.scalar(path + '.' + name, 'bool_bit')
+    if s2:
+        # The extra packed flag shares the cursor with every preceding effect.
+        # Its meaning is unknown. It is not a standalone byte.
+        e['unknown_flag_raw'] = r.scalar(path + '.unknown_flag_raw', 'bool_bit')
     e['fx_bits_raw'] = r.scalar(path + '.fx_bits_raw', 'varint_u32')
     return e
 
 
+def _social(r):
+    # PcSocialAction (Questlog zo). Only the two layouts observed on Global.
+    path = 'appearance_tail.social.'
+    flags = r.scalar(path + 'flags_raw', 'u8')
+    if flags not in (7, 15):
+        raise _Stop('unsupported social action mask')
+    fields = {'flags_raw': flags}
+    for name, kind in (('key_raw', 'u8'), ('id_raw', 'i32'), ('role_raw', 'u8'),
+                       ('state_raw', 'u8'), ('only_chat_raw', 'bool_bit'), ('target_raw', 'i32'),
+                       ('start_raw', 'i64'), ('leader_raw', 'i32'), ('leader_start_raw', 'i64')):
+        fields[name] = r.scalar(path + name, kind)
+    if flags & 8:
+        fields['environment_key_raw'] = r.scalar(path + 'environment_key_raw', 'i32')
+    return fields
+
+
+def _distinct_slots(result):
+    equips = result['fields']['appearance_equips']
+    return len({e['visual_slot_raw'] for e in equips}) == len(equips)
+
+
 def decode_additional(opcode, body):
+    first = _decode_layout(opcode, body, s2=False)
+    if not first or not first.get('fields', {}).get('appearance_equip_count_raw'):
+        return first
+    # A shifted bool cursor can occasionally reach EOF with duplicate slots.
+    # Prefer the original layout unless a second, complete walk resolves it.
+    if first.get('appearance_tail_status') == 'complete' and _distinct_slots(first):
+        return first
+    second = _decode_layout(opcode, body, s2=True)
+    if second.get('appearance_tail_status') == 'complete' and _distinct_slots(second):
+        return second
+    return first
+
+
+def _decode_layout(opcode, body, *, s2):
     try:
         op = bytes.fromhex(opcode).hex(' ').upper()
     except (TypeError, ValueError):
@@ -287,7 +326,7 @@ def decode_additional(opcode, body):
         for i in range(f['appearance_equip_count_raw']):
             checkpoint = r.checkpoint()
             try:
-                entry = _equip(r, f'appearance_equips[{i}]')
+                entry = _equip(r, f'appearance_equips[{i}]', s2=s2)
             except (DecodeError, _Stop):
                 r.restore(checkpoint)
                 raise
@@ -326,8 +365,10 @@ def decode_additional(opcode, body):
         types['appearance_tail.customizing_hex'] = 'bytes_hex'
         if outer & (1 << 18):
             tail['voice_type_raw'] = r.scalar('appearance_tail.voice_type_raw', 'u8')
-        if outer & ((1 << 19) | (1 << 20)):
+        if outer & (1 << 19) or (not s2 and outer & (1 << 20)):
             raise _Stop('unsupported airspace/social appearance branch')
+        if outer & (1 << 20):
+            tail['social'] = _social(r)
         for bit, name in ((21, 'sealstone_item_id_raw'), (22, 'mimic_npc_data_id_raw'),
                           (23, 'default_ride_data_id_raw'), (24, 'abyss_ranking_grade_raw')):
             if outer & (1 << bit):
@@ -343,6 +384,9 @@ def decode_additional(opcode, body):
         tail['peace_show_weapon_raw'] = r.scalar('appearance_tail.peace_show_weapon_raw', 'bool_bit')
         if r.pos != len(r.data):
             raise _Stop('unexpected suffix after appearance tail')
+        if s2:
+            result['appearance_documentation'].update(
+                checked_on='2026-12-16', local_extension='PLAYER-CARD-01/S2')
         result['appearance_tail_status'] = 'complete'
         result['decode_status'] = 'decoded'
         result['partial_reason'] = None

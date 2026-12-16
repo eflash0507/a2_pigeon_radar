@@ -59,6 +59,7 @@ function Run-Python([string[]]$Arguments, [string]$Name, [int]$TimeoutSeconds = 
     }
     $info.Environment['PATH'] = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
     if ($OfflineTestCapture) { $info.Environment['AION_TEST_PCAP'] = $OfflineTestCapture }
+    if ($Name -eq 'service_jsonl') { $info.Environment['A2_POSITION_TEST_OUTPUT'] = Join-Path $outputDir 'position probe.json' }
     foreach ($arg in @('-I', '-B', '-X', 'utf8') + $Arguments) { $info.ArgumentList.Add($arg) }
     $process = [Diagnostics.Process]::new(); $process.StartInfo = $info
     try {
@@ -147,8 +148,11 @@ print(json.dumps(data))
     $prereq = Run-Python @((Join-Path $work 'installer/check_prerequisites.py'), '--app-dir', $work) 'prerequisites' 30
     $report.prerequisites = @{ exitCode = $prereq.exitCode; result = ($prereq.stdout | ConvertFrom-Json) }
     Require-Success $prereq 'Read-only prerequisites probe'
-    $service = Run-Python @((Join-Path $work 'backend/radar_service.py')) 'service_jsonl' 30 "{`"command`":`"interfaces`"}`n{`"command`":`"quit`"}`n"
+    $service = Run-Python @((Join-Path $work 'backend/prototypes/contact_distance_delta_002/shared_service.py')) 'service_jsonl' 30 "{`"command`":`"interfaces`"}`n{`"command`":`"quit`"}`n"
     Require-Success $service 'JSONL service'
+    $probeView = Get-Content -LiteralPath (Join-Path $outputDir 'position probe.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($probeView.schemaVersion -ne 1 -or $probeView.running -or $probeView.error) { throw 'Unexpected position state' }
+    $report.positionIdleChecked = $true
     $messages = @($service.stdout -split '\r?\n' | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
     if (-not $messages.Count -or @($messages | Where-Object { $_.schemaVersion -ne 1 }).Count) { throw 'Invalid JSONL response schema.' }
     $interfaces = @($messages | Where-Object { $_.type -eq 'interfaces' })
