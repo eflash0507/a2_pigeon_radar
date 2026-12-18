@@ -43,6 +43,7 @@ class Roster:
             self._next_epoch += 1
             self._flows[flow_id] = {
                 'epoch': self._next_epoch, 'self': None, 'players': {},
+                'abyss': {}, 'teams': {}, 'ownSide': None,
             }
         return self._flows[flow_id]
 
@@ -107,6 +108,8 @@ class Roster:
             return changed
         if kind == 'remove':
             flow = self._flows.get(flow_id)
+            if flow:
+                flow['abyss'].pop(entity, None)
             return bool(flow and flow['players'].pop(entity, None) is not None)
         if kind == 'self':
             flow = self._flow(flow_id)
@@ -115,6 +118,7 @@ class Roster:
                 changed = self.reset(flow_id, 'self_identity_changed')
                 flow = self._flow(flow_id)
             flow['self'] = entity
+            flow['abyss'].pop(entity, None)
             return flow['players'].pop(entity, None) is not None or changed
         name = event.get('name')
         faction = event.get('factionCode')
@@ -152,8 +156,65 @@ class Roster:
         }
         if appearance is not None:
             contact['appearance'] = appearance
+        flow['abyss'].pop(entity, None)
         flow['players'][entity] = contact
         return True
+
+    def orient_abyss(self, flow_id, event, home_server):
+        """Project validated 45/17 sides after apply, before snapshot, PvP and audio.
+
+        Keep raw sides per presence. Only a change of orientation revisits
+        existing cards. A conflicting match stays unknown until a flow reset.
+        """
+        flow = self._flows[flow_id]
+        entity = event['entityId']
+        sides, teams = flow['abyss'], flow['teams']
+        if event['type'] == 'self':
+            flow['home'] = home_server
+        else:
+            if entity not in flow['players']:
+                return []
+            side = event['abyssSideRaw'] & 7
+            sides[entity] = side
+            server = event['abyssServerId']
+            if teams is not None and server and side in (1, 2):
+                # Observed pair model: one server per side, in either order.
+                if (teams.setdefault(server, side) != side
+                        or len(set(teams.values())) != len(teams)):
+                    flow['teams'] = teams = None
+
+        # A match may predate the first confirmed login on a separate flow.
+        # Only the profile's number can be reused, never its character or side.
+        if 'home' not in flow and home_server is not None:
+            flow['home'] = home_server
+        origin = flow.get('home')
+        own = None
+        if teams and origin:
+            if origin in teams:
+                own = teams[origin]
+            elif len(teams) == 1:
+                own = 3 - next(iter(teams.values()))
+
+        changed = []
+        if own != flow['ownSide']:
+            flow['ownSide'] = own
+            for key, raw in sides.items():
+                contact = flow['players'][key]
+                code = self._relative_code(own, raw)
+                if contact['factionCode'] != code:
+                    contact['factionCode'] = code
+                    if key != entity:
+                        changed.append(contact)
+        if event['type'] == 'upsert':
+            code = self._relative_code(own, sides[entity])
+            flow['players'][entity]['factionCode'] = event['factionCode'] = code
+        return changed
+
+    @staticmethod
+    def _relative_code(own, side):
+        if own is None or side not in (1, 2):
+            return 0
+        return 1 if side != own else 2
 
     def ely_key(self, flow_id, own_id, entity_id):
         """Resolve an active Ely only in the bound character's current context."""

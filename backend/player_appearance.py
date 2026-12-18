@@ -126,14 +126,24 @@ def copy_appearance(value: dict) -> dict:
 
 
 def appearance_from_body(body: bytes) -> dict:
-    """Only data-decoding failures fall back to an unknown appearance view."""
+    return appearance_and_server(body)[0]
+
+
+def appearance_and_server(body: bytes) -> tuple[dict, int | None]:
+    """Read the optional server from the same walk, outside the public card."""
     try:
         decoded = appearance('45 36', body)
-        return project_appearance(decoded, len(body))
+        card = project_appearance(decoded, len(body))
+        server = None
+        if isinstance(decoded, dict) and decoded.get('appearance_state_status') == 'complete':
+            value = decoded['fields'].get('appearance_server_id_raw')
+            if type(value) is int and 0 < value <= 65535:
+                server = value
+        return card, server
     except (ValueError, KeyError, IndexError, TypeError):
         # Presence has already validated the identity and ABY-SIDE boundary.
         # A future or truncated attribute layout is not a failed player arrival.
-        return empty_appearance()
+        return empty_appearance(), None
 
 
 def project_appearance(decoded: dict | None, body_length: int) -> dict:

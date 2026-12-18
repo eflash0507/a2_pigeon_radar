@@ -8,17 +8,26 @@ L’idée est simple : surveiller les joueurs qui apparaissent dans le trafic re
 
 C’est un projet perso porté par **Eflash Solution**, encore en bêta, pensé pour le farm et les raids dans les Abysses.
 
-**Bêta 0.3.2 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
+**Bêta 0.3.3 · Windows 10/11 x64 · Interface FR/EN · Projet indépendant de NCSOFT**
 
 ## Télécharger et jouer
 
-**[Télécharger A2_pigeon_radar_Setup_0.3.2_x64.exe](A2_pigeon_radar_Setup_0.3.2_x64.exe?raw=1)**
+**[Télécharger A2_pigeon_radar_Setup_0.3.3_x64.exe](A2_pigeon_radar_Setup_0.3.3_x64.exe?raw=1)**
 
 Télécharge **uniquement cet installateur**, placé à la racine du dépôt, puis ouvre-le. Si GitHub affiche la page du fichier, clique sur **Download raw file**. Pas besoin de **Code → Download ZIP**, de compiler les sources, ni d’installer Python, Flutter ou Wireshark.
 
-**Tu utilises la 0.3.1, la 0.3.0 ou la 0.2.0 ?** Ferme le radar, lance le nouveau setup et garde le dossier proposé pour mettre à niveau l’installation existante, sans désinstallation manuelle. Npcap et Visual C++ déjà compatibles restent en place.
+**Tu utilises la 0.3.2, la 0.3.1, la 0.3.0 ou la 0.2.0 ?** Ferme le radar, lance le nouveau setup et garde le dossier proposé pour mettre à niveau l’installation existante, sans désinstallation manuelle. Npcap et Visual C++ déjà compatibles restent en place.
 
-## Correctifs de la 0.3.2
+## 0.3.3 · Camps dans les Abysses
+
+Le radar corrige l’inversion des deux listes quand les camps changent de numéro. Pour un personnage **Asmo**, le bloc **Asmo** regroupe tes alliés et le bloc **Ély** tes adversaires. Les alertes sonores et l’historique PvP suivent ce classement. Hors Abysses, rien ne change.
+
+- **Première utilisation ou changement de serveur** — Clique sur **Démarrer** avant de connecter ton personnage. Le radar mémorise le numéro de ton serveur d’origine dès qu’il reçoit ton identité.
+- **Parties suivantes** — Tu peux démarrer directement dans les Abysses. Le radar détermine ton camp dès qu’une apparition fournit les informations nécessaires.
+
+Tant que le camp est inconnu ou que les informations se contredisent, les contacts concernés restent hors des deux listes et ne déclenchent aucune alerte. Quand le classement devient possible, les fiches déjà présentes sont mises à jour sans rejouer les sons.
+
+## Correctifs conservés de la 0.3.2
 
 - **CP et GS en saison 2** — Les fiches affichent de nouveau les valeurs reçues à l’apparition du joueur. Le format de la saison 1 reste pris en charge.
 - **Distances en Farm et Raid** — La fiche reprend la mesure du même joueur dans **Test distance**, même si les deux lecteurs ont reçu son apparition avec un léger décalage. Par exemple, 58,9 m dans le tableau s’affiche `≈59m` sur la fiche.
@@ -49,15 +58,13 @@ Dans l’historique, **Entrant** ou **Sortant** indique le sens du premier écha
 - Trois vues : **Farm**, **Raid** et **Veille**, avec les totaux de contacts suivis par faction.
 - Un curseur d’opacité de **30 à 100 %**, réglé à **70 %** au démarrage.
 
-Les sons restent distincts : **double bip aigu pour Ely**, **bip grave pour Asmo**, chacun avec son bouton pour le couper. En Abysses, les blocs suivent le camp annoncé quand il est reconnu : un personnage de race Asmo peut donc apparaître sous le symbole Ely s’il appartient au camp opposé.
-
-La configuration reste prévue pour un personnage **Asmo**, sans détection automatique du camp propre ni sélecteur pour l’inverser. Un contact affiché ou un son ne garantit pas que ce joueur est attaquable.
+Le **double bip aigu** signale un Ély et le **bip grave** un Asmo. Chaque son se coupe séparément. L’affichage est prévu pour un personnage **Asmo**. Un contact ou un son ne garantit pas que le joueur est attaquable.
 
 ## Installer ou mettre à jour
 
 Il faut Windows **64 bits**, des droits administrateur pour le setup et Npcap pour capturer. Les essais ont été faits sous Windows 11 ; Windows 10 n’a pas été testé séparément.
 
-1. Lance `A2_pigeon_radar_Setup_0.3.2_x64.exe` et accepte la demande de droits Windows.
+1. Lance `A2_pigeon_radar_Setup_0.3.3_x64.exe` et accepte la demande de droits Windows.
 2. Garde le dossier proposé : `C:\Program Files\A2 pigeon radar` par défaut, ou celui de ton installation précédente pour la mettre à jour.
 3. Le setup copie l’application et son Python privé. Il installe Visual C++ automatiquement seulement si la version présente ne suffit pas.
 4. Si Npcap est utilisable, il est conservé. Sinon, ouvre le [site officiel proposé](https://npcap.com/#download), télécharge et installe Npcap, puis reviens au setup et clique sur **Revérifier**.
@@ -70,18 +77,18 @@ Le setup est **non signé** : Windows peut afficher « Éditeur inconnu ». Le n
 <details>
 <summary>Vérifier le fichier téléchargé</summary>
 
-Le fichier de la **0.3.2** pèse **83 653 116 octets**.
+Le fichier de la **0.3.3** pèse **83 668 111 octets**.
 
 SHA-256 :
 
 ```text
-5e5af18d8852a1301c34ae9b556445d67017f83b7da6e2c97425f9a8ed402b4a
+60940e28136c51303f7954f4b563ed1662c742efada0616bde2e2001e6d84ade
 ```
 
 Depuis le dossier du fichier, dans PowerShell :
 
 ```powershell
-Get-FileHash .\A2_pigeon_radar_Setup_0.3.2_x64.exe -Algorithm SHA256
+Get-FileHash .\A2_pigeon_radar_Setup_0.3.3_x64.exe -Algorithm SHA256
 ```
 
 L’empreinte permet de comparer ton fichier avec celui publié ; ce n’est pas une signature d’éditeur.
@@ -170,7 +177,7 @@ Lors du test en jeu, la portée observée est passée d’environ **30 m à 60 m
 
 Le radar n’ajoute ni démarrage automatique, ni tâche planifiée, ni service Windows permanent propre à l’application, ni règle de pare-feu. Npcap reste un pilote distinct : fermer le radar arrête notre capture, sans désinstaller le pilote. Inno Setup sert à fabriquer le setup ; son compilateur n’est pas installé chez toi. Versions, sources et empreintes : [manifeste des dépendances](installer/dependencies.lock.json).
 
-Le traitement des contacts et de leurs attributs reste **local**, entre Python et la fenêtre Flutter. Aucun compte, télémétrie, serveur de collecte ou envoi de la liste à Eflash Solution. L’historique PvP reste en mémoire. Le radar ne sauvegarde ni les paquets bruts ni les images de la minicarte. Le suivi de position utilise un fichier temporaire local contenant les noms et les dernières mesures. Le radar le supprime à la fermeture normale. Il peut rester sur disque après une interruption brutale.
+Le traitement des contacts et de leurs attributs reste **local**, entre Python et la fenêtre Flutter. Aucun compte, télémétrie, serveur de collecte ou envoi de la liste à Eflash Solution. L’historique PvP reste en mémoire. Pour retrouver ton camp, le radar enregistre uniquement le numéro du dernier serveur confirmé dans `%LOCALAPPDATA%\A2 pigeon radar\origin_server.json`. Ce fichier reste sur ton PC après désinstallation. Le radar ne sauvegarde ni les paquets bruts ni les images de la minicarte. Le suivi de position utilise un fichier temporaire local contenant les noms et les dernières mesures. Le radar le supprime à la fermeture normale. Il peut rester sur disque après une interruption brutale.
 
 Le moteur démarre à l’ouverture pour vérifier les dépendances et lister les interfaces. **La capture commence seulement après Démarrer**, sur l’interface choisie, avec le filtre `tcp port 13328`. Ce filtre vise un port ; ce n’est pas une identification exclusive du processus Aion 2.
 
@@ -196,7 +203,7 @@ Pour mettre à jour, ferme le radar puis lance le nouveau setup en gardant le do
 
 Pour le retirer : **Paramètres Windows → Applications → A2 pigeon radar → Désinstaller**. Le désinstalleur retire les fichiers gérés par le setup, le Python privé et le raccourci. Il conserve **Npcap, Visual C++ et les Python externes**, ainsi que d’éventuels journaux temporaires d’installation.
 
-La **0.3.2** a passé l’analyse Flutter, **228 tests Flutter**, **200 tests Python** et **58 tests de position**. Les relectures hors ligne ont retrouvé le CP et le GS sur 177 apparitions S1 et 193 apparitions S2. Les mises à niveau depuis la 0.3.0 et la 0.3.1 ont été simulées sur des copies isolées. L’installation réelle, la désinstallation et le parcours sur PC vierge restent à vérifier pour ce setup.
+La **0.3.3** a passé l’analyse Flutter, **228 tests Flutter**, **205 tests Python** et **58 tests de position**. Le correctif des camps a été validé en jeu, puis vérifié sur le paquet avec 12 captures S1 et S2. La mise à niveau depuis la 0.3.2 a été simulée sur une copie isolée. L’installation réelle, la désinstallation et le parcours sur PC vierge restent à vérifier pour ce setup.
 
 Une mise à jour du jeu peut demander une adaptation du décodeur. Le radar ne garantit ni une liste exhaustive, ni une avance sur la minimap, ni d’éviter un gank.
 
@@ -209,12 +216,12 @@ Pour compiler : Flutter 3.29 / Dart 3.7, outils C++ Windows de Visual Studio, Py
 ```powershell
 flutter pub get
 flutter analyze
-flutter test
+flutter test --dart-define=A2_BUNDLED_POSITION=true
 python -B -X utf8 -m unittest discover -s backend/tests
 flutter build windows --release --no-pub --dart-define=A2_BUNDLED_POSITION=true
 ```
 
-Les tests UI réutilisent six états anonymisés dans `test/fixtures`. Les tests d’intégration locaux utilisent `A2_RADAR_TEST_RUNTIME` pour le Python privé, `AION_TEST_PCAP` pour la capture de référence et `A2_RADAR_TEST_WORKSPACE` pour les données de test externes. Les tests qui nécessitent des entrées absentes sont ignorés. Les captures réseau et journaux bruts ne sont pas distribués.
+Les tests UI réutilisent six états anonymisés dans `test/fixtures`. Les tests d’intégration locaux utilisent `A2_RADAR_TEST_RUNTIME` pour le Python privé, `A2_POSITION_STAGE` pour le dossier du paquet de test, `AION_TEST_PCAP` pour la capture de référence et `A2_RADAR_TEST_WORKSPACE` pour les données de test externes. Les tests qui nécessitent des entrées absentes sont ignorés. Les captures réseau et journaux bruts ne sont pas distribués.
 
 Pour fabriquer le setup, utilise PowerShell 7 et `tools/build_installer.ps1` avec `-ISCCPath` vers le compilateur Inno épinglé. Prépare dans `build/installer/downloads` les archives de `installer/dependencies.lock.json`, les quatre fichiers `.whl` et le contenu du MSI Tcl/Tk extrait sous `tcltk/`. Le script vérifie les empreintes. Les sorties restent sous `build/installer`.
 

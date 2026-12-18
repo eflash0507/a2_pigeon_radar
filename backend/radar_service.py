@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
+import tempfile
 import threading
 import time
 from collections import OrderedDict
@@ -98,6 +100,9 @@ class RadarService:
         self._sound_enabled = {1: True, 2: True}
         self._last_sound_faction = None
         self.roster = PlayerRoster()
+        self._auto_side = False
+        self._origin_file = None
+        self._home_server = None
         self.stop_event = threading.Event()
         self.worker = None
         self.revision = 0
@@ -120,6 +125,47 @@ class RadarService:
                 self._distance_observer = distance_observer_factory(self.roster)
             except Exception:
                 pass  # Optional diagnostic initialization cannot stop detection.
+
+    def enable_origin_cache(self, path):
+        """Enable session-relative sides. Replays opt in with an isolated path."""
+        self._auto_side = True
+        self._origin_file = path
+        self._home_server = None
+        if path is None:
+            return
+        try:
+            with path.open('rb') as source:
+                raw = source.read(64)
+            if len(raw) < 64:
+                value = json.loads(raw)
+                if type(value) is int and 0 < value <= 65535:
+                    self._home_server = value
+        except (OSError, ValueError):
+            pass  # No trustworthy previous identity.
+
+    def _remember_server(self, value):
+        if type(value) is not int or not 0 < value <= 65535:
+            self._home_server = None
+            return
+        if value == self._home_server:
+            return
+        self._home_server = value
+        path = self._origin_file
+        if path is None:
+            return
+        tmp = None
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+                tmp.write(str(value).encode('ascii'))
+            os.replace(tmp.name, path)
+        except OSError:
+            # A read-only profile must not interrupt capture or the current match.
+            if tmp is not None:
+                try:
+                    Path(tmp.name).unlink(missing_ok=True)
+                except OSError:
+                    pass
 
     def _history(self, method, *args):
         if self._pvp is not None:
@@ -278,7 +324,10 @@ class RadarService:
         should_alert = False
         invalidate_sound = False
         try:
-            event = decode_player_record(opcode, body)
+            if self._auto_side and opcode in ('33 36', '45 36'):
+                event = decode_player_record(opcode, body, include_server=True)
+            else:
+                event = decode_player_record(opcode, body)
             # A bounded, framed record is proof of ongoing receipt; mere elapsed
             # waiting without records never replenishes the format budget.
             now = self._monotonic()
@@ -298,6 +347,16 @@ class RadarService:
             was_present = is_upsert and self.roster.contains(flow, event['entityId'])
             changed = self.roster.apply(flow, event)
             own_changed = self.roster.observe_own_record(flow, opcode, body, timestamp, event)
+            if self._auto_side:
+                confirmed = own_changed and event['type'] == 'self'
+                if confirmed:
+                    self._remember_server(event.get('serverId'))
+                if confirmed or 'abyssServerId' in event:
+                    revised = self.roster.orient_abyss(flow, event, self._home_server)
+                    if revised:
+                        changed = True
+                        for contact in revised:
+                            self._history('event', flow, {'type': 'upsert', **contact}, now)
             self._distance('record', flow, opcode, body, timestamp, event, own_changed)
             if self._pvp is not None and event['type'] != 'activity':
                 self._history('event', flow, event, now)
@@ -471,6 +530,10 @@ def main(service_factory=RadarService):
     sys.stdin.reconfigure(encoding='utf-8')
     pump = OutputPump(sys.stdout)
     service = service_factory(pump.send)
+    profile = os.environ.get('LOCALAPPDATA')
+    service.enable_origin_cache(
+        Path(profile) / 'A2 pigeon radar' / 'origin_server.json' if profile else None
+    )
     try:
         service.initialize()
         while not service.closed and not pump.closed:

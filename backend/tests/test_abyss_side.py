@@ -1,9 +1,11 @@
 """ABY-SIDE-01: exact variant boundary, nominal race and service projection."""
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
+from backend.tests.test_player_appearance import fixture
 from backend.player_protocol import ProtocolError, decode_player_record
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -74,6 +76,119 @@ class AbyssSideTests(unittest.TestCase):
         self.assertEqual(sounds, [(ALERT_SOUNDS[1], ALERT_FLAGS), (None, 0)])
         self.assertFalse(any(m.get('status') == 'error' for m in messages))
         service.close()
+
+
+def match_player(server, side, entity=33):
+    body, prefix = fixture(side=side, guild=None, effects=0)
+    data = bytearray(body)
+    data[0] = entity
+    data[1] |= 1  # optional server after state, two one-byte HPs and resources
+    offset = prefix + struct.calcsize('<HffffHB') + 2 + 13 * 4
+    data[offset:offset] = struct.pack('<H', server)
+    return bytes(data)
+
+
+def character(server):
+    return (b'\x07' + struct.pack('<I', 0) + b'\x3f\x03Me!'
+            + struct.pack('<HIBI', server, 22, 2, 45))
+
+
+class OriginServerTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / 'origin_server.json'
+        self.sounds, self.messages = [], []
+
+    def reader(self):
+        def effects(*_):
+            return {'decode_status': 'decoded', 'event_type': 'direct_effect_records',
+                    'fields': {'records': [{'actor_entity_id_raw': who, 'target_entity_id_raw': 7}
+                                           for who in (33, 34)]}}
+
+        service = RadarService(self.messages.append, pvp_decoder=effects,
+                               play_sound=lambda s, _: self.sounds.append(s) if s else None)
+        service.enable_origin_cache(self.path)
+        self.addCleanup(service.close)
+        return service
+
+    def codes(self, service):
+        self.assertFalse(any(m.get('status') == 'error' for m in self.messages))
+        return {p['entityId']: p['factionCode'] for p in service.roster.snapshot()}
+
+    def test_reload_enemy_first_then_reverse_on_next_match(self):
+        self.reader()._record('login', '33 36', character(777), 0)
+        self.assertEqual(self.path.read_bytes(), b'777')
+        svc = self.reader()
+        for own in (1, 2):
+            svc._record('f', '45 36', match_player(888, 3 - own), 1)
+            svc._record('f', '45 36', match_player(777, 0x80 | own, 34), 2)
+            self.assertEqual(self.codes(svc), {33: 1, 34: 2})
+            self.assertEqual(self.sounds[-2:], [ALERT_SOUNDS[1], ALERT_SOUNDS[2]])
+            self.assertNotIn('serverId', str(self.messages))
+            self.assertNotIn('abyssServerId', str(self.messages))
+            svc._record('f', '04 38', b'', 3)
+            self.assertFalse(any(m.get('entries') for m in self.messages))
+            svc._reset('f', 'map_preparation')
+        self.assertEqual(self.path.read_bytes(), b'777')
+
+    def test_pending_then_own_correction_keeps_card_keys_and_history_consistent(self):
+        svc = self.reader()
+        svc._record('f', '45 36', match_player(777, 1), 1)
+        svc._record('f', '45 36', match_player(888, 2, 34), 2)
+        self.assertEqual(self.codes(svc), {33: 0, 34: 0})
+        before = svc.roster.snapshot()
+        svc._record('f', '33 36', character(777), 3)
+        self.assertEqual(self.codes(svc), {33: 2, 34: 1})
+        for card in before:
+            card['factionCode'] = self.codes(svc)[card['entityId']]
+        self.assertEqual(svc.roster.snapshot(), before)
+        svc._record('f', '04 38', b'', 4)
+        encounters = [m['entries'] for m in self.messages if m.get('entries')]
+        self.assertEqual([x['opponent']['entityId'] for x in encounters[-1]], [34])
+        svc._record('f', '33 36', character(888), 5)
+        self.assertEqual(self.codes(svc), {33: 1, 34: 2})
+        self.assertEqual(self.path.read_bytes(), b'888')
+        self.assertFalse(self.sounds)
+
+    def test_next_arrival_can_use_new_profile_but_cannot_bind_other_flow(self):
+        svc = self.reader()
+        svc._record('match', '45 36', match_player(888, 2), 1)
+        svc._record('login', '33 36', character(777), 2)
+        self.assertEqual(self.codes(svc), {33: 0})
+        svc._record('match', '45 36', match_player(777, 1, 34), 3)
+        self.assertEqual(self.codes(svc), {33: 1, 34: 2})
+        self.assertEqual(self.sounds, [ALERT_SOUNDS[2]])
+        self.assertIsNone(svc.roster.ely_key('match', 7, 33))
+
+    def test_bad_cache_standard_mask_and_read_only_profile(self):
+        for bad in (b'{', b'true', b'0', b'65536', b'7' * 64):
+            self.path.write_bytes(bad)
+            svc = self.reader()
+            svc._record('f', '45 36', match_player(888, 1), 1)
+            self.assertEqual(self.codes(svc), {33: 0})
+        self.assertFalse(self.sounds)
+        self.path = self.path / 'blocked'
+        svc = self.reader()
+        svc._record('f', '33 36', character(777), 1)
+        svc._record('f', '45 36', match_player(777, 1), 2)
+        self.assertEqual(self.codes(svc), {33: 2})
+        svc._record('f', '45 36', appearance(mask=7, race=1, entity=b'!'), 3)
+        self.assertEqual(self.codes(svc), {33: 1})
+        self.assertEqual(self.sounds, [ALERT_SOUNDS[2]])
+
+    def test_no_anchor_then_conflict_and_removal(self):
+        svc = self.reader()
+        svc._record('f', '33 36', character(777), 1)
+        svc._record('f', '45 36', appearance(side=1), 2)
+        svc._record('f', '45 36', match_player(777, 3), 3)
+        self.assertEqual(self.codes(svc), {4302: 0, 33: 0})
+        svc._record('f', '45 36', match_player(777, 1, 34), 4)
+        self.assertEqual(self.codes(svc), {4302: 2, 33: 0, 34: 2})
+        svc._record('f', '47 36', b'\xce\x21\x01\x00', 5)
+        svc._record('f', '45 36', match_player(777, 2, 35), 6)
+        self.assertEqual(self.codes(svc), {33: 0, 34: 0, 35: 0})
+        self.assertEqual(self.sounds, [ALERT_SOUNDS[2]])
 
 
 if __name__ == '__main__':

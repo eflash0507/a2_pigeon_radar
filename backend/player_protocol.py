@@ -13,14 +13,14 @@ import sys
 try:
     from .player_activity import decode_activity_record
     from .player_health import decode_health_record
-    from .player_appearance import appearance_from_body
+    from .player_appearance import appearance_and_server, appearance_from_body
     from .vendor.aion_effects import DecodeError, _Reader
     from .vendor.aion_identity_extensions import decode_additional as identity
     from .vendor.aion_location_formats import decode_additional as location
 except ImportError:
     from player_activity import decode_activity_record
     from player_health import decode_health_record
-    from player_appearance import appearance_from_body
+    from player_appearance import appearance_and_server, appearance_from_body
     from vendor.aion_effects import DecodeError, _Reader
     from vendor.aion_identity_extensions import decode_additional as identity
     from vendor.aion_location_formats import decode_additional as location
@@ -98,7 +98,7 @@ def class_key(code: int) -> str:
     )
 
 
-def decode_player_record(opcode: str, body: bytes) -> dict | None:
+def decode_player_record(opcode: str, body: bytes, *, include_server=False) -> dict | None:
     if not isinstance(body, (bytes, bytearray, memoryview)):
         raise ProtocolError('body must be bytes-like')
     try:
@@ -164,7 +164,13 @@ def decode_player_record(opcode: str, body: bytes) -> dict | None:
             event.update(nominalFactionCode=faction, abyssSideRaw=side_raw)
             if side in (1, 2):
                 event['factionCode'] = side
-        if op == '45 36':
+        # Only the main reader needs these internal fields. Keep the historical
+        # event shape for the autonomous diagnostic and raw replay tools.
+        if include_server and op == '33 36':
+            event['serverId'] = fields.get('server_id_raw')
+        if include_server and 'abyssSideRaw' in event:
+            event['appearance'], event['abyssServerId'] = appearance_and_server(raw)
+        elif op == '45 36':
             event['appearance'] = appearance_from_body(raw)
         return event
     except (DecodeError, IndexError, KeyError) as exc:
